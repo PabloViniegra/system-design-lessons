@@ -38,6 +38,7 @@ The development server runs at `http://localhost:4321`.
 | `bun run dev` | Start the development server |
 | `bun run build` | Build the static site into `dist/` |
 | `bun run preview` | Preview the production build locally |
+| `bun run lint` | Lint with Oxlint and the vendored anti-slop rules |
 
 Use `bun run build`, not `bun build`, which runs Bun's own bundler.
 
@@ -49,4 +50,40 @@ public/         Files served as they are
 src/layouts/    Base layout, which loads the global styles
 src/pages/      Routes
 src/styles/     Tailwind CSS entry point
+tools/oxlint/   Vendored lint rules
 ```
+
+<!-- graphify:start -->
+## Graphify — AI Knowledge Graph
+
+This project uses [Graphify](https://github.com/Graphify-Labs/graphify) to generate a
+local, git-ignored knowledge graph of the source code. Consult it for cross-file
+relationships or impact; use direct search for small tasks or when the graph is unavailable.
+Updates are manual unless Git hooks have explicitly been enabled.
+
+### Setup (once per machine)
+
+Use Python 3.11.5–3.14 in an environment you manage.
+
+```bash
+python -m pip install "graphifyy>=0.9.119"
+python -m graphify extract . --code-only
+```
+
+> **Windows note:** always use `python -m graphify`, never `graphify` directly — the
+> executable may not be on PATH.
+
+### Manual update
+
+```bash
+python -m graphify update .
+```
+
+### Query the graph from your assistant
+
+```
+python -m graphify query "where is the projects store?"
+python -m graphify path "ModuleA" "ModuleB"
+python -m graphify explain "concept-name"
+```
+<!-- graphify:end -->
