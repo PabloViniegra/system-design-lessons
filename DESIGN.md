@@ -1,0 +1,138 @@
+---
+version: alpha
+name: System Design Lessons
+description: Lecciones de diseño de sistemas dibujadas con píxeles y polvo de puntos sobre negro.
+omitted:
+  - section: rounded
+    reason: El sistema no usa esquinas redondeadas.
+colors:
+  signal: "#ffab1a"
+  void: "#000000"
+  ivory: "#e9e1cf"
+  bone: "#b9b2a4"
+  ash: "#8a857c"
+  dust-mid: "#7d7871"
+  dust-far: "#3d3b38"
+typography:
+  pixel:
+    fontFamily: Jersey 10
+  sans:
+    fontFamily: Schibsted Grotesk
+  mono:
+    fontFamily: Spline Sans Mono
+  display:
+    lineHeight: 0.82
+    letterSpacing: -0.01em
+  label:
+    fontSize: 2.125rem
+    lineHeight: 2rem
+  label-lg:
+    fontSize: 2.875rem
+    lineHeight: 3rem
+  body:
+    fontSize: 1.1875rem
+    lineHeight: 2rem
+  code:
+    fontSize: 1rem
+    lineHeight: 1.5rem
+spacing:
+  cell: 0.5rem
+motion:
+  drift-far:
+    duration: 24000ms
+    timingFunction: ease-in-out
+  drift-mid:
+    duration: 48000ms
+    timingFunction: ease-in-out
+components:
+  dot-far:
+    backgroundColor: "{colors.dust-far}"
+    size: 1.6px
+  dot-mid:
+    backgroundColor: "{colors.dust-mid}"
+    size: 2px
+  dot-front:
+    backgroundColor: "{colors.ivory}"
+    size: 2.6px
+  state-cell:
+    backgroundColor: "{colors.ivory}"
+    size: "{spacing.cell}"
+  state-failure:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.void}"
+---
+
+## Overview
+
+Sitio que explica de forma visual lecciones de diseño de sistemas. La dirección es una demoscene nocturna: una línea de texto marfil quieta sobre negro, campos de puntos grises que derivan detrás y un cursor ámbar que marca dónde mirar.
+
+El polvo de puntos es el material de las explicaciones, no un fondo. Cada nube dibuja algo del sistema: el tráfico que llega, el tramo que se estrecha, la cola que crece, el nodo que deja de responder. Si se quita la nube y la explicación no pierde nada, la nube sobra.
+
+El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lectura corrida se mantiene tranquila, en una tipografía de lectura y sin puntos detrás.
+
+## Colors
+
+Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
+
+- **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
+- **Vacío (`void`):** fondo de toda la página.
+- **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
+- **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios y comentarios de código.
+- **Ceniza media (`ash`):** navegación inactiva. Es el gris más oscuro admitido para texto.
+- **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** solo puntos, nunca texto.
+
+## Typography
+
+La fuente de píxeles da la voz y la grotesca, la lectura.
+
+- **Display:** `pixel` en minúsculas, solo para el título de la página. Su tamaño es fluido para que las palabras largas quepan en móvil y se define en `--text-display`, dentro de `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
+- **Label:** `pixel` para navegación, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
+- **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
+- **Code:** `mono`, solo para código y sin colores de sintaxis. Las líneas largas se desplazan dentro del bloque, nunca con la página.
+
+## Layout
+
+- La unidad vertical es la línea de `body`. Los espacios verticales usan los pasos `2`, `4`, `8`, `16` y `24` de Tailwind.
+- El título abre arriba a la izquierda; el diagrama ocupa el espacio libre y puede salirse por los bordes. El texto de lectura tiene su propia zona sin puntos.
+- La navegación entre lecciones es una línea de base en la parte inferior. Puede continuar más allá del borde, pero todas las lecciones deben ser alcanzables con teclado y táctil, y debe quedar claro que hay más.
+- Los márgenes laterales son `px-6` en móvil y `md:px-16` desde `md`.
+- Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl` puede ocupar el espacio junto al título.
+- La página nunca tiene scroll horizontal.
+
+## Elevation & Depth
+
+La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres planos de puntos (`dot-far`, `dot-mid` y `dot-front`) cambian en tamaño, brillo y velocidad: lo importante está delante, más grande y más brillante. Al seleccionar algo, pasa al plano frontal.
+
+## Shapes
+
+- El punto redondo representa volumen o tráfico; la celda cuadrada, un elemento concreto, una selección o un estado.
+- No hay esquinas redondeadas, bordes ni contenedores. La excepción es el indicador de foco, un contorno `signal` que siempre debe verse.
+
+## Motion
+
+- Solo derivan los planos traseros, en un vaivén lento. Ambos recorren la misma distancia, y el medio va a la mitad de velocidad que el lejano.
+- El plano frontal no se mueve: lo que se está leyendo permanece quieto.
+- El foco del teclado detiene con `paused` el plano en el que está.
+- Toda página con deriva incluye un botón visible para detenerla.
+- Con `prefers-reduced-motion`, todo queda quieto en una composición que ya explica el concepto. La deriva se acompaña siempre de `motion-reduce:animate-none`.
+
+## Components
+
+Los estados se distinguen por la forma y un rótulo siempre visible, no solo por el tono.
+
+- **Éxito:** tres `state-cell` unidas en una barra continua, seguidas del rótulo.
+- **Espera:** tres `state-cell` separadas por el hueco de una celda, seguidas del rótulo.
+- **Fallo:** el rótulo entero dentro de una celda invertida, `state-failure`.
+
+Los diagramas son SVG inline hechos con código.
+
+## Do's and Don'ts
+
+- **Do** explicar también en texto lo que representa cada nube de puntos.
+- **Do** dibujar cliente, servicio, caché, base de datos y cola siempre igual en todas las lecciones.
+- **Do** indicar qué representa cada punto cuando el diagrama muestre cantidades, y que son escenarios ilustrativos.
+- **Don't** usar tarjetas, paneles, columnas dibujadas, divisores ni diagramas de cajas y flechas.
+- **Don't** añadir un segundo color de acento, degradados ni efectos de neón.
+- **Don't** imitar un terminal: nada de comandos falsos, barras de ventana ni líneas de escaneo.
+- **Don't** usar fotografías ni ilustraciones de archivo.
+- **Don't** usar la fuente de píxeles en párrafos.
