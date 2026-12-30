@@ -7,9 +7,6 @@ interface Props {
 }
 
 const { exercise } = Astro.props;
-
-// Una respuesta como "C" o "ByD" ya la dicen las opciones marcadas.
-const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 ---
 
 <section class="max-w-reading" data-exercise>
@@ -17,7 +14,7 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 	<p class="mt-4">{exercise.statement}</p>
 	<ol class="mt-8 flex flex-col gap-4">
 		{
-			exercise.options.map(({ id, text, verdict, main, chosen }) => {
+			exercise.options.map(({ id, text, verdict, main, why }) => {
 				const isSolution = verdict === 'solución';
 				const isSelected = isSolution || main;
 
@@ -27,7 +24,7 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 						<div>
 							<p
 								class:list={[
-									!verdict && !chosen && 'text-bone in-data-[review=on]:text-ivory',
+									!verdict && 'text-bone in-data-[review=on]:text-ivory',
 									isSelected && '-ml-1 in-data-[review=on]:ml-0',
 								]}
 							>
@@ -36,8 +33,7 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 							<div class="mt-1 in-data-[review=on]:hidden">
 								{isSolution && <State kind="success" label={verdict} />}
 								{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
-								{chosen && !verdict && <p class="font-pixel text-label">no era la solución</p>}
-								{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+								{why && <p class="text-bone">{why}</p>}
 							</div>
 						</div>
 					</li>
@@ -45,14 +41,6 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 			})
 		}
 	</ol>
-	{
-		!isOnlyLetters && (
-			<div class="mt-8 in-data-[review=on]:hidden">
-				<h3 class="font-pixel text-label text-bone">Lo que respondió Pablo</h3>
-				<blockquote class="mt-2">«{exercise.answer}»</blockquote>
-			</div>
-		)
-	}
 	<button
 		type="button"
 		data-reveal

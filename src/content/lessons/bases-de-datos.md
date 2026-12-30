@@ -2,7 +2,6 @@
 title: Bases de datos y estructuras
 part: arquitectura
 order: 4
-pages: '26'
 summary: Qué base elegir según el acceso, qué garantiza ACID y cómo escriben un B-Tree y un LSM Tree.
 technologies: [postgresql, mysql, redis, mongodb, cassandra, dynamodb, neo4j, clickhouse, bigquery]
 ---

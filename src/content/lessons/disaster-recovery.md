@@ -2,7 +2,6 @@
 title: Alta disponibilidad y Disaster Recovery
 part: arquitectura
 order: 8
-pages: '28'
 summary: Cuántos datos se pueden perder, cuánto se puede tardar en volver y por qué una réplica no es un backup.
 ---
 

@@ -2,17 +2,15 @@
 title: Idempotencia y garantías de entrega
 part: lecciones
 order: 5
-pages: 8-9
 summary: El relay cae antes de marcar un evento como publicado, lo repite y el cliente recibe dos correos.
 exercise:
-  statement: El relay publica AppointmentCreated, pero cae antes de marcarlo como publicado. Al reiniciarse repite la publicación y el correo se envía dos veces.
+  statement: El relay publica AppointmentCreated, pero cae antes de marcarlo como publicado. Al reiniciarse repite la publicación y el correo se envía dos veces. ¿Cómo evitas el correo duplicado?
   options:
-    - { id: A, text: Eliminar reintentos. }
-    - { id: B, text: Marcar publicado antes de enviarlo. }
-    - { id: C, text: Identificador único de evento y detección de procesados., verdict: solución, chosen: true }
-    - { id: D, text: Deduplicación con Redis. }
-    - { id: E, text: Más workers. }
-  answer: C
+    - { id: A, text: Eliminar reintentos., why: 'Evita duplicados y pierde correos: tras un fallo temporal, nadie vuelve a intentarlo.' }
+    - { id: B, text: Marcar publicado antes de enviarlo., why: 'Si cae entre marcar y enviar, el evento no se publica nunca.' }
+    - { id: C, text: Identificador único de evento y detección de procesados., verdict: solución }
+    - { id: D, text: Deduplicación con Redis., why: 'Es una forma de aplicar C. Si la clave expira o Redis la pierde, el correo puede repetirse.' }
+    - { id: E, text: Más workers., why: 'El duplicado aparece porque el relay repite la publicación. Más workers no lo detectan, y dos de ellos podrían procesar las dos copias a la vez.' }
 keyLesson: 'En sistemas distribuidos: at-least-once + consumidores idempotentes suele ser una opción práctica.'
 concepts:
   - idempotencia
@@ -44,13 +42,13 @@ Si tres consumidores reciben el mismo evento, cada uno tiene su propio registro.
 
 ## Comprobar, enviar y marcar no basta
 
-Dos workers pueden competir, y un fallo después del envío provoca un duplicado. Si el efecto está en SQL, la deduplicación y la escritura van en la misma transacción. Si es externo, se usa una clave de idempotencia en el proveedor, cuando la ofrece.
+Dos workers pueden competir, y un fallo después del envío provoca un duplicado. Si el efecto está en SQL, la deduplicación y la escritura van en la misma transacción. Si es externo, se usa una clave de idempotencia en el proveedor, cuando la ofrece. La clave incluye el tipo de correo, porque un mismo evento puede generar varios.
 
 ```python {4}
 email_provider.send(
     recipient=event.email,
     template="confirmation",
-    idempotency_key=event.id
+    idempotency_key=f"{event.id}:confirmation"
 )
 ```
 

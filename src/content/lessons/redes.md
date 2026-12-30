@@ -2,7 +2,6 @@
 title: Redes e infraestructura
 part: arquitectura
 order: 2
-pages: 24-25
 summary: Por dónde pasa una petición antes de llegar al backend y qué hace cada capa.
 ---
 

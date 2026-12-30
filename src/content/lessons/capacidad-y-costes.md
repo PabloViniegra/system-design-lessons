@@ -2,7 +2,6 @@
 title: Capacidad y costes
 part: arquitectura
 order: 11
-pages: '29'
 summary: Pasar de usuarios diarios a peticiones, ancho de banda y concurrencia con unas pocas multiplicaciones.
 ---
 

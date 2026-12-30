@@ -2,8 +2,7 @@
 title: Diez principios de ingeniería
 part: referencia
 order: 4
-pages: '33'
-summary: Las diez reglas con las que cierran los apuntes.
+summary: Diez reglas que resumen las lecciones.
 keyLesson: Un buen ingeniero no es quien diseña el sistema más sofisticado, sino quien consigue satisfacer los requisitos con la menor complejidad necesaria.
 ---
 

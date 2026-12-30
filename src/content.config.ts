@@ -9,7 +9,6 @@ const lessons = defineCollection({
 		title: z.string(),
 		part: z.enum(['lecciones', 'arquitectura', 'referencia']),
 		order: z.number().int(),
-		pages: z.string(),
 		summary: z.string(),
 		exercise: z
 			.object({
@@ -19,12 +18,12 @@ const lessons = defineCollection({
 						id: z.string(),
 						text: z.string(),
 						verdict: z.string().optional(),
-						/** La que el PDF pone por delante cuando no hay una única solución. */
+						/** Por qué no es la elegida, o qué le falta. */
+						why: z.string().optional(),
+						/** La que va por delante cuando no hay una única solución. */
 						main: z.boolean().default(false),
-						chosen: z.boolean().default(false),
 					}),
 				),
-				answer: z.string(),
 			})
 			.optional(),
 		/** El texto va antes que los diagramas. */

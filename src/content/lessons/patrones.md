@@ -2,7 +2,6 @@
 title: Catálogo de patrones
 part: referencia
 order: 1
-pages: '30'
 summary: Qué problema resuelve cada patrón, con enlace a la lección donde aparece.
 ---
 

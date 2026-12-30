@@ -2,16 +2,14 @@
 title: CAP, PACELC y degradación controlada
 part: lecciones
 order: 8
-pages: '11'
 summary: Queda una unidad, dos regiones creen tenerla y se corta la comunicación entre ellas.
 exercise:
-  statement: Madrid y Fráncfort reciben pedidos. Solo queda una unidad, ambos nodos creen tener stock y se corta la comunicación. Dos clientes intentan comprar.
+  statement: Madrid y Fráncfort reciben pedidos. Solo queda una unidad, ambos nodos creen tener stock y se corta la comunicación. Dos clientes intentan comprar. El negocio no admite vender dos veces la misma unidad. ¿Qué harías?
   options:
-    - { id: A, text: Aceptar ambas compras y resolver después. }
-    - { id: B, text: Una autoridad de escritura para el inventario; rechazar las compras incomunicadas., verdict: solución, chosen: true }
-    - { id: C, text: Ambas regiones siguen aceptando compras independientemente. }
-    - { id: D, text: Consistencia para inventario; disponibilidad para catálogo y valoraciones., verdict: solución, chosen: true }
-  answer: Seria B o D
+    - { id: A, text: Aceptar ambas compras y resolver después., why: 'Sería razonable si el negocio aceptara sobreventa y compensara después. Aquí no la acepta.' }
+    - { id: B, text: Una autoridad de escritura para el inventario; rechazar las compras incomunicadas., verdict: solución }
+    - { id: C, text: Ambas regiones siguen aceptando compras independientemente., why: 'Sin comunicación entre ellas, las dos regiones pueden vender la última unidad.' }
+    - { id: D, text: Consistencia para inventario; disponibilidad para catálogo y valoraciones., verdict: solución }
 concepts:
   - particion-de-red
   - cap

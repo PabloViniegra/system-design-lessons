@@ -2,18 +2,16 @@
 title: Observabilidad y SRE
 part: lecciones
 order: 13
-pages: 16-17
 summary: El P95 pasa de 200 a 2.500 ms con la CPU y la memoria normales. Hay que encontrar dónde se espera.
 exercise:
-  statement: Ocho microservicios, Redis, PostgreSQL y dos proveedores externos. P95 pasa de 200 a 2.500 ms mientras CPU y memoria normales.
+  statement: Ocho microservicios, Redis, PostgreSQL y dos proveedores externos. P95 pasa de 200 a 2.500 ms mientras CPU y memoria normales. ¿Cómo localizas la causa?
   options:
-    - { id: A, text: Aumentar recursos. }
-    - { id: B, text: Logs individuales. }
-    - { id: C, text: Distributed Tracing., verdict: solución, chosen: true }
-    - { id: D, text: Reiniciar servicios. }
+    - { id: A, text: Aumentar recursos., why: 'CPU y memoria están normales, así que ampliarlas no ataca la causa. El tiempo puede irse en conexiones agotadas, bloqueos o llamadas externas.' }
+    - { id: B, text: Logs individuales., why: 'Cada servicio cuenta su parte. Sin un identificador común cuesta seguir una petición de uno a otro.' }
+    - { id: C, text: Distributed Tracing., verdict: solución }
+    - { id: D, text: Reiniciar servicios., why: 'Puede aliviar el síntoma un rato y borra pistas sobre la causa.' }
     - { id: E, text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.', verdict: solución }
-    - { id: F, text: Más instancias. }
-  answer: C
+    - { id: F, text: Más instancias., why: 'Si el tiempo se va en una dependencia, más instancias le mandan más carga.' }
 concepts:
   - logs
   - metricas
@@ -31,9 +29,9 @@ technologies: [postgresql, redis, opentelemetry, grafana]
 
 C y E. Los logs dicen qué ocurrió; las métricas, cuánto; las trazas, por dónde pasó una petición y cuánto duró cada operación.
 
-La CPU es normal porque el servicio está esperando a la red.
+La CPU puede ser normal porque el servicio pasa el tiempo esperando: a la red, a un bloqueo o a una conexión libre.
 
-Una traza tiene un Trace ID común, un Span ID por operación y un Parent Span que marca la jerarquía. W3C Trace Context propaga `traceparent` por HTTP. OpenTelemetry instrumenta las aplicaciones y su Collector exporta a Grafana/Tempo, Cloud Operations, Jaeger u otros.
+Una traza tiene un Trace ID común, un Span ID por operación y un Parent Span que marca la jerarquía. W3C Trace Context propaga `traceparent` por HTTP. OpenTelemetry instrumenta las aplicaciones y su Collector exporta a Grafana/Tempo, Google Cloud Observability, Jaeger u otros.
 
 ## Señales de SRE
 

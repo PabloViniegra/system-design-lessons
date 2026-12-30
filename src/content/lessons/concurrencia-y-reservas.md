@@ -2,17 +2,15 @@
 title: Concurrencia y reservas duplicadas
 part: lecciones
 order: 3
-pages: 6-7
 summary: Dos clientes ven libre la misma cita y la reservan a la vez desde instancias distintas.
 exercise:
-  statement: Dos clientes comprueban simultáneamente que una cita a las 17:00 está disponible y ambos intentan reservarla desde instancias diferentes.
+  statement: Dos clientes comprueban simultáneamente que una cita a las 17:00 está disponible y ambos intentan reservarla desde instancias diferentes. ¿Cómo evitas la reserva doble?
   options:
-    - { id: A, text: Mutex local. }
-    - { id: B, text: Bloqueo distribuido con Redis. }
-    - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador de la cita., verdict: solución }
-    - { id: D, text: Transacción con SELECT FOR UPDATE. }
-    - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', chosen: true }
-  answer: E
+    - { id: A, text: Mutex local., why: 'Solo coordina hilos del mismo proceso, y las peticiones llegan a instancias distintas.' }
+    - { id: B, text: Bloqueo distribuido con Redis., why: 'Puede funcionar. Hay que gestionar locks que expiran o fallan para algo que la base de datos ya garantiza.' }
+    - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador del hueco (slot_id)., verdict: solución }
+    - { id: D, text: Transacción con SELECT FOR UPDATE., why: 'Sirve si cada hueco ya tiene su fila. Si la fila se crea al reservar, no hay nada que bloquear.' }
+    - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', why: 'Procesa las reservas en orden, con más espera e infraestructura. Quien escriba sin pasar por la cola se la salta.' }
 keyLesson: 'Una invariante es una condición que debe cumplirse siempre: un asiento no se vende dos veces; una cita no tiene dos reservas activas. Mantenerla lo más cerca posible de los datos.'
 concepts:
   - invariante
@@ -37,9 +35,7 @@ Entre la comprobación y la inserción cabe otra petición.
 
 ## La solución
 
-Una cola FIFO con un consumidor secuencial es posible. A cambio trae infraestructura, reintentos, duplicados, espera y un posible cuello de botella, y otros escritores pueden saltársela.
-
-Para slots predefinidos, C es más sencilla y robusta: la base de datos protege la invariante.
+Para slots predefinidos, C es la opción más sencilla y robusta: la base de datos protege la invariante.
 
 ```sql {2}
 ALTER TABLE appointments
@@ -51,9 +47,11 @@ ON CONFLICT (slot_id) DO NOTHING
 RETURNING id;
 ```
 
-Una única inserción gana. Si la consulta no devuelve registro, se responde HTTP 409 Conflict. Con duraciones variables, reservas canceladas o solapamientos, el modelo necesita otras restricciones.
+Una única inserción gana. Si la consulta no devuelve registro, se responde HTTP 409 Conflict. Si las reservas canceladas se conservan, hace falta un índice único parcial que solo cuente las activas. Con duraciones variables, una restricción `EXCLUDE USING gist` que combine el profesional y el rango horario impide los solapamientos.
 
 ## Las alternativas
+
+Una cola FIFO con un consumidor secuencial es posible. A cambio trae infraestructura, reintentos, duplicados, espera y un posible cuello de botella, y otros escritores pueden saltársela.
 
 | Alternativa | Evaluación |
 | --- | --- |

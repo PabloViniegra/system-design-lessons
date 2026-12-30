@@ -2,7 +2,6 @@
 title: Seguridad y control de tráfico
 part: arquitectura
 order: 6
-pages: '27'
 summary: Qué se protege en cada capa y cómo admite ráfagas un limitador sin dejar pasar todo.
 ---
 
@@ -17,6 +16,8 @@ La seguridad se diseña desde el inicio.
 | Aplicación | Validación y permisos por recurso |
 | Servicios internos | Identidades, mínimo privilegio y comunicación protegida |
 | Datos | Cifrado, auditoría y secretos |
+
+OAuth 2.0 delega autorización: permite a una aplicación acceder a un recurso en nombre de alguien. OIDC añade encima la autenticación, es decir, quién es ese usuario.
 
 Para el stack corporativo son relevantes IAM, Least Privilege, Zero Trust, Secret Manager, KMS y mTLS. Zero Trust significa no confiar automáticamente en algo por estar en una red interna.
 

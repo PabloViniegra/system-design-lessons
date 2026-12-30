@@ -2,7 +2,6 @@
 title: Consenso y coordinación
 part: arquitectura
 order: 5
-pages: 26-27
 summary: Cómo elige un clúster una sola autoridad de escritura y cuántas caídas soporta.
 ---
 
@@ -19,6 +18,8 @@ El clúster elige una autoridad de escritura y los seguidores mantienen el estad
 | 3 | 2 | 1 |
 | 5 | 3 | 2 |
 | 7 | 4 | 3 |
+
+Se toleran esas caídas siempre que los nodos restantes puedan comunicarse entre sí.
 
 ## Split Brain
 

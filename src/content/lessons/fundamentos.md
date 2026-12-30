@@ -2,7 +2,6 @@
 title: Fundamentos
 part: lecciones
 order: 0
-pages: 3-4
 summary: Las cuatro métricas de partida, qué significa escalar y cómo estimar la carga antes de dibujar nada.
 concepts:
   - latencia

@@ -6,7 +6,7 @@ export const parts = [
 	{ id: 'referencia', title: 'Referencia', entry: 'Referencia' },
 ] as const;
 
-/** Partes en el orden del PDF, cada una con sus entradas ordenadas. */
+/** Partes en orden, cada una con sus entradas ordenadas. */
 export async function getParts() {
 	const lessons = await getCollection('lessons');
 

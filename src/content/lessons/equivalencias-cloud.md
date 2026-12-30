@@ -2,7 +2,6 @@
 title: Equivalencias cloud y bibliografía
 part: referencia
 order: 3
-pages: 32-33
 summary: El mismo servicio en Google Cloud, AWS y Azure, y qué leer después.
 technologies: [redis, dynamodb, bigquery, kafka, pubsub, kubernetes, google-cloud, cloud-run, cloud-storage, aws, azure]
 ---
@@ -14,17 +13,18 @@ technologies: [redis, dynamodb, bigquery, kafka, pubsub, kubernetes, google-clou
 | VM | Compute Engine | EC2 | Azure VM |
 | Contenedores | Cloud Run | ECS/Fargate | Container Apps |
 | Kubernetes | GKE | EKS | AKS |
-| SQL gestionado | Cloud SQL | RDS | Azure SQL |
+| SQL gestionado | Cloud SQL | RDS | Azure SQL (motor SQL Server), Azure Database for PostgreSQL / MySQL |
 | NoSQL documental | Firestore | DynamoDB | Cosmos DB |
 | Caché | Memorystore | ElastiCache | Azure Managed Redis |
 | Object Storage | Cloud Storage | S3 | Blob Storage |
 | Mensajería | Pub/Sub | SNS/SQS | Service Bus |
 | Streaming | Managed Kafka | MSK/Kinesis | Event Hubs |
 | Data Warehouse | BigQuery | Redshift | Synapse Analytics |
-| Procesamiento | Dataflow | Glue | Data Factory |
+| Procesamiento de flujos | Dataflow | Managed Service for Apache Flink | Stream Analytics |
+| Integración de datos | Cloud Data Fusion | Glue | Data Factory |
 | Secretos | Secret Manager | Secrets Manager | Key Vault |
 | Claves | Cloud KMS | AWS KMS | Key Vault |
-| Observabilidad | Cloud Operations | CloudWatch | Azure Monitor |
+| Observabilidad | Google Cloud Observability | CloudWatch | Azure Monitor |
 | CDN | Cloud CDN | CloudFront | Azure Front Door |
 
 Son equivalencias funcionales orientativas, no idénticas. Los servicios pueden tener garantías y evolución distintas.
@@ -48,7 +48,7 @@ Son equivalencias funcionales orientativas, no idénticas. Los servicios pueden 
 
 ## Qué estudiar primero
 
-| Prioridad para Pablo | Temas |
+| Prioridad orientativa | Temas |
 | --- | --- |
 | Muy alta | Consistencia y sistemas distribuidos, eventos, bases de datos, observabilidad/resiliencia y DDD |
 | Alta | Redes, cloud/IaC, seguridad y Kubernetes |

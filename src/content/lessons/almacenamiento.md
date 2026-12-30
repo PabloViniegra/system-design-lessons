@@ -2,7 +2,6 @@
 title: Almacenamiento y archivos
 part: arquitectura
 order: 7
-pages: '27'
 summary: Cómo subir un archivo sin que todos sus bytes pasen por el backend.
 technologies: [cloud-storage, aws, azure]
 ---

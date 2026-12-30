@@ -6,7 +6,7 @@ import Step from '../Step.astro';
 
 <Scene
 	title="Deshacer sin rollback global"
-	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro falla. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial."
+	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro se rechaza. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial."
 >
 	<div data-wide class="@container">
 	<ol data-flow="medium" class="flex flex-col flow-row:grid flow-row:grid-cols-[repeat(5,auto)] flow-row:justify-start">
@@ -28,7 +28,7 @@ import Step from '../Step.astro';
 				kind="service"
 				label="cobrar"
 				focus
-				state={{ kind: 'failure', label: 'error' }}
+				state={{ kind: 'failure', label: 'rechazado' }}
 				class="flow-row:col-start-5 flow-row:row-start-1"
 			/>
 		</li>

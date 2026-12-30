@@ -2,18 +2,16 @@
 title: WebSockets y mensajería distribuida
 part: lecciones
 order: 18
-pages: 21-22
 summary: A escribe a B, pero el WebSocket de B está abierto en otra instancia del backend.
 exercise:
-  statement: Chat con 100.000 usuarios conectados y cuatro backends. A está conectado al backend 1 y B al backend 4; la instancia 1 no tiene el WebSocket de B.
+  statement: Chat con 100.000 usuarios conectados y cuatro backends. A está conectado al backend 1 y B al backend 4; la instancia 1 no tiene el WebSocket de B. ¿Cómo llega el mensaje de A a B?
   options:
-    - { id: A, text: Sticky Sessions. }
-    - { id: B, text: Redis Pub/Sub para comunicar instancias., verdict: solución, chosen: true }
-    - { id: C, text: PostgreSQL y polling continuo. }
-    - { id: D, text: Registro distribuido usuario → instancia. }
-    - { id: E, text: Única instancia. }
-    - { id: F, text: Broker con enrutamiento hacia instancia correspondiente. }
-  answer: B
+    - { id: A, text: Sticky Sessions., why: 'Cada usuario vuelve a su instancia mientras siga disponible. La de A sigue sin poder escribir en el socket de B.' }
+    - { id: B, text: Redis Pub/Sub para comunicar instancias., verdict: solución }
+    - { id: C, text: PostgreSQL y polling continuo., why: 'Los mensajes llegan con más retraso y la mayoría de las consultas no trae nada nuevo.' }
+    - { id: D, text: Registro distribuido usuario → instancia., verdict: 'válida, más compleja', why: 'El mensaje va directo a la instancia de B. Hay que mantener el registro al día tras caídas y reconexiones.' }
+    - { id: E, text: Única instancia., why: 'Con una sola instancia no hay nada que comunicar. Si cae, cae el chat entero, y no se puede repartir la carga.' }
+    - { id: F, text: Broker con enrutamiento hacia instancia correspondiente., verdict: 'válida, más compleja', why: 'El broker lleva cada mensaje a la cola de la instancia de B y puede guardarlo si se configura así. Hay que operarlo y mantener las rutas al día.' }
 concepts:
   - websocket
   - redis-pub-sub
@@ -44,15 +42,15 @@ Quedan por gestionar las desconexiones, varios dispositivos por usuario, las sus
 
 ## Que el mensaje no se pierda
 
-Redis Pub/Sub es at-most-once y no guarda eventos para las reconexiones, así que no basta para un chat durable. Los mensajes se persisten en PostgreSQL, Redis avisa en tiempo real y el cliente resincroniza el historial al reconectar o al detectar huecos.
+Redis Pub/Sub es at-most-once y no guarda eventos para las reconexiones, así que no basta para un chat durable. Los mensajes se persisten en PostgreSQL, Redis avisa en tiempo real y el cliente resincroniza el historial al reconectar o al detectar huecos. Si se pierde el último mensaje no hay hueco visible hasta que llegue otro, así que también hace falta una sincronización periódica.
 
-Outbox puede publicar notificaciones fiables desde la persistencia, aunque Pub/Sub no recupera las que se hayan perdido.
+Outbox garantiza que se intente publicar cada mensaje guardado, no que llegue: Pub/Sub no recupera los que se pierdan.
 
 | Tecnología | Persistencia | Reprocesamiento |
 | --- | --- | --- |
 | Redis Pub/Sub | No | No |
 | Redis Streams | Sí, con configuración | Sí |
-| RabbitMQ | Configurable | Limitado tras ACK |
+| RabbitMQ | Configurable | En colas, limitado tras ACK; con Streams, sí |
 | Kafka | Sí | Sí, durante retención |
 
 Para un proyecto personal, PostgreSQL, WebSockets y Redis Pub/Sub antes que Kafka.

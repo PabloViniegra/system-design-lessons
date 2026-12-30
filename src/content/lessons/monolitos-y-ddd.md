@@ -2,7 +2,6 @@
 title: Monolitos, modularidad y DDD
 part: arquitectura
 order: 1
-pages: '24'
 summary: Qué se gana y qué se paga al separar módulos, despliegues y datos.
 ---
 

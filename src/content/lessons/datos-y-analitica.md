@@ -2,7 +2,6 @@
 title: Datos y analítica
 part: arquitectura
 order: 10
-pages: '29'
 summary: Cómo sacar informes sin cargar la base de datos que atiende los pedidos.
 technologies: [postgresql, clickhouse, bigquery, kafka, pubsub, spark]
 ---

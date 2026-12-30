@@ -1,4 +1,4 @@
-# Conceptos clave de las lecciones, definidos a partir del PDF. Cada lección elige los suyos en `concepts`.
+# Conceptos clave de las lecciones. Cada lección elige los suyos en `concepts`.
 
 # Fundamentos
 latencia:
@@ -148,7 +148,7 @@ hot-shard:
   definition: Shard que se satura porque concentra la carga mientras los demás tienen margen.
 hash-estable:
   term: Hash estable
-  definition: Da siempre el mismo resultado para la misma clave. El hash nativo de Python no sirve porque es aleatorio.
+  definition: Da siempre el mismo resultado para la misma clave. El hash nativo de Python no sirve porque cambia entre procesos para cadenas y bytes.
 scatter-gather:
   term: Scatter-Gather
   definition: Consultar varios shards en paralelo y componer una sola respuesta.

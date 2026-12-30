@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { part, lesson, previous, next } = Astro.props;
-const { title, order, pages, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
+const { title, order, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
 const { Content } = await render(lesson);
 const solution = exercise && 'in-data-[review=on]:hidden';
 ---
@@ -37,7 +37,7 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<div>
 				<h1 class="font-pixel text-title lowercase">{title}</h1>
-				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
+				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order}</p>
 			</div>
 			<div>
 				<p class="max-w-reading text-lead">{summary}</p>

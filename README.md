@@ -11,7 +11,7 @@ A static site for teaching system design visually. It is based on study notes co
 
 ## Lessons
 
-The source material is a 33-page PDF, [`System_Design_Lecciones.pdf`](docs/lessons/System_Design_Lecciones.pdf):
+The content is organised in four parts:
 
 - **Fundamentals:** latency, throughput, availability, scaling and capacity planning.
 - **19 lessons:** practical exercises with commented solutions.
@@ -50,7 +50,6 @@ Every push to `main` deploys the site to GitHub Pages at <https://pabloviniegra.
 ## Project structure
 
 ```text
-docs/lessons/           Source study notes (PDF)
 public/                 Files served as they are
 src/components/         Shared visual primitives
 src/components/scenes/  One diagram per lesson

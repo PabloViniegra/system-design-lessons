@@ -2,7 +2,6 @@
 title: Cloud, contenedores e IaC
 part: arquitectura
 order: 9
-pages: '28'
 summary: De la máquina virtual a la función, qué queda en tus manos en cada nivel.
 technologies: [kubernetes, terraform, cloud-run, aws]
 ---
@@ -27,7 +26,7 @@ Para proyectos personales, Cloud Run o App Engine suelen reducir la complejidad 
 | Pod | Unidad básica |
 | Deployment | Réplicas y rollout declarativo |
 | Service | Acceso estable |
-| Ingress / Gateway | Tráfico entrante |
+| Ingress / Gateway | Tráfico entrante. La API Ingress está congelada; Kubernetes recomienda Gateway |
 | HPA | Escalado horizontal |
 | ConfigMap | Configuración no sensible |
 | Secret | Distribución de configuración sensible; requiere protección adecuada |

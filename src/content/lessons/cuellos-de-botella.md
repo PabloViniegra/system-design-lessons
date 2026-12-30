@@ -2,17 +2,15 @@
 title: Cuellos de botella y caché
 part: lecciones
 order: 1
-pages: 4-5
 summary: Una API tarda 200 ms y 150 son SQL, y se espera multiplicar por diez el tráfico.
 exercise:
   statement: Una API FastAPI en Cloud Run con Cloud SQL tiene una instancia. Cada petición tarda 200 ms, de los que 150 ms son SQL. El 90 % son lecturas y esperamos multiplicar por diez el tráfico. ¿Qué harías primero y por qué?
   options:
-    - { id: '1', text: Migrar a microservicios. }
-    - { id: '2', text: Añadir instancias. }
-    - { id: '3', text: Analizar y optimizar las consultas SQL., verdict: solución, chosen: true }
-    - { id: '4', text: Introducir Redis como caché. }
-    - { id: '5', text: Aumentar recursos de la base de datos. }
-  answer: Yo iria por la solucion 3, ya que el cuello de botella se encuentra en las consultas SQL. Sino iria por la 4 y la introducción de cache
+    - { id: '1', text: Migrar a microservicios., why: 'Las consultas lentas siguen siendo lentas y ahora hay llamadas de red entre servicios.' }
+    - { id: '2', text: Añadir instancias., why: 'Más instancias mandan más consultas a la misma base de datos, que es donde se va el tiempo.' }
+    - { id: '3', text: Analizar y optimizar las consultas SQL., verdict: solución }
+    - { id: '4', text: Introducir Redis como caché., why: 'Puede venir después. Si se pone antes de medir, tapa las consultas lentas y obliga a invalidar.' }
+    - { id: '5', text: Aumentar recursos de la base de datos., why: 'Da margen, a cambio de pagar más por ejecutar las mismas consultas ineficientes.' }
 keyLesson: Medir → optimizar consultas → volver a medir → cachear si procede → escalar cuando esté justificado.
 concepts:
   - cuello-de-botella
@@ -27,9 +25,11 @@ technologies: [postgresql, redis, cloud-run, fastapi]
 
 ## La solución
 
-Correcto: primero se mide y se optimiza SQL. `EXPLAIN ANALYZE` y `pg_stat_statements` ayudan a encontrar índices ausentes, N+1, full scans, JOIN costosos, bloqueos y datos innecesarios.
+La 3: primero se mide y se optimiza SQL. `EXPLAIN ANALYZE`, que ejecuta de verdad la consulta, y `pg_stat_statements` ayudan a encontrar índices ausentes, N+1, full scans, JOIN costosos, bloqueos y datos innecesarios.
 
 Si SQL pasa de 150 a 30 ms, la petición baja de 200 a 80 ms. Es un 60 % menos de latencia sin añadir infraestructura.
+
+Menos latencia no demuestra que se aguante diez veces el tráfico. Hay que probarlo con carga y revisar la concurrencia por instancia, el tamaño del pool y el máximo de conexiones de la base de datos: al escalar, cada instancia de Cloud Run abre las suyas.
 
 ## Cache-Aside
 

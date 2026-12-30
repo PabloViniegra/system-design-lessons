@@ -2,7 +2,6 @@
 title: Diseño de APIs
 part: arquitectura
 order: 3
-pages: '25'
 summary: Cuándo usar REST, GraphQL o gRPC, y cómo paginar sin recorrer cien mil filas.
 technologies: [vue, fastapi, spring-boot, graphql, grpc]
 ---

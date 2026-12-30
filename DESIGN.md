@@ -94,7 +94,7 @@ El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lec
 Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
 
 - **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
-- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución (o la principal, si el PDF no da una sola) y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
+- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución (o la principal, si no hay una sola) y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios, y palabras clave, operadores y comentarios de código.
@@ -157,7 +157,7 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 
 En un flujo, un tramo cortado termina en un aspa de celdas en lugar de la punta de flecha.
 
-En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro. Si el PDF no da una solución única, las opciones principales (`main`) llevan la selección ámbar, sin la barra.
+En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro. Si no hay una solución única, las opciones principales (`main`) llevan la selección ámbar, sin la barra.
 
 El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él.
 

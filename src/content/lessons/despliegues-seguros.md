@@ -2,18 +2,16 @@
 title: Despliegues seguros y Blast Radius
 part: lecciones
 order: 14
-pages: 17-18
 summary: Una versión nueva falla en el 20 % de las solicitudes. El reparto del tráfico decide a cuántos afecta.
 exercise:
-  statement: Vue 3 y Spring Boot en ocho instancias. Nueva versión falla en el 20 % de solicitudes. Sustituir las ocho simultáneamente expone a todos.
+  statement: Vue 3 y Spring Boot en ocho instancias. Nueva versión falla en el 20 % de solicitudes. Sustituir las ocho simultáneamente expone a todos. ¿Cómo limitas el impacto?
   options:
-    - { id: A, text: Rolling Deployment. }
-    - { id: B, text: Blue-Green. }
-    - { id: C, text: 'Canary: porcentaje inicial pequeño.', verdict: solución, chosen: true }
-    - { id: D, text: Feature Flags. }
-    - { id: E, text: Desplegar de madrugada. }
-    - { id: F, text: Rollback automático por métricas., verdict: solución, chosen: true }
-  answer: CyF
+    - { id: A, text: Rolling Deployment., why: 'Cambia las instancias poco a poco. Si nadie mira las métricas, el fallo llega a todas.' }
+    - { id: B, text: Blue-Green., why: 'Volver atrás es rápido. Hasta entonces, el 20 % de fallos afecta a todo el tráfico.' }
+    - { id: C, text: 'Canary: porcentaje inicial pequeño.', verdict: solución }
+    - { id: D, text: Feature Flags., why: 'Controla quién ve una función nueva. Un fallo fuera del flag llega a todos, así que complementa a C.' }
+    - { id: E, text: Desplegar de madrugada., why: 'Hay menos usuarios afectados y también menos gente despierta para darse cuenta.' }
+    - { id: F, text: Rollback automático por métricas., verdict: solución }
 concepts:
   - blast-radius
   - canary
