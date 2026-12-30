@@ -24,6 +24,8 @@ const lessons = defineCollection({
 				answer: z.string(),
 			})
 			.optional(),
+		/** El texto va antes que los diagramas. */
+		textFirst: z.boolean().default(false),
 		keyLesson: z.string().optional(),
 	}),
 });

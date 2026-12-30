@@ -1,18 +1,30 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import type { parts } from '../lib/lessons';
 
 interface Props {
-	label: string;
+	part: Pick<(typeof parts)[number], 'id' | 'title'>;
 	lessons: CollectionEntry<'lessons'>[];
 	current: string;
 }
 
-const { label, lessons, current } = Astro.props;
+const { part, lessons, current } = Astro.props;
+const moreClass = 'mx-2 h-4 w-6 shrink-0 self-center fill-none stroke-bone data-idle:invisible';
 ---
 
-<nav aria-label={label} class="sticky bottom-0 flex bg-void font-pixel text-label">
-	<a href="/" class="shrink-0 py-4 pr-8 pl-6 -outline-offset-4 hover:text-bone md:pl-16">índice</a>
-	<ol class="flex min-w-0 grow gap-8 overflow-x-auto pr-8" data-lesson-list>
+<nav aria-label={part.title} class="sticky bottom-0 flex bg-void font-pixel text-label">
+	<a
+		href={`/#${part.id}`}
+		class="shrink-0 py-4 pr-4 pl-6 lowercase -outline-offset-4 hover:text-bone md:pr-8 md:pl-16"
+	>
+		índice<span class="max-md:sr-only">: {part.title}</span>
+	</a>
+	<svg aria-hidden="true" viewBox="0 0 24 16" class={moreClass} stroke-linecap="round" data-more="before" data-idle>
+		<path d="M4 8h0" class="stroke-dot-far" />
+		<path d="M12 8h0" class="stroke-dot-mid" />
+		<path d="M20 8h0" class="stroke-dot-front" />
+	</svg>
+	<ol class="flex min-w-0 grow gap-8 overflow-x-auto" data-lesson-list>
 		{
 			lessons.map(({ id, data }) => (
 				<li class="shrink-0">
@@ -27,23 +39,49 @@ const { label, lessons, current } = Astro.props;
 			))
 		}
 	</ol>
+	<svg aria-hidden="true" viewBox="0 0 24 16" class={moreClass} stroke-linecap="round" data-more="after">
+		<path d="M4 8h0" class="stroke-dot-front" />
+		<path d="M12 8h0" class="stroke-dot-mid" />
+		<path d="M20 8h0" class="stroke-dot-far" />
+	</svg>
 </nav>
 
 <script>
+	/** Lo que asoma, como máximo, de la lección anterior. */
+	const PEEK = 80;
 	const list = document.querySelector<HTMLElement>('[data-lesson-list]');
-	const current = list?.querySelector<HTMLElement>('[aria-current]');
 
-	if (list && current) {
+	if (list) {
+		const current = list.querySelector<HTMLElement>('[aria-current]');
+
+		const reveal = (link: HTMLElement) => {
+			list.scrollLeft = link.offsetLeft - list.offsetLeft - Math.min(PEEK, list.clientWidth / 4);
+		};
+
+		const markMore = () => {
+			const end = list.scrollWidth - list.clientWidth;
+
+			document.querySelector('[data-more="before"]')?.toggleAttribute('data-idle', list.scrollLeft < 1);
+			document.querySelector('[data-more="after"]')?.toggleAttribute('data-idle', list.scrollLeft > end - 1);
+		};
+
 		// Los anchos cambian al cargar la fuente pixel.
 		document.fonts.ready.then(() => {
-			list.scrollLeft = current.offsetLeft - list.offsetLeft;
+			if (current) {
+				reveal(current);
+			}
+
+			markMore();
+		});
+
+		list.addEventListener('scroll', markMore, { passive: true });
+		window.addEventListener('resize', markMore);
+
+		// El navegador no desplaza la lista si el enlace enfocado ya asoma en parte.
+		list.addEventListener('focusin', ({ target }) => {
+			if (target instanceof HTMLElement && target.matches(':focus-visible')) {
+				reveal(target);
+			}
 		});
 	}
-
-	// El navegador no desplaza la lista si el enlace enfocado ya asoma en parte.
-	list?.addEventListener('focusin', ({ target }) => {
-		if (target instanceof HTMLElement && target.matches(':focus-visible')) {
-			list.scrollLeft = target.offsetLeft - list.offsetLeft;
-		}
-	});
 </script>

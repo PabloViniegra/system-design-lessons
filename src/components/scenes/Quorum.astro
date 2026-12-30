@@ -16,8 +16,7 @@ const clusters = [
 	caption="El quorum es la mitad del clúster, redondeada hacia abajo, más uno. Con 3 nodos hacen falta 2 y se tolera una caída; con 5 hacen falta 3 y se toleran dos; con 7 hacen falta 4 y se toleran tres. Los nodos que quedan tienen que poder comunicarse."
 	simulation="quorum"
 >
-	<Range label="nodos caídos" min={0} max={3} step={1} value={1} />
-	<output class="font-pixel text-label" data-text="down">1 caído</output>
+	<Range label="nodos caídos" min={0} max={3} step={1} value={1} name="down" text="1 caído" />
 	<ul class="flex flex-col gap-8">
 		{
 			clusters.map(({ size, quorum }) => (
@@ -30,7 +29,7 @@ const clusters = [
 							<span
 								data-node
 								data-down={index === size - 1 ? '' : undefined}
-								class="flex size-6 items-center justify-center bg-ivory data-down:bg-dust-far"
+								class="flex size-6 items-center justify-center bg-ivory data-down:bg-dust-mid"
 							>
 								<span class="hidden size-4 bg-void in-data-down:block" />
 							</span>

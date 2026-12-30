@@ -1,0 +1,64 @@
+<search hidden data-filter class="max-w-reading">
+	<label class="block">
+		<span class="font-pixel text-label">buscar</span>
+		<input
+			type="search"
+			autocomplete="off"
+			spellcheck="false"
+			placeholder="caché, saga, quorum…"
+			class="mt-2 block w-full appearance-none bg-transparent py-2 caret-signal placeholder:text-ash"
+		/>
+		<span aria-hidden="true" class="block h-cell bg-dust-mid"></span>
+	</label>
+	<p role="status" class="mt-2 min-h-8 text-bone" data-filter-status></p>
+</search>
+
+<script>
+	import { normalize } from '../lib/search';
+
+	const filter = document.querySelector<HTMLElement>('[data-filter]');
+	const input = filter?.querySelector('input');
+	const status = filter?.querySelector('[data-filter-status]');
+
+	if (filter && input && status) {
+		const sections = [...document.querySelectorAll<HTMLElement>('[data-filter-section]')];
+		const extras = document.querySelectorAll<HTMLElement>('[data-filter-extra]');
+
+		const update = () => {
+			const words = normalize(input.value).split(' ').filter(Boolean);
+			let total = 0;
+
+			for (const section of sections) {
+				let matches = 0;
+
+				for (const entry of section.querySelectorAll<HTMLElement>('[data-search]')) {
+					const isMatch = words.every((word) => entry.dataset.search?.includes(word));
+
+					entry.hidden = !isMatch;
+					matches += Number(isMatch);
+				}
+
+				section.hidden = matches === 0;
+				total += matches;
+			}
+
+			// Al buscar, los resultados quedan justo debajo del campo.
+			for (const extra of extras) {
+				extra.hidden = words.length > 0;
+			}
+
+			if (words.length === 0) {
+				status.textContent = '';
+			} else if (total === 0) {
+				status.textContent = `Nada coincide con «${input.value.trim()}». Prueba con menos palabras.`;
+			} else {
+				status.textContent = total === 1 ? '1 página' : `${total} páginas`;
+			}
+		};
+
+		filter.hidden = false;
+		input.addEventListener('input', update);
+		// El navegador puede restaurar el texto al volver atrás.
+		window.addEventListener('pageshow', update);
+	}
+</script>

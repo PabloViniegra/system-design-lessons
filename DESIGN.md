@@ -79,13 +79,13 @@ Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailw
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios y comentarios de código.
 - **Ceniza media (`ash`):** navegación inactiva. Es el gris más oscuro admitido para texto.
-- **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** solo puntos, nunca texto.
+- **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** puntos, contorno de una celda vacía y pista de los controles; nunca texto.
 
 ## Typography
 
 La fuente de píxeles da la voz y la grotesca, la lectura.
 
-- **Display:** `pixel` en minúsculas, solo para el título de la página. Su tamaño es fluido para que las palabras largas quepan en móvil y se define en `--text-display`, dentro de `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
+- **Display:** `pixel` en minúsculas, solo para el título de la página. La portada usa `--text-display`; las lecciones y la 404, `--text-title`, con un tope menor para que el primer diagrama asome sin desplazarse. Ambos son fluidos, para que las palabras largas quepan en móvil, y están en `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
 - **Label:** `pixel` para navegación, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
 - **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
 - **Code:** `mono`, solo para código y sin colores de sintaxis. Las líneas largas se desplazan dentro del bloque, nunca con la página.
@@ -96,7 +96,7 @@ La fuente de píxeles da la voz y la grotesca, la lectura.
 - El título abre arriba a la izquierda; el diagrama ocupa el espacio libre y puede salirse por los bordes. El texto de lectura tiene su propia zona sin puntos.
 - La navegación entre lecciones es una línea de base en la parte inferior. Puede continuar más allá del borde, pero todas las lecciones deben ser alcanzables con teclado y táctil, y debe quedar claro que hay más.
 - Los márgenes laterales son `px-6` en móvil y `md:px-16` desde `md`.
-- Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl` puede ocupar el espacio junto al título.
+- Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl`, el texto de la escena va a la izquierda y el diagrama a la derecha, salvo los flujos y comparativas (`data-wide`), que ocupan todo el ancho.
 - La página nunca tiene scroll horizontal.
 
 ## Elevation & Depth
@@ -123,6 +123,10 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 - **Éxito:** tres `state-cell` unidas en una barra continua, seguidas del rótulo.
 - **Espera:** tres `state-cell` separadas por el hueco de una celda, seguidas del rótulo.
 - **Fallo:** el rótulo entero dentro de una celda invertida, `state-failure`.
+
+En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro.
+
+Las soluciones se ven por defecto. El modo repaso las oculta en todas las lecciones hasta que se pide ver una.
 
 Los diagramas son SVG inline hechos con código.
 

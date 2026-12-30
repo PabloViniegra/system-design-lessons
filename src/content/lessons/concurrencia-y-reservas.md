@@ -11,7 +11,7 @@ exercise:
     - { id: B, text: Bloqueo distribuido con Redis. }
     - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador de la cita., verdict: solución }
     - { id: D, text: Transacción con SELECT FOR UPDATE. }
-    - { id: E, text: Cola de reservas secuencial., chosen: true }
+    - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', chosen: true }
   answer: E
 keyLesson: 'Una invariante es una condición que debe cumplirse siempre: un asiento no se vende dos veces; una cita no tiene dos reservas activas. Mantenerla lo más cerca posible de los datos.'
 ---

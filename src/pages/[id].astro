@@ -5,6 +5,7 @@ import Exercise from '../components/Exercise.astro';
 import LessonNav from '../components/LessonNav.astro';
 import LessonScene from '../components/LessonScene.astro';
 import Prose from '../components/Prose.astro';
+import ReviewToggle from '../components/ReviewToggle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 
@@ -25,35 +26,45 @@ export async function getStaticPaths() {
 }
 
 const { part, lesson, previous, next } = Astro.props;
-const { title, order, pages, summary, exercise, keyLesson } = lesson.data;
+const { title, order, pages, summary, exercise, keyLesson, textFirst } = lesson.data;
 const { Content } = await render(lesson);
+const solution = exercise && 'in-data-[review=on]:hidden';
 ---
 
 <BaseLayout title={`${title} · System Design Lessons`} description={summary}>
 	<main class="overflow-x-clip px-6 py-16 md:px-16">
-		<h1 class="font-pixel text-display lowercase">{title}</h1>
-		<div class="mt-8 flex flex-wrap justify-between gap-x-8">
-			<p class="font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
-			<DriftToggle />
+		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
+			<div>
+				<h1 class="font-pixel text-title lowercase">{title}</h1>
+				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
+			</div>
+			<div>
+				<p class="max-w-reading">{summary}</p>
+				{
+					keyLesson && (
+						<div class:list={['mt-4 max-w-reading', solution]}>
+							<h2 class="font-pixel text-label text-bone">Lección clave</h2>
+							<p class="font-medium">{keyLesson}</p>
+						</div>
+					)
+				}
+				<div class="mt-4 flex flex-wrap gap-x-8">
+					{exercise && <ReviewToggle />}
+					<DriftToggle />
+				</div>
+			</div>
 		</div>
-		<p class="mt-4 max-w-reading">{summary}</p>
 
-		<LessonScene id={lesson.id} />
+		{!textFirst && <div class={solution}><LessonScene id={lesson.id} /></div>}
 
 		<div class:list={['mt-24 grid gap-16', exercise && 'xl:grid-cols-2']}>
 			{exercise && <Exercise exercise={exercise} />}
-			<div class="min-w-0">
+			<div class:list={['min-w-0', solution]}>
 				<Prose><Content /></Prose>
-				{
-					keyLesson && (
-						<section class="mt-16 max-w-reading">
-							<h2 class="font-pixel text-label-lg">Lección clave</h2>
-							<p class="mt-4 font-medium">{keyLesson}</p>
-						</section>
-					)
-				}
 			</div>
 		</div>
+
+		{textFirst && <LessonScene id={lesson.id} />}
 
 		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:justify-between">
 			{
@@ -74,5 +85,5 @@ const { Content } = await render(lesson);
 			}
 		</div>
 	</main>
-	<LessonNav label={part.title} lessons={part.lessons} current={lesson.id} />
+	<LessonNav part={part} lessons={part.lessons} current={lesson.id} />
 </BaseLayout>

@@ -7,7 +7,7 @@ summary: Cuatro servicios independientes se llaman en fila, y si falla el últim
 exercise:
   statement: 'Página de producto: Product Service 80 ms, Inventory 120 ms, Reviews 200 ms, Recommendations 300 ms. Todos son independientes. Total secuencial 700 ms y, si falla recomendaciones, error 500 de toda la página.'
   options:
-    - { id: A, text: Sustituir REST por gRPC., chosen: true }
+    - { id: A, text: Sustituir REST por gRPC., verdict: 'optimiza el protocolo, no el flujo', chosen: true }
     - { id: B, text: Ejecutar llamadas en paralelo., verdict: prioritaria }
     - { id: C, text: Timeouts y respuestas parciales para servicios no críticos., verdict: prioritaria }
     - { id: D, text: Kafka para todas las comunicaciones. }

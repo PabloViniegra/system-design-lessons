@@ -38,9 +38,13 @@ const CAPACITY = 10000;
 							<State kind="failure" label="saturado" />
 						</p>
 					)}
+					{excess > 0 && (
+						<div class="mt-8">
+							<Measure label={`shard ${id} con caché`} value="1.600 RPS" segments={[{ count: 16 }]} traffic />
+						</div>
+					)}
 				</div>
 			);
 		})
 	}
-	<Measure label="shard 4 con caché" value="1.600 RPS" segments={[{ count: 16 }]} traffic />
 </Scene>

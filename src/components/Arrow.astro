@@ -1,0 +1,30 @@
+---
+interface Props {
+	/** Sentido desde `md`. Por debajo, el flujo es vertical y siempre apunta hacia abajo. */
+	direction?: 'right' | 'left' | 'down';
+	/** El tramo está cortado: no llega al paso siguiente. */
+	broken?: boolean;
+	class?: string;
+}
+
+const { direction = 'right', broken, class: className } = Astro.props;
+
+const directions = {
+	right: 'md:mx-4 md:rotate-0',
+	left: 'md:mx-4 md:rotate-180',
+	down: '',
+};
+---
+
+<svg
+	aria-hidden="true"
+	viewBox="0 0 48 16"
+	class:list={['my-6 h-4 w-12 shrink-0 rotate-90 overflow-visible fill-none', directions[direction], className]}
+	stroke-linecap="round"
+>
+	<path d="M4 8h0" class="stroke-dust-mid stroke-dot-far" />
+	<path d="M12 8h0" class="stroke-dust-mid stroke-dot-mid" />
+	{!broken && <path d="M20 8h0M28 8h0" class="stroke-bone stroke-dot-front" />}
+	{!broken && <path d="M36 4h0M36 12h0" class="stroke-ivory stroke-dot-front" />}
+	{!broken && <path d="M44 8h0" class="stroke-ivory stroke-dot-front" />}
+</svg>

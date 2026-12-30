@@ -7,10 +7,13 @@ interface Props {
 }
 
 const { exercise } = Astro.props;
+
+// Una respuesta como "C" o "ByD" ya la dicen las opciones marcadas.
+const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 ---
 
 <section class="max-w-reading">
-	<h2 class="font-pixel text-label-lg">El ejercicio</h2>
+	<h2 class="font-pixel text-label-lg" tabindex="-1" data-exercise-title>El ejercicio</h2>
 	<p class="mt-4">{exercise.statement}</p>
 	<ol class="mt-8 flex flex-col gap-4">
 		{
@@ -18,14 +21,39 @@ const { exercise } = Astro.props;
 				<li class="flex gap-4">
 					<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
 					<div>
-						<p class:list={[!verdict && 'text-bone']}>{text}</p>
-						{verdict && <State kind="success" label={verdict} />}
-						{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+						<p class:list={[!verdict && !chosen && 'text-bone in-data-[review=on]:text-ivory']}>{text}</p>
+						<div class="in-data-[review=on]:hidden">
+							{verdict === 'solución' && <State kind="success" label={verdict} />}
+							{verdict && verdict !== 'solución' && <p class="font-pixel text-label">{verdict}</p>}
+							{chosen && !verdict && <p class="font-pixel text-label">no era la solución</p>}
+							{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+						</div>
 					</div>
 				</li>
 			))
 		}
 	</ol>
-	<h3 class="mt-8 font-pixel text-label text-bone">Lo que respondió Pablo</h3>
-	<blockquote class="mt-2">«{exercise.answer}»</blockquote>
+	{
+		!isOnlyLetters && (
+			<div class="mt-8 in-data-[review=on]:hidden">
+				<h3 class="font-pixel text-label text-bone">Lo que respondió Pablo</h3>
+				<blockquote class="mt-2">«{exercise.answer}»</blockquote>
+			</div>
+		)
+	}
+	<button
+		type="button"
+		data-reveal
+		class="mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:text-bone in-data-[review=on]:block"
+	>
+		ver la solución
+	</button>
 </section>
+
+<script>
+	document.querySelector('[data-reveal]')?.addEventListener('click', () => {
+		document.documentElement.dataset.review = 'off';
+		// El botón desaparece: el foco vuelve a las opciones, ya con su veredicto.
+		document.querySelector<HTMLElement>('[data-exercise-title]')?.focus();
+	});
+</script>

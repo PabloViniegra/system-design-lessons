@@ -11,8 +11,7 @@ import Scene from '../Scene.astro';
 		caption="Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. Cada segundo quedan 15.000 sin atender; tras una hora son 54 millones. La cola compra tiempo, pero no arregla un desequilibrio permanente."
 		simulation="lag"
 	>
-		<Range label="minutos de importación" min={0} max={60} step={5} value={60} />
-		<output class="font-pixel text-label" data-text="minutes">60 minutos</output>
+		<Range label="minutos de importación" min={0} max={60} step={5} value={60} name="minutes" text="60 minutos" />
 		<Measure label="eventos pendientes" value="54 millones" name="lag" segments={[{ count: 54, plane: 'signal', name: 'lag' }]} traffic />
 	</Scene>
 

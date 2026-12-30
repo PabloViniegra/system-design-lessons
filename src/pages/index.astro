@@ -1,8 +1,11 @@
 ---
 import DriftToggle from '../components/DriftToggle.astro';
+import LessonFilter from '../components/LessonFilter.astro';
+import ReviewToggle from '../components/ReviewToggle.astro';
 import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
+import { searchTerms } from '../lib/search';
 
 const parts = await getParts();
 ---
@@ -21,17 +24,53 @@ const parts = await getParts();
 			<DriftToggle />
 		</div>
 
-		<div class="mt-16"><Bottleneck /></div>
+		<div class="mt-8 grid gap-x-16 gap-y-8 xl:grid-cols-2">
+			<LessonFilter />
+			<nav aria-label="Partes" data-filter-extra>
+				<ul class="flex flex-wrap gap-x-8 gap-y-2 font-pixel text-label">
+					{
+						parts.map(({ id, title }) => (
+							<li>
+								<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:text-bone">
+									{title}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</div>
+
+		<div class="mt-16" data-filter-extra>
+			<Bottleneck />
+			<p class="mt-8">
+				<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+					seguir en Fundamentos
+				</a>
+			</p>
+		</div>
 
 		{
 			parts.map((part) => (
-				<section aria-labelledby={part.id} class="mt-24">
-					<h2 id={part.id} class="font-pixel text-label-lg">
-						{part.title}
-					</h2>
+				<section aria-labelledby={part.id} class="mt-24" data-filter-section>
+					<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+						<h2 id={part.id} class="scroll-mt-8 font-pixel text-label-lg">
+							{part.title}
+						</h2>
+						{part.id === 'lecciones' && <ReviewToggle />}
+					</div>
 					<ol class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
-						{part.lessons.map(({ id, data }) => (
-							<li>
+						{part.lessons.map(({ id, data, body = '' }) => (
+							<li
+								data-search={searchTerms(
+									data.title,
+									data.summary,
+									data.exercise?.statement ?? '',
+									data.keyLesson ?? '',
+									...(data.exercise?.options.map((option) => option.text) ?? []),
+									body,
+								)}
+							>
 								<a href={`/${id}/`} class="group flex gap-4">
 									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
 									<span>

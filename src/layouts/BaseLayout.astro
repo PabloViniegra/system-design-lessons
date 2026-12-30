@@ -23,6 +23,10 @@ const { title, description } = Astro.props;
 		<Font cssVariable="--font-schibsted-grotesk" />
 		<Font cssVariable="--font-spline-sans-mono" />
 		<title>{title}</title>
+		{/* Antes de pintar: si no, la solución se vería un instante al repasar. */}
+		<script is:inline>
+			document.documentElement.dataset.review = localStorage.getItem('review') ?? 'off';
+		</script>
 	</head>
 	<body class="bg-void font-sans text-body text-ivory antialiased selection:bg-signal selection:text-void">
 		<slot />

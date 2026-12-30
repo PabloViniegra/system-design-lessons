@@ -8,14 +8,16 @@ const buttonClass = 'cursor-pointer font-pixel text-label underline underline-of
 
 <Scene
 	title="Token Bucket"
-	legend="Cada celda es un token. El cubo de cinco es un ejemplo."
+	legend="Cada celda es un token: llena si queda, hueca si se ha gastado. El cubo de cinco es un ejemplo."
 	caption="Cada petición gasta un token. Mientras queden, se aceptan incluso en ráfaga; cuando el cubo se vacía, la siguiente puede recibir un 429 Too Many Requests. Los tokens se reponen con el tiempo; aquí, con el botón."
 	simulation="bucket"
 >
 	<div aria-hidden="true" class="flex gap-cell">
 		{
 			Array.from({ length: CAPACITY }, () => (
-				<span data-token class="size-8 bg-signal data-spent:bg-dust-far" />
+				<span data-token class="group/token flex size-8 items-center justify-center bg-signal data-spent:bg-dust-mid">
+					<span class="hidden size-4 bg-void group-data-spent/token:block" />
+				</span>
 			))
 		}
 	</div>

@@ -33,7 +33,7 @@ Parte de los ejercicios que Pablo resolvió: enunciado, opciones, su respuesta, 
 
 ## Capabilities and Constraints
 
-- Estado actual: portada con índice y una ruta por entrada (`/[id]/`): fundamentos, 19 lecciones, arquitectura y referencia.
+- Estado actual: portada con índice y una ruta por entrada (`/[id]/`): fundamentos, 19 lecciones, arquitectura y referencia. La portada filtra por palabras y las soluciones de los ejercicios se pueden ocultar para repasar.
 - Salida estática con Astro, Tailwind CSS y TypeScript, sin framework de UI.
 - Interfaz en español. Se mantienen en inglés los términos técnicos que el PDF deja en inglés (Cache-Aside, Outbox, Singleflight).
 - El contenido se puede condensar, pero no se inventan cifras, ejemplos ni conclusiones. Se conservan los matices ("suele", "si procede").
@@ -41,12 +41,12 @@ Parte de los ejercicios que Pablo resolvió: enunciado, opciones, su respuesta, 
 
 Decisiones abiertas:
 
-- Si hace falta búsqueda, seguimiento del progreso o autoevaluación.
+- Si hace falta seguimiento del progreso.
 
 ## Brand Commitments
 
 - Nombre: System Design Lessons.
-- No hay logotipo. La identidad visual está en `DESIGN.md`. `public/favicon.svg` es el de la plantilla de Astro.
+- No hay logotipo. La identidad visual está en `DESIGN.md`. `public/favicon.svg` dibuja el cuello de botella de la portada.
 
 ## Evidence on Hand
 

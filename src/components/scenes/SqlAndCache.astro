@@ -20,8 +20,7 @@ import Scene from '../Scene.astro';
 		caption="Con un 80 % de aciertos, Redis resuelve 720 lecturas por segundo y a SQL llegan 280 operaciones: 180 lecturas falladas y 100 escrituras. Mueve el control para ver que las escrituras siguen llegando a SQL aunque todas las lecturas acierten."
 		simulation="cache"
 	>
-		<Range label="aciertos de caché (%)" min={0} max={100} step={10} value={80} />
-		<output class="font-pixel text-label" data-text="hits">80 % de aciertos</output>
+		<Range label="aciertos de caché (%)" min={0} max={100} step={10} value={80} name="hits" text="80 % de aciertos" />
 		<Measure label="llegan a SQL" value="280/s" name="sql" segments={[{ count: 28, plane: 'signal', name: 'sql' }]} traffic />
 		<Measure label="resuelve Redis" value="720/s" name="redis" segments={[{ count: 72, plane: 'mid', name: 'redis' }]} traffic />
 	</Scene>

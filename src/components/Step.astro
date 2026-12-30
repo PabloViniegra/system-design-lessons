@@ -1,0 +1,28 @@
+---
+import Glyph, { type GlyphKind } from './Glyph.astro';
+import State, { type StateKind } from './State.astro';
+
+export interface Props {
+	kind: GlyphKind;
+	label: string;
+	note?: string;
+	state?: { kind: StateKind; label: string };
+	focus?: boolean;
+	class?: string;
+}
+
+const { kind, label, note, state, focus, class: className } = Astro.props;
+---
+
+<div class:list={['max-w-64', className]}>
+	<Glyph kind={kind} focus={focus} />
+	<p class="mt-2 font-pixel text-label">{label}</p>
+	{
+		state && (
+			<p class="mt-2">
+				<State kind={state.kind} label={state.label} />
+			</p>
+		)
+	}
+	{note && <p class="mt-2 text-bone">{note}</p>}
+</div>

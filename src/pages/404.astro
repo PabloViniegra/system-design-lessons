@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { parts } from '../lib/lessons';
+---
+
+<BaseLayout title="Página no encontrada · System Design Lessons" description="Esta dirección no lleva a ninguna página.">
+	<main class="overflow-x-clip px-6 py-16 md:px-16">
+		<h1 class="font-pixel text-title lowercase">Página no encontrada</h1>
+		<p class="mt-8 max-w-reading">
+			Esta dirección no lleva a ninguna página. Puede que el enlace esté mal escrito o que la lección haya cambiado de
+			nombre.
+		</p>
+		<ul class="mt-8 flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
+			<li><a href="/" class="underline underline-offset-4 hover:text-bone">buscar en el índice</a></li>
+			{
+				parts.map(({ id, title }) => (
+					<li>
+						<a href={`/#${id}`} class="lowercase underline underline-offset-4 hover:text-bone">
+							{title}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</main>
+</BaseLayout>

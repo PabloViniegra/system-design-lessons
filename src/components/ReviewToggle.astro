@@ -1,0 +1,44 @@
+<button
+	type="button"
+	hidden
+	data-review-toggle
+	class="cursor-pointer text-left font-pixel text-label text-ash hover:text-ivory"
+>
+	ocultar soluciones
+</button>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-review-toggle]');
+
+	/** Se lee la preferencia y no `data-review`, que también cambia al ver una sola solución. */
+	const isReviewing = () => localStorage.getItem('review') === 'on';
+
+	if (button) {
+		const sync = () => {
+			document.documentElement.dataset.review = isReviewing() ? 'on' : 'off';
+			button.textContent = isReviewing() ? 'mostrar siempre las soluciones' : 'ocultar soluciones';
+		};
+
+		// Si el almacenamiento está bloqueado, `sync` falla y el botón se queda oculto.
+		sync();
+		button.hidden = false;
+
+		button.addEventListener('click', () => {
+			localStorage.setItem('review', isReviewing() ? 'off' : 'on');
+			sync();
+		});
+
+		window.addEventListener('storage', ({ key }) => {
+			if (key === 'review' || key === null) {
+				sync();
+			}
+		});
+
+		// Al volver atrás, la página puede salir de la caché con una preferencia antigua.
+		window.addEventListener('pageshow', ({ persisted }) => {
+			if (persisted) {
+				sync();
+			}
+		});
+	}
+</script>

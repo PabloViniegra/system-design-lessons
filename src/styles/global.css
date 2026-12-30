@@ -8,7 +8,7 @@
 	--color-ivory: #e9e1cf;
 	--color-bone: #b9b2a4;
 	--color-ash: #8a857c;
-	/* Solo para puntos, nunca para texto. */
+	/* Puntos, contorno de celdas vacías y pista de controles; nunca texto. */
 	--color-dust-mid: #7d7871;
 	--color-dust-far: #3d3b38;
 
@@ -29,6 +29,10 @@
 	--text-display: clamp(2.75rem, 0.25rem + 13vw, 18.75rem);
 	--text-display--line-height: 0.82;
 	--text-display--letter-spacing: -0.01em;
+	/* Misma pendiente y tope menor: en una lección, el diagrama debe verse sin desplazarse. */
+	--text-title: clamp(2.75rem, 0.25rem + 13vw, 6rem);
+	--text-title--line-height: 0.82;
+	--text-title--letter-spacing: -0.01em;
 	/* Los interlineados son múltiplos de 0.5rem para compartir línea de base. */
 	--text-label: 2.125rem;
 	--text-label--line-height: 2rem;
@@ -87,6 +91,18 @@
 	/* La barra de lecciones es fija abajo: sin este margen tapa el control enfocado. */
 	:root:has([data-lesson-list]) {
 		scroll-padding-bottom: 6rem;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+
+	p,
+	li,
+	figcaption {
+		text-wrap: pretty;
 	}
 
 	:focus-visible {

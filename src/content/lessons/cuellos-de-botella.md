@@ -3,7 +3,7 @@ title: Cuellos de botella y caché
 part: lecciones
 order: 1
 pages: 4-5
-summary: Una API tarda 200 ms y 150 son SQL. Antes de añadir servidores o Redis, hay que mirar la consulta.
+summary: Una API tarda 200 ms y 150 son SQL, y se espera multiplicar por diez el tráfico.
 exercise:
   statement: Una API FastAPI en Cloud Run con Cloud SQL tiene una instancia. Cada petición tarda 200 ms, de los que 150 ms son SQL. El 90 % son lecturas y esperamos multiplicar por diez el tráfico. ¿Qué harías primero y por qué?
   options:

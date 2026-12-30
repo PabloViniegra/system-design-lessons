@@ -1,31 +1,58 @@
 ---
-import Compare from '../Compare.astro';
-import Flow from '../Flow.astro';
+import Arrow from '../Arrow.astro';
 import Scene from '../Scene.astro';
-import Variant from '../Variant.astro';
+import Step from '../Step.astro';
 ---
 
 <Scene
 	title="Deshacer sin rollback global"
-	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro falla. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas. El pedido cancelado se conserva en el historial."
+	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro falla. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial."
 >
-	<Compare>
-		<Variant title="ida">
-			<Flow
-				steps={[
-					{ kind: 'service', label: 'crear pedido', state: { kind: 'success', label: 'commit' } },
-					{ kind: 'service', label: 'reservar stock', state: { kind: 'success', label: 'commit' } },
-					{ kind: 'service', label: 'cobrar', focus: true, state: { kind: 'failure', label: 'error' } },
-				]}
+	<ol data-wide class="flex flex-col md:grid md:grid-cols-[repeat(5,auto)] md:justify-start">
+		<li class="md:col-start-1 md:row-start-1">
+			<Step kind="service" label="crear pedido" state={{ kind: 'success', label: 'commit' }} />
+		</li>
+		<li class="md:contents">
+			<Arrow class="md:col-start-2 md:row-start-1" />
+			<Step
+				kind="service"
+				label="reservar stock"
+				state={{ kind: 'success', label: 'commit' }}
+				class="md:col-start-3 md:row-start-1"
 			/>
-		</Variant>
-		<Variant title="compensación">
-			<Flow
-				steps={[
-					{ kind: 'service', label: 'liberar stock', state: { kind: 'success', label: 'compensado' } },
-					{ kind: 'service', label: 'cancelar pedido', note: 'No se elimina', state: { kind: 'success', label: 'compensado' } },
-				]}
+		</li>
+		<li class="md:contents">
+			<Arrow class="md:col-start-4 md:row-start-1" />
+			<Step
+				kind="service"
+				label="cobrar"
+				focus
+				state={{ kind: 'failure', label: 'error' }}
+				class="md:col-start-5 md:row-start-1"
 			/>
-		</Variant>
-	</Compare>
+		</li>
+		<li class="md:contents">
+			<Arrow direction="down" class="md:col-start-5 md:row-start-2" />
+			<p class="font-pixel text-label text-bone md:col-start-5 md:row-start-3 md:py-4">compensación</p>
+		</li>
+		<li class="md:contents">
+			<Arrow direction="left" class="md:col-start-4 md:row-start-3" />
+			<Step
+				kind="service"
+				label="liberar stock"
+				state={{ kind: 'success', label: 'compensado' }}
+				class="md:col-start-3 md:row-start-3"
+			/>
+		</li>
+		<li class="md:contents">
+			<Arrow direction="left" class="md:col-start-2 md:row-start-3" />
+			<Step
+				kind="service"
+				label="cancelar pedido"
+				note="No se elimina"
+				state={{ kind: 'success', label: 'compensado' }}
+				class="md:col-start-1 md:row-start-3"
+			/>
+		</li>
+	</ol>
 </Scene>
