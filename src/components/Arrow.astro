@@ -24,7 +24,16 @@ const directions = {
 >
 	<path d="M4 8h0" class="stroke-dust-mid stroke-dot-far" />
 	<path d="M12 8h0" class="stroke-dust-mid stroke-dot-mid" />
-	{!broken && <path d="M20 8h0M28 8h0" class="stroke-bone stroke-dot-front" />}
+	<path d={broken ? 'M20 8h0' : 'M20 8h0M28 8h0'} class="stroke-bone stroke-dot-front" />
+	{
+		broken && (
+			<path
+				d="M30 2h4v4h-4zM38 2h4v4h-4zM34 6h4v4h-4zM30 10h4v4h-4zM38 10h4v4h-4z"
+				class="fill-ivory"
+				shape-rendering="crispEdges"
+			/>
+		)
+	}
 	{!broken && <path d="M36 4h0M36 12h0" class="stroke-ivory stroke-dot-front" />}
 	{!broken && <path d="M44 8h0" class="stroke-ivory stroke-dot-front" />}
 </svg>

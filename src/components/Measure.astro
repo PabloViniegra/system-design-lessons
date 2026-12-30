@@ -9,12 +9,13 @@ interface Props {
 	value: string;
 	segments: Segment[];
 	rows?: number;
+	columns?: number;
 	traffic?: boolean;
 	/** Nombre con el que una simulación actualiza el valor. */
 	name?: string;
 }
 
-const { label, tech, value, segments, rows, traffic, name } = Astro.props;
+const { label, tech, value, segments, rows, columns, traffic, name } = Astro.props;
 ---
 
 <div>
@@ -22,5 +23,5 @@ const { label, tech, value, segments, rows, traffic, name } = Astro.props;
 		<span class="flex gap-2">{tech && <TechIcon id={tech} />}{label}</span>
 		<span class="text-bone" data-text={name}>{value}</span>
 	</p>
-	<Dots segments={segments} rows={rows} traffic={traffic} />
+	<Dots segments={segments} rows={rows} columns={columns} traffic={traffic} />
 </div>

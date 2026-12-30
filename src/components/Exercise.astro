@@ -17,20 +17,31 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 	<p class="mt-4">{exercise.statement}</p>
 	<ol class="mt-8 flex flex-col gap-4">
 		{
-			exercise.options.map(({ id, text, verdict, chosen }) => (
-				<li class="flex gap-4">
-					<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
-					<div>
-						<p class:list={[!verdict && !chosen && 'text-bone in-data-[review=on]:text-ivory']}>{text}</p>
-						<div class="in-data-[review=on]:hidden">
-							{verdict === 'solución' && <State kind="success" label={verdict} />}
-							{verdict && verdict !== 'solución' && <p class="font-pixel text-label">{verdict}</p>}
-							{chosen && !verdict && <p class="font-pixel text-label">no era la solución</p>}
-							{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+			exercise.options.map(({ id, text, verdict, chosen }) => {
+				const isSolution = verdict === 'solución';
+
+				return (
+					<li class="flex gap-4">
+						<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
+						<div>
+							<p
+								class:list={[
+									!verdict && !chosen && 'text-bone in-data-[review=on]:text-ivory',
+									isSolution && '-ml-1 in-data-[review=on]:ml-0',
+								]}
+							>
+								{isSolution ? <span class="selected">{text}</span> : text}
+							</p>
+							<div class="mt-1 in-data-[review=on]:hidden">
+								{isSolution && <State kind="success" label={verdict} />}
+								{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
+								{chosen && !verdict && <p class="font-pixel text-label">no era la solución</p>}
+								{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+							</div>
 						</div>
-					</div>
-				</li>
-			))
+					</li>
+				);
+			})
 		}
 	</ol>
 	{
@@ -44,7 +55,7 @@ const isOnlyLetters = /^[A-F](y[A-F])*$/.test(exercise.answer);
 	<button
 		type="button"
 		data-reveal
-		class="mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:text-bone in-data-[review=on]:block"
+		class="mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void in-data-[review=on]:block"
 	>
 		ver la solución
 	</button>

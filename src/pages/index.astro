@@ -18,7 +18,9 @@ const parts = await getParts();
 	description="Apuntes de Pablo sobre diseño de sistemas, con un diagrama para cada flujo, fallo o trade-off."
 >
 	<main class="overflow-x-clip px-6 py-16 md:px-16">
-		<h1 class="font-pixel text-display lowercase">System Design Lessons</h1>
+		<div class="@container">
+			<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">System Design Lessons</h1>
+		</div>
 		<div class="mt-8 grid gap-16 xl:grid-cols-[1fr_3fr]">
 			<div class="flex flex-col gap-8">
 				<p class="max-w-reading">
@@ -31,7 +33,7 @@ const parts = await getParts();
 						{
 							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
 								<li>
-									<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:text-bone">
+									<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
 										{title}
 									</a>
 								</li>
@@ -43,7 +45,7 @@ const parts = await getParts();
 			<div data-filter-extra>
 				<Bottleneck stacked />
 				<div class="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-2">
-					<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+					<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
 						seguir en Fundamentos
 					</a>
 					<DriftToggle />
@@ -71,7 +73,9 @@ const parts = await getParts();
 								<a href={`/${id}/`} class="group flex gap-4">
 									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
 									<span>
-										<span class="block font-pixel text-label group-hover:underline">{data.title}</span>
+										<span class="block font-pixel text-label">
+											<span class="group-hover:bg-signal group-hover:text-void">{data.title}</span>
+										</span>
 										<span class="mt-2 block max-w-reading text-bone">{data.summary}</span>
 									</span>
 								</a>

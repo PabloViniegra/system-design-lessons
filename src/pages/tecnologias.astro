@@ -18,7 +18,7 @@ const lessons = parts.flatMap((part) => part.lessons);
 			<div>
 				<p class="max-w-reading">En qué lecciones aparece cada tecnología de los apuntes.</p>
 				<p class="mt-4">
-					<a href="/#tecnologias" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+					<a href="/#tecnologias" class="font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
 						volver al índice
 					</a>
 				</p>
@@ -38,7 +38,7 @@ const lessons = parts.flatMap((part) => part.lessons);
 											<li class="pl-4 -indent-4">
 												<a
 													href={`/${lesson.id}/`}
-													class="hover:text-ivory hover:underline hover:underline-offset-4"
+													class="hover:bg-signal hover:text-void"
 												>
 													{lesson.data.title}
 												</a>

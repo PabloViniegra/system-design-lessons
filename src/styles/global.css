@@ -24,20 +24,26 @@
 	--breakpoint-md: 48rem;
 	--breakpoint-xl: 80rem;
 
-	/* Con menos interlineado, las tildes chocan con la línea anterior.
-	   La pendiente deja caber "observabilidad" en una línea desde 320px. */
-	--text-display: clamp(2.75rem, 0.25rem + 13vw, 18.75rem);
+	/* El título de la portada llena su contenedor: en dos líneas manda "system design";
+	   en una, el título entero. Con menos interlineado, las tildes chocan con la línea anterior. */
+	--text-display: calc(100cqi / 4.85);
 	--text-display--line-height: 0.82;
 	--text-display--letter-spacing: -0.01em;
-	/* Misma pendiente y tope menor: en una lección, el diagrama debe verse sin desplazarse. */
+	--text-display-line: calc(100cqi / 7.6);
+	--text-display-line--line-height: 0.82;
+	--text-display-line--letter-spacing: -0.01em;
+	/* La pendiente deja caber "observabilidad" en una línea desde 320px;
+	   el tope, que en una lección el diagrama se vea sin desplazarse. */
 	--text-title: clamp(2.75rem, 0.25rem + 13vw, 6rem);
 	--text-title--line-height: 0.82;
 	--text-title--letter-spacing: -0.01em;
 	/* Los interlineados son múltiplos de 0.5rem para compartir línea de base. */
 	--text-label: 2.125rem;
 	--text-label--line-height: 2rem;
-	--text-label-lg: 2.875rem;
+	--text-label-lg: clamp(2.875rem, 2rem + 2vw, 3.5rem);
 	--text-label-lg--line-height: 3rem;
+	--text-lead: clamp(1.3125rem, 1.125rem + 0.75vw, 1.5rem);
+	--text-lead--line-height: 2rem;
 	--text-body: 1.1875rem;
 	--text-body--line-height: 2rem;
 	--text-code: 1rem;
@@ -86,6 +92,33 @@
 		&:where([data-flow="long"], [data-flow="long"] *) {
 			@slot;
 		}
+	}
+}
+
+/* El cursor selecciona lo que hay que recordar. Al ver una solución, la selección la recorre celda a celda. */
+@utility selected {
+	padding-inline: 0.25rem;
+	box-decoration-break: clone;
+	color: var(--color-void);
+	background: linear-gradient(var(--color-signal), var(--color-signal)) no-repeat 0 0 / 100% 100%;
+
+	/* Sobre ámbar, la selección ámbar no se vería. Al repasar no se aplica: delataría la respuesta. */
+	:root:not([data-review="on"]) &::selection {
+		background-color: var(--color-ivory);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-size 480ms steps(16),
+			color 0s 240ms;
+	}
+
+	/* Sin relleno: un texto desplazado delataría la respuesta. */
+	:where([data-review="on"]) & {
+		padding-inline: 0;
+		color: inherit;
+		background-size: 0 100%;
+		transition: none;
 	}
 }
 

@@ -27,8 +27,11 @@ typography:
     fontSize: 2.125rem
     lineHeight: 2rem
   label-lg:
-    fontSize: 2.875rem
+    fontSize: clamp(2.875rem, 2rem + 2vw, 3.5rem)
     lineHeight: 3rem
+  lead:
+    fontSize: clamp(1.3125rem, 1.125rem + 0.75vw, 1.5rem)
+    lineHeight: 2rem
   body:
     fontSize: 1.1875rem
     lineHeight: 2rem
@@ -79,6 +82,7 @@ El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lec
 Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
 
 - **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
+- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave y la opción solución. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios y comentarios de código.
@@ -89,8 +93,9 @@ Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailw
 
 La fuente de píxeles da la voz y la grotesca, la lectura.
 
-- **Display:** `pixel` en minúsculas, solo para el título de la página. La portada usa `--text-display`; las lecciones y la 404, `--text-title`, con un tope menor para que el primer diagrama asome sin desplazarse. Ambos son fluidos, para que las palabras largas quepan en móvil, y están en `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
+- **Display:** `pixel` en minúsculas, solo para el título de la página. En la portada llena el ancho de su contenedor: en dos líneas con `--text-display` y, desde `xl`, en una con `--text-display-line`. Las lecciones y la 404 usan `--text-title`, con un tope para que el primer diagrama asome sin desplazarse. Todos son fluidos, para que las palabras largas quepan en móvil, y están en `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
 - **Label:** `pixel` para navegación, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
+- **Lead:** `sans` para el resumen y la lección clave de cada página, que se leen antes que el resto.
 - **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
 - **Code:** `mono`, solo para código y sin colores de sintaxis. Las líneas largas se desplazan dentro del bloque, nunca con la página.
 
@@ -118,6 +123,7 @@ La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres 
 
 - Solo derivan los planos traseros, en un vaivén lento. Ambos recorren la misma distancia, y el medio va a la mitad de velocidad que el lejano.
 - El plano frontal no se mueve: lo que se está leyendo permanece quieto.
+- Al ver una solución, la selección ámbar recorre la opción correcta una vez, por pasos. No se repite al cargar la página.
 - El foco del teclado detiene con `paused` el plano en el que está.
 - Toda página con deriva incluye un botón visible para detenerla.
 - Con `prefers-reduced-motion`, todo queda quieto en una composición que ya explica el concepto. La deriva se acompaña siempre de `motion-reduce:animate-none`.
@@ -129,6 +135,8 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 - **Éxito:** tres `state-cell` unidas en una barra continua, seguidas del rótulo.
 - **Espera:** tres `state-cell` separadas por el hueco de una celda, seguidas del rótulo.
 - **Fallo:** el rótulo entero dentro de una celda invertida, `state-failure`.
+
+En un flujo, un tramo cortado termina en un aspa de celdas en lugar de la punta de flecha.
 
 En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro.
 

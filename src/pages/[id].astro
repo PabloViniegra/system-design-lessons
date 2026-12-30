@@ -48,25 +48,23 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 				}
 			</div>
 			<div>
-				<p class="max-w-reading">{summary}</p>
+				<p class="max-w-reading text-lead">{summary}</p>
 				{
 					keyLesson && (
-						<div class:list={['mt-4 max-w-reading', solution]}>
+						<div class:list={['mt-8 max-w-reading', solution]}>
 							<h2 class="font-pixel text-label text-bone">Lección clave</h2>
-							<p class="font-medium">{keyLesson}</p>
+							<p class="mt-2 -ml-1 text-lead font-medium"><span class="selected">{keyLesson}</span></p>
 						</div>
 					)
 				}
-				{
-					concepts && (
-						<p class:list={['mt-4', solution]}>
-							<a href="#glosario" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+				<div class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+					{
+						concepts && (
+							<a href="#glosario" class:list={['font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void', solution]}>
 								conceptos clave
 							</a>
-						</p>
-					)
-				}
-				<div class="mt-8 flex flex-wrap gap-x-8">
+						)
+					}
 					{exercise && <ReviewToggle />}
 					<DriftToggle />
 				</div>
@@ -86,20 +84,20 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 
 		{concepts && <div class:list={['mt-24', solution]}><Glossary concepts={concepts} /></div>}
 
-		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:justify-between">
+		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:items-end md:justify-between">
 			{
 				previous && (
-					<a href={`/${previous.id}/`} class="hover:text-bone">
+					<a href={`/${previous.id}/`} class="group md:max-w-1/3">
 						<span class="block text-bone">anterior</span>
-						{previous.data.title}
+						<span class="group-hover:bg-signal group-hover:text-void">{previous.data.title}</span>
 					</a>
 				)
 			}
 			{
 				next && (
-					<a href={`/${next.id}/`} class="hover:text-bone md:ml-auto md:text-right">
+					<a href={`/${next.id}/`} class="group md:ml-auto md:text-right">
 						<span class="block text-bone">siguiente</span>
-						{next.data.title}
+						<span class="text-label-lg group-hover:bg-signal group-hover:text-void">{next.data.title}</span>
 					</a>
 				)
 			}
