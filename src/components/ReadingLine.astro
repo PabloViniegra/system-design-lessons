@@ -1,20 +1,28 @@
 ---
 import DottedLine from './DottedLine.astro';
 import Pixels from './Pixels.astro';
+
+interface Props {
+	/** La petición ya cruza la página: aquí solo se marca la parada actual. */
+	still?: boolean;
+}
+
+const { still = false } = Astro.props;
 ---
 
 <nav
 	aria-label="Secciones de la página"
 	hidden
 	data-reading-line
-	class="fixed top-8 bottom-24 left-0 z-10 w-6 md:w-16 print:hidden"
+	data-still={still ? '' : undefined}
+	class="group/line fixed top-8 bottom-24 left-0 z-10 w-6 md:w-16 print:hidden"
 >
 	<ol data-stops class="flex h-full flex-col"></ol>
 	<svg
 		aria-hidden="true"
 		viewBox="0 0 12 12"
 		data-reader
-		class="pointer-events-none absolute -top-1.5 left-1/2 -ml-1.5 size-3 fill-none [view-transition-name:reading-dot] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-reduce:hidden"
+		class="pointer-events-none absolute -top-1.5 left-1/2 -ml-1.5 size-3 fill-none [view-transition-name:reading-dot] motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-reduce:hidden group-data-still/line:hidden"
 		stroke-linecap="round"
 	>
 		<path d="M6 6h0" class="stroke-signal stroke-reader" />
@@ -23,7 +31,7 @@ import Pixels from './Pixels.astro';
 		<li class="group/stop flex min-h-0 grow flex-col items-center last:grow-0">
 			<a href="#" class="group/link relative flex h-6 w-full shrink-0 items-center justify-center -outline-offset-4">
 				<span
-					class="size-cell border-2 border-dust-mid bg-void group-data-reached/stop:border-ivory group-data-reached/stop:bg-ivory motion-reduce:group-aria-[current]/link:border-signal motion-reduce:group-aria-[current]/link:bg-signal forced-colors:forced-color-adjust-none"
+					class="size-cell border-2 border-dust-mid bg-void group-data-reached/stop:border-ivory group-data-reached/stop:bg-ivory motion-reduce:group-aria-[current]/link:border-signal motion-reduce:group-aria-[current]/link:bg-signal group-data-still/line:group-aria-[current]/link:border-signal group-data-still/line:group-aria-[current]/link:bg-signal forced-colors:forced-color-adjust-none"
 				></span>
 				<span
 					data-stop-label

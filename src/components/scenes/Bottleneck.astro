@@ -2,16 +2,9 @@
 import Range from '../Range.astro';
 import Scene from '../Scene.astro';
 import Track from '../Track.astro';
-
-interface Props {
-	stacked?: boolean;
-}
-
-const { stacked } = Astro.props;
 ---
 
 <Scene
-	stacked={stacked}
 	title="El tramo estrecho manda"
 	legend="1 punto ámbar = 100 RPS que esperan. El resto del tráfico no está a escala. Escenario ilustrativo."
 	caption="El balanceador soporta 10.000 RPS y el backend 3.000, pero la base de datos se queda en 800. Una operación que necesite SQL no pasará de unas 800 RPS, por muchos servidores que se añadan delante."

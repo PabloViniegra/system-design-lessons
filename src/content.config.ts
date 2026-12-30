@@ -49,6 +49,8 @@ const stop = z.object({
 
 const view = z.object({
 	caption: z.string(),
+	/** Cada recorrido empieza cuando acaba el anterior. */
+	sequential: z.boolean().default(false),
 	tracks: z.array(
 		z.object({
 			from: stop,

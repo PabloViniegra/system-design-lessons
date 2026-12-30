@@ -1,0 +1,30 @@
+---
+import { getLessonIcon } from '../lib/lesson-icons';
+import Pixels from './Pixels.astro';
+
+interface Props {
+	ids: string[];
+}
+
+const { ids } = Astro.props;
+const CYCLE = 6;
+---
+
+<div aria-hidden="true" data-filter-extra class="flex flex-wrap gap-4 md:gap-8">
+	{
+		ids.map((id, index) => {
+			const { rest, active } = getLessonIcon(id);
+
+			return (
+				<span class="grid w-12 *:[grid-area:1/1] md:w-24" style={`--delay: ${(index * CYCLE) / ids.length - CYCLE}s`}>
+					<span class="motion-safe:in-data-[drift=on]:animate-mural-rest">
+						<Pixels rows={rest} cell={12} />
+					</span>
+					<span class="invisible motion-safe:in-data-[drift=on]:animate-mural-active">
+						<Pixels rows={active} cell={12} />
+					</span>
+				</span>
+			);
+		})
+	}
+</div>

@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Pixels from './Pixels.astro';
+import Road from './Road.astro';
+
+interface Props {
+	hop: CollectionEntry<'incidents'>['data']['problem']['tracks'][number]['hops'][number];
+	isLast: boolean;
+	isBackwards: boolean;
+	/** Falso si un corte anterior impide que la petición llegue a este tramo. */
+	isReached: boolean;
+}
+
+const { hop, isLast, isBackwards, isReached } = Astro.props;
+const { count, tone, broken, slow } = hop;
+
+const volumes = [
+	{ upTo: 4, lanes: 1 },
+	{ upTo: 24, lanes: 2 },
+	{ upTo: 60, lanes: 3 },
+];
+
+const lanes = volumes.find(({ upTo }) => count <= upTo)?.lanes ?? 4;
+const isFlow = lanes > 1;
+---
+
+<div
+	aria-hidden="true"
+	class:list={[
+		'absolute h-full w-12 xl:h-16 xl:w-full',
+		isBackwards
+			? 'top-10 left-0 [--travel-y:100%] [--trail-from:inset(100%_0_0_0)] xl:top-8 xl:left-8 xl:[--travel-x:100%] xl:[--travel-y:0] xl:[--trail-from:inset(0_0_0_100%)]'
+			: '-top-[calc(100%-2.5rem)] left-0 [--travel-y:-100%] [--trail-from:inset(0_0_100%_0)] xl:top-8 xl:-left-[calc(100%-2rem)] xl:[--travel-x:-100%] xl:[--travel-y:0] xl:[--trail-from:inset(0_100%_0_0)]',
+	]}
+>
+	<div class:list={['absolute inset-0', broken && 'bottom-26 xl:right-[45%] xl:bottom-0']}>
+		<Road class="stroke-dust-far" lanes={lanes} />
+		{
+			isReached && (
+				<>
+					<Road
+						class={`motion-safe:in-data-playing:animate-stage-trail ${tone === 'mid' ? 'stroke-dust-mid' : 'stroke-signal'}`}
+						flow={isFlow && (slow ? 'slow' : 'normal')}
+						lanes={lanes}
+					/>
+					<div
+						class:list={[
+							'absolute inset-0 z-10 flex justify-center xl:items-center',
+							isBackwards ? 'items-start xl:justify-start' : 'items-end xl:justify-end',
+							isLast || broken
+								? 'motion-safe:in-data-playing:animate-stage-arrive'
+								: 'opacity-0 motion-safe:in-data-playing:animate-stage-pass',
+						]}
+					>
+						<svg
+							viewBox="0 0 2 2"
+							class:list={[
+								'size-10 shrink-0 xl:translate-y-0',
+								tone === 'mid' ? 'fill-dust-mid' : 'fill-signal',
+								isBackwards ? '-translate-y-1/2 xl:-translate-x-1/2' : 'translate-y-1/2 xl:translate-x-1/2',
+							]}
+						>
+							<circle cx="1" cy="1" r="1" />
+						</svg>
+					</div>
+				</>
+			)
+		}
+	</div>
+	{
+		broken && (
+			<span class="absolute top-[calc(100%-4rem)] left-1/2 -translate-1/2 xl:top-1/2 xl:left-3/4">
+				<Pixels rows={['#.#', '.#.', '#.#']} />
+			</span>
+		)
+	}
+</div>
+{broken && <span class="sr-only">Tramo cortado. </span>}
+{
+	hop.label && (
+		<p class="absolute top-0 -left-[calc(100%-1.5rem)] w-full pr-6 text-bone max-xl:hidden">{hop.label}</p>
+	)
+}

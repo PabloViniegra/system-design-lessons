@@ -2,12 +2,13 @@
 import { getCollection, getEntries } from 'astro:content';
 import IndexSection from '../components/IndexSection.astro';
 import DottedLine from '../components/DottedLine.astro';
+import Flood from '../components/Flood.astro';
 import LessonFilter from '../components/LessonFilter.astro';
 import LessonIcon from '../components/LessonIcon.astro';
+import Mural from '../components/Mural.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
 import TechnologyList from '../components/TechnologyList.astro';
 import Visited from '../components/Visited.astro';
-import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 import { getSceneTitles } from '../lib/scenes';
@@ -54,78 +55,73 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 	title="System Design Lessons"
 	description="Lecciones de diseño de sistemas para desarrolladores, con un diagrama para cada flujo, fallo o trade-off."
 >
-	<main class="overflow-x-clip px-6 py-16 md:px-16">
-		<div class="@container">
-			<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">System Design Lessons</h1>
-		</div>
-		<div class="mt-8 grid gap-x-16 gap-y-8 xl:grid-cols-[1fr_3fr] xl:grid-rows-[auto_1fr]">
-			<p class="max-w-reading">
-				Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un
-				manual de arquitectura y referencia.
-			</p>
-			<div data-filter-extra class="max-xl:mb-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-				<Bottleneck stacked />
-				<p class="mt-8">
-					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
-						seguir en Fundamentos
-					</a>
-				</p>
+	<main class="overflow-x-clip px-6 pt-8 pb-16 md:px-16">
+		<div class="flex min-h-svh flex-col">
+			<div class="@container">
+				<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">System Design Lessons</h1>
 			</div>
-			<div class="flex flex-col gap-8">
-				<LessonFilter />
-				<div class="flex flex-col gap-8" data-filter-extra>
-					{
-						firstExercise && (
-							<a href={`${import.meta.env.BASE_URL}${firstExercise.id}/`} data-resume class="group font-pixel text-label">
-								<span class="block text-bone" data-resume-label>empezar por el primer ejercicio</span>
-								<span class="group-hover:bg-signal group-hover:text-on-signal" data-resume-title>{firstExercise.data.title}</span>
-							</a>
-						)
-					}
-					{/* En línea y junto al enlace: si cambiara con la página ya pintada, la movería. */}
-					<script is:inline define:vars={{ titles }}>
-						const resume = document.querySelector('[data-resume]');
+			<Flood>
+				<p class="mb-4 max-w-reading">
+					Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un
+					manual de arquitectura y referencia.
+				</p>
+				{
+					firstExercise && (
+						<a href={`${import.meta.env.BASE_URL}${firstExercise.id}/`} data-resume class="group font-pixel text-label">
+							<span class="block text-bone" data-resume-label>empezar por el primer ejercicio</span>
+							<span class="group-hover:bg-signal group-hover:text-on-signal" data-resume-title>{firstExercise.data.title}</span>
+						</a>
+					)
+				}
+				{/* En línea y junto al enlace: si cambiara con la página ya pintada, la movería. */}
+				<script is:inline define:vars={{ titles }}>
+					const resume = document.querySelector('[data-resume]');
 
-						const showLastVisit = () => {
-							let path;
+					const showLastVisit = () => {
+						let path;
 
-							try {
-								path = localStorage.getItem('last-visit');
-							} catch {
-								return;
-							}
+						try {
+							path = localStorage.getItem('last-visit');
+						} catch {
+							return;
+						}
 
-							if (path && Object.hasOwn(titles, path)) {
-								resume.href = path;
-								resume.querySelector('[data-resume-title]').textContent = titles[path];
-								resume.querySelector('[data-resume-label]').textContent = 'seguir donde lo dejaste';
-							}
-						};
+						if (path && Object.hasOwn(titles, path)) {
+							resume.href = path;
+							resume.querySelector('[data-resume-title]').textContent = titles[path];
+							resume.querySelector('[data-resume-label]').textContent = 'seguir donde lo dejaste';
+						}
+					};
 
-						showLastVisit();
+					showLastVisit();
 
-						window.addEventListener('pageshow', showLastVisit);
-					</script>
-					<nav aria-label="Partes">
-						<ul class="flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
-							{
-								[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
-									<li>
-										<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-on-signal">
-											{title}
-										</a>
-									</li>
-								))
-							}
-						</ul>
-					</nav>
-				</div>
+					window.addEventListener('pageshow', showLastVisit);
+				</script>
+			</Flood>
+		</div>
+		<div class="mt-24 grid gap-x-16 gap-y-8 xl:grid-cols-[1fr_3fr] xl:items-end">
+			<LessonFilter />
+			<div data-filter-extra>
+				<nav aria-label="Partes">
+					<ul class="flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
+						{
+							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
+								<li>
+									<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+										{title}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
 			</div>
 		</div>
 
 		{
 			parts.map((part) => (
 				<IndexSection id={part.id} title={part.title} data-filter-section>
+					<Mural slot="opening" ids={part.lessons.map(({ id }) => id)} />
 					<p slot="controls" data-visit-count hidden class="flex items-baseline gap-2 font-pixel text-label text-bone">
 						<span aria-hidden="true" class="size-cell bg-ivory forced-colors:forced-color-adjust-none" />
 						<span data-visit-total />

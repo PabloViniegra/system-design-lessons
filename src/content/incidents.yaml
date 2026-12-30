@@ -22,6 +22,7 @@ consistencia-e-invalidacion:
   legend: Cada punto es una petición. La cantidad no está a escala.
   problem:
     caption: El precio ya es 150 € en PostgreSQL, pero los clientes leen de Redis, que conserva los 100 € durante cinco minutos.
+    sequential: true
     tracks:
     - from: {kind: client, label: administrador, note: cambia el precio}
       hops:
@@ -31,6 +32,7 @@ consistencia-e-invalidacion:
       - {count: 24, tone: signal, to: {kind: cache, label: Redis, note: 100 €, state: {kind: failure, label: antiguo}, focus: true}}
   solution:
     caption: Tras confirmar el precio en SQL se borra la clave de Redis. La siguiente lectura no la encuentra y la reconstruye con el valor actual.
+    sequential: true
     tracks:
     - from: {kind: client, label: administrador, note: cambia el precio}
       hops:
@@ -118,6 +120,7 @@ resiliencia:
       - {count: 60, tone: signal, jam: 72, broken: true, label: 30 s por intento, to: {kind: external, label: proveedor, state: {kind: failure, label: no responde}, focus: true}}
   solution:
     caption: Los reintentos se espacian con backoff y jitter, un timeout más corto libera antes a los workers y el circuit breaker deja de llamar mientras el proveedor falla. Lo que agota los intentos va a una Dead Letter Queue.
+    sequential: true
     tracks:
     - from: {kind: queue, label: correos, note: 100 por segundo}
       hops:
@@ -132,6 +135,7 @@ replicacion:
   legend: Cada punto es una petición. La cantidad no está a escala.
   problem:
     caption: La reserva se guarda en la primaria. «Mis reservas» lee de una réplica que va dos segundos por detrás, y la cita todavía no ha llegado.
+    sequential: true
     tracks:
     - from: {kind: client, label: usuario, note: reserva}
       hops:
@@ -220,6 +224,7 @@ comunicacion-entre-servicios:
   legend: Cada punto es una petición. La cantidad no está a escala.
   problem:
     caption: 'La página llama a los cuatro servicios uno tras otro: 80, 120, 200 y 300 ms suman 700. Y si falla la última, Recommendations, falla la página entera.'
+    sequential: true
     tracks:
     - from: {kind: service, label: página, note: 1.ª llamada}
       hops:
@@ -232,7 +237,7 @@ comunicacion-entre-servicios:
       - {count: 2, to: {kind: service, label: Reviews, note: 200 ms}}
     - from: {kind: service, label: página, note: 4.ª llamada}
       hops:
-      - {count: 2, tone: signal, broken: true, to: {kind: service, label: Recommendations, note: 300 ms, state: {kind: failure, label: página con error 500}, focus: true}}
+      - {count: 2, tone: signal, broken: true, to: {kind: service, label: "Recommend\u00ADations", note: 300 ms, state: {kind: failure, label: página con error 500}, focus: true}}
   solution:
     caption: Los cuatro servicios se llaman a la vez y la página depende de la llamada más lenta, no de la suma. Si fallan las reseñas o las recomendaciones, sale sin ellas.
     tracks:
@@ -247,7 +252,7 @@ comunicacion-entre-servicios:
       - {count: 2, tone: mid, to: {kind: service, label: Reviews, note: '200 ms, opcional'}}
     - from: {kind: service, label: página}
       hops:
-      - {count: 2, tone: mid, to: {kind: service, label: Recommendations, note: '300 ms, opcional'}}
+      - {count: 2, tone: mid, to: {kind: service, label: "Recommend\u00ADations", note: '300 ms, opcional'}}
 
 saga:
   title: Una compra a medias
@@ -394,6 +399,7 @@ ordenacion-y-relojes:
   legend: Cada punto es un mensaje.
   problem:
     caption: A pregunta primero, pero su reloj va 200 ms adelantado y marca .300. B responde después y marca .200. Al ordenar por esa marca, la respuesta queda delante.
+    sequential: true
     tracks:
     - from: {kind: client, label: A pregunta, note: a las .100 reales}
       hops:
@@ -405,6 +411,7 @@ ordenacion-y-relojes:
       - {count: 1, to: {kind: database, label: chat, state: {kind: failure, label: aparece primera}}}
   solution:
     caption: Una única autoridad asigna el siguiente número de la conversación a cada mensaje. El orden sale de ese número y no de la hora de cada backend.
+    sequential: true
     tracks:
     - from: {kind: client, label: A pregunta}
       hops:

@@ -6,7 +6,7 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<div class="max-w-7xl py-8 md:py-16">
-	<h2 class="font-pixel text-label text-bone">Lección clave</h2>
-	<p class="mt-4 -ml-1 text-key font-medium text-balance"><span class="selected">{text}</span></p>
+<div class="-mr-6 flex min-h-[70svh] flex-col justify-center bg-signal px-6 py-16 text-on-signal selection:bg-ivory md:-mr-16 md:px-16 forced-colors:forced-color-adjust-none">
+	<h2 class="font-pixel text-label-lg">Lección clave</h2>
+	<p class="mt-8 max-w-7xl text-key font-medium text-balance">{text}</p>
 </div>

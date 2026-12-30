@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Glyph from './Glyph.astro';
+import State from './State.astro';
+
+interface Props {
+	stop: CollectionEntry<'incidents'>['data']['problem']['tracks'][number]['from'];
+	/** Rótulo del tramo que llega. En horizontal va sobre el propio tramo. */
+	hopLabel?: string;
+	inverted?: boolean;
+	/** El icono ya estaba encendido antes de que llegue la petición. */
+	lit?: boolean;
+	/** Con varios recorridos, el icono va al lado del texto. */
+	compact?: boolean;
+}
+
+const { stop, hopLabel, inverted = false, lit = false, compact = false } = Astro.props;
+const resolve = !inverted && 'motion-safe:in-data-playing:animate-stage-resolve';
+---
+
+<div class:list={['relative flex h-full gap-3 py-6 pr-4 pl-16 md:gap-6 md:pr-6 xl:pl-6', compact ? 'xl:pt-28 xl:pb-4' : 'xl:flex-col xl:gap-0 xl:pt-30 xl:pb-12']}>
+	<div
+		class:list={[
+			'w-14 shrink-0 [&>svg]:w-full',
+			compact ? 'md:w-20 xl:w-16' : 'md:w-32 xl:w-56',
+			inverted && '[&_path]:fill-on-signal',
+			!lit && resolve,
+		]}
+	>
+		<Glyph kind={stop.kind} />
+	</div>
+	<div class:list={['min-w-0', !compact && 'xl:mt-6', inverted && 'text-on-signal']}>
+		{hopLabel && <p class:list={['xl:hidden', !inverted && 'text-bone']}>{hopLabel}</p>}
+		<p class:list={['font-pixel max-xl:wrap-break-word', compact ? 'text-label' : 'text-label-lg max-md:text-label']}>{stop.label}</p>
+		{
+			stop.state && (
+				<p class:list={['mt-2', resolve, inverted && '*:bg-void *:text-signal']}>
+					<State kind={stop.state.kind} label={stop.state.label} />
+				</p>
+			)
+		}
+		{stop.note && <p class:list={['mt-2', !inverted && 'text-bone']}>{stop.note}</p>}
+	</div>
+</div>

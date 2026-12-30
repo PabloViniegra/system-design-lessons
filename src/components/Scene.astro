@@ -6,15 +6,14 @@ interface Props {
 	legend?: string;
 	caption?: string;
 	simulation?: string;
-	stacked?: boolean;
 	/** El eje horizontal es tiempo: las medidas se reproducen a la vez, de izquierda a derecha. */
 	timed?: boolean;
 }
 
-const { title, legend, caption, simulation, stacked, timed } = Astro.props;
+const { title, legend, caption, simulation, timed } = Astro.props;
 ---
 
-<figure data-scene data-timed={timed ? '' : undefined} aria-label={title} class:list={['group scroll-mt-8', !stacked && 'xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16']} data-simulation={simulation}>
+<figure data-scene data-timed={timed ? '' : undefined} aria-label={title} class="group scroll-mt-8 xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16" data-simulation={simulation}>
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
@@ -29,7 +28,7 @@ const { title, legend, caption, simulation, stacked, timed } = Astro.props;
 			<DriftToggle />
 		</div>
 	</div>
-	<div data-diagram class:list={['col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8', !stacked && 'xl:group-not-has-[[data-wide]]:mt-0']}>
+	<div data-diagram class="col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8 xl:group-not-has-[[data-wide]]:mt-0">
 		<slot />
 	</div>
 	{caption && <figcaption class="mt-8 max-w-reading">{caption}</figcaption>}

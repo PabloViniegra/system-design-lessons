@@ -1,19 +1,14 @@
 ---
 import { createStreamId, dotPath, STREAM_HEIGHT, STREAM_WIDTH, streamPath } from '../lib/dots';
-import Pixels from './Pixels.astro';
 
 export interface Props {
 	count: number;
-	tone?: 'front' | 'mid' | 'signal';
 	jam?: number;
-	broken?: boolean;
-	slow?: boolean;
 	name?: string;
 }
 
-const { count, tone = 'front', jam = 0, broken = false, slow = false, name } = Astro.props;
+const { count, jam = 0, name } = Astro.props;
 
-const tones = { front: 'stroke-ivory', mid: 'stroke-dust-mid', signal: 'stroke-signal' };
 const JAM_ROWS = 8;
 const JAM_COLUMNS = 9;
 const id = createStreamId();
@@ -26,10 +21,7 @@ const id = createStreamId();
 				data-drifts
 				width="100%"
 				height={STREAM_HEIGHT}
-				class:list={[
-					'absolute top-0 -left-64 w-[calc(100%+16rem)] fill-none group-focus-within:paused',
-					slow ? 'motion-safe:in-data-[drift=on]:animate-stream-slow' : 'motion-safe:in-data-[drift=on]:animate-stream',
-				]}
+				class="absolute top-0 -left-64 w-[calc(100%+16rem)] fill-none group-focus-within:paused motion-safe:in-data-[drift=on]:animate-stream"
 				stroke-linecap="round"
 			>
 				<defs>
@@ -37,7 +29,7 @@ const id = createStreamId();
 						<path
 							d={streamPath(count)}
 							data-stream={name}
-							class:list={[tones[tone], count <= 4 ? 'stroke-packet' : 'stroke-dot-front']}
+							class:list={['stroke-ivory', count <= 4 ? 'stroke-packet' : 'stroke-dot-front']}
 						/>
 					</pattern>
 				</defs>
@@ -55,7 +47,5 @@ const id = createStreamId();
 				)
 			}
 		</div>
-		{broken && <span class="mx-2 shrink-0"><Pixels rows={['#.#', '.#.', '#.#']} cell={6} /></span>}
-		{broken && <span class="w-0 shrink-0 track-row:w-1/4" />}
 	</div>
 </div>

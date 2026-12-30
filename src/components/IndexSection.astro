@@ -10,6 +10,7 @@ const { id, title, ...attributes } = Astro.props;
 ---
 
 <section aria-labelledby={id} class="mt-24 grid gap-x-16 gap-y-8 xl:grid-cols-[1fr_3fr]" {...attributes}>
+	{Astro.slots.has('opening') && <div class="xl:col-span-2"><slot name="opening" /></div>}
 	<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 self-start xl:sticky xl:top-8 xl:flex-col xl:items-start">
 		<h2 id={id} class="scroll-mt-8 font-pixel text-label-lg">{title}</h2>
 		<slot name="controls" />
