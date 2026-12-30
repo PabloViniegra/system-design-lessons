@@ -39,6 +39,21 @@ export function labelCells(html: string) {
 	});
 }
 
+/** Una tabla con desplazamiento recibe el foco y necesita nombre: el título que la precede o, si no hay, el de la página. */
+export function nameTables(html: string) {
+	let heading = 'titulo';
+
+	return html.replaceAll(/<h[2-6]\b[^>]*\bid="([^"]+)"|<table\b/g, (tag, id: string | undefined) => {
+		if (id) {
+			heading = id;
+
+			return tag;
+		}
+
+		return `${tag} aria-labelledby="${heading}"`;
+	});
+}
+
 /** Permite partir «observabilidad/resiliencia» tras la barra: entera, ensancha la tabla más que un móvil. */
 export function breakSlashes(html: string) {
 	return html.replaceAll(/<table\b.*?<\/table>/gs, (table) =>

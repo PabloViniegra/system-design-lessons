@@ -1,0 +1,12 @@
+---
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="max-w-reading">
+	<h2 class="font-pixel text-label text-bone">Lección clave</h2>
+	<p class="mt-2 -ml-1 text-lead font-medium"><span class="selected">{text}</span></p>
+</div>

@@ -16,7 +16,7 @@ const { ids, label } = Astro.props;
 			<li>
 				<a href={`${import.meta.env.BASE_URL}tecnologias/#${id}`} class="group flex items-center gap-2 py-1">
 					<TechIcon id={id} />
-					<span class="group-hover:bg-signal group-hover:text-void">{technologies[id].name}</span>
+					<span class="group-hover:bg-signal group-hover:text-on-signal">{technologies[id].name}</span>
 				</a>
 			</li>
 		))

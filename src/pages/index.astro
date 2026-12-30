@@ -36,6 +36,12 @@ const parts = await Promise.all(
 		),
 	})),
 );
+
+const titles = Object.fromEntries(
+	parts.flatMap((part) => part.lessons.map(({ id, data }) => [`${import.meta.env.BASE_URL}${id}/`, data.title])),
+);
+
+const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => data.exercise);
 ---
 
 <BaseLayout
@@ -54,16 +60,45 @@ const parts = await Promise.all(
 				</p>
 				<LessonFilter />
 				<div class="flex flex-col gap-8" data-filter-extra>
-					<a hidden data-resume class="group font-pixel text-label">
-						<span class="block text-bone">seguir donde lo dejaste</span>
-						<span class="group-hover:bg-signal group-hover:text-void" data-resume-title></span>
-					</a>
+					{
+						firstExercise && (
+							<a href={`${import.meta.env.BASE_URL}${firstExercise.id}/`} data-resume class="group font-pixel text-label">
+								<span class="block text-bone" data-resume-label>empezar por el primer ejercicio</span>
+								<span class="group-hover:bg-signal group-hover:text-on-signal" data-resume-title>{firstExercise.data.title}</span>
+							</a>
+						)
+					}
+					{/* En línea y junto al enlace: si cambiara con la página ya pintada, la movería. */}
+					<script is:inline define:vars={{ titles }}>
+						const resume = document.querySelector('[data-resume]');
+
+						const showLastVisit = () => {
+							let path;
+
+							try {
+								path = localStorage.getItem('last-visit');
+							} catch {
+								return;
+							}
+
+							if (path && Object.hasOwn(titles, path)) {
+								resume.href = path;
+								resume.querySelector('[data-resume-title]').textContent = titles[path];
+								resume.querySelector('[data-resume-label]').textContent = 'seguir donde lo dejaste';
+							}
+						};
+
+						showLastVisit();
+
+						// También al volver atrás, cuando la página sale de la caché.
+						window.addEventListener('pageshow', showLastVisit);
+					</script>
 					<nav aria-label="Partes">
 						<ul class="flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
 							{
 								[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
 									<li>
-										<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
+										<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-on-signal">
 											{title}
 										</a>
 									</li>
@@ -76,7 +111,7 @@ const parts = await Promise.all(
 			<div data-filter-extra>
 				<Bottleneck stacked />
 				<p class="mt-8">
-					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
+					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
 						seguir en Fundamentos
 					</a>
 				</p>
@@ -98,7 +133,7 @@ const parts = await Promise.all(
 									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
 									<span>
 										<span class="block font-pixel text-label">
-											<span class="group-hover:bg-signal group-hover:text-void" data-entry-title>{data.title}</span>
+											<span class="group-hover:bg-signal group-hover:text-on-signal">{data.title}</span>
 										</span>
 										<span class="mt-2 block max-w-reading text-bone">{data.summary}</span>
 									</span>
@@ -115,25 +150,3 @@ const parts = await Promise.all(
 		</IndexSection>
 	</main>
 </BaseLayout>
-
-<script>
-	const resume = document.querySelector<HTMLAnchorElement>('[data-resume]');
-	const title = resume?.querySelector('[data-resume-title]');
-
-	const showLastVisit = () => {
-		const path = localStorage.getItem('last-visit');
-
-		const entry = [...document.querySelectorAll<HTMLAnchorElement>('[data-search] a')].find(
-			({ pathname }) => pathname === path,
-		);
-
-		if (resume && title && entry) {
-			resume.href = entry.href;
-			title.textContent = entry.querySelector('[data-entry-title]')?.textContent ?? '';
-			resume.hidden = false;
-		}
-	};
-
-	// También al volver atrás, cuando la página sale de la caché.
-	window.addEventListener('pageshow', showLastVisit);
-</script>

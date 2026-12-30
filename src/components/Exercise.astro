@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ReviewToggle from './ReviewToggle.astro';
 import State from './State.astro';
 
 interface Props {
@@ -9,59 +10,91 @@ interface Props {
 const { exercise } = Astro.props;
 ---
 
-<section class="max-w-reading" data-exercise>
-	<h2 class="font-pixel text-label-lg" tabindex="-1" data-exercise-title>El ejercicio</h2>
-	<p class="mt-4">{exercise.statement}</p>
-	<ol class="mt-8 flex flex-col gap-4">
-		{
-			exercise.options.map(({ id, text, verdict, main, why }) => {
-				const isSolution = verdict === 'solución';
-				const isSelected = isSolution || main;
+<section class="grid gap-x-16 gap-y-8 xl:grid-cols-2" data-exercise>
+	<div class="max-w-reading">
+		<h2 class="font-pixel text-label-lg" tabindex="-1" data-exercise-title>El ejercicio</h2>
+		<p class="my-4">{exercise.statement}</p>
+		<ReviewToggle />
+	</div>
+	<div class="max-w-reading">
+		<ol class="flex flex-col gap-4">
+			{
+				exercise.options.map(({ id, text, verdict, main, why }) => {
+					const isSolution = verdict === 'solución';
+					const isSelected = isSolution || main;
 
-				return (
-					<li class="flex gap-4">
-						<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
-						<div>
-							<p
-								class:list={[
-									!verdict && 'text-bone in-data-[review=on]:text-ivory',
-									isSelected && '-ml-1 in-data-[review=on]:ml-0',
-								]}
-							>
-								{isSelected ? <span class="selected">{text}</span> : text}
-							</p>
-							<div class="mt-1 in-data-[review=on]:hidden">
-								{isSolution && <State kind="success" label={verdict} />}
-								{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
-								{why && <p class="text-bone">{why}</p>}
+					return (
+						<li class="flex gap-4">
+							<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
+							<div>
+								<p
+									class:list={[
+										!verdict && 'text-bone in-data-[review=on]:text-ivory',
+										isSelected && '-ml-1 in-data-[review=on]:ml-0',
+									]}
+								>
+									{isSelected ? <span class="selected">{text}</span> : text}
+								</p>
+								<div class="mt-1 in-data-[review=on]:hidden">
+									{isSolution && <State kind="success" label={verdict} />}
+									{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
+									{why && <p class="text-bone">{why}</p>}
+								</div>
 							</div>
-						</div>
-					</li>
-				);
-			})
-		}
-	</ol>
-	<button
-		type="button"
-		data-reveal
-		class="tap-area mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void in-data-[review=on]:block in-data-[review=revealed]:block"
-	>
-		<span class="in-data-[review=revealed]:hidden">ver</span><span class="hidden in-data-[review=revealed]:inline">ocultar</span> la solución
-	</button>
+						</li>
+					);
+				})
+			}
+		</ol>
+		<button
+			type="button"
+			data-reveal
+			aria-expanded="false"
+			class="tap-area mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-[review=on]:block in-data-[review=revealed]:block"
+		>
+			<span class="in-data-[review=revealed]:hidden">ver</span><span class="hidden in-data-[review=revealed]:inline">ocultar</span> la solución
+		</button>
+	</div>
 </section>
 
 <script>
-	document.querySelector('[data-reveal]')?.addEventListener('click', () => {
-		const root = document.documentElement;
+	import { setReview } from '../lib/review';
 
-		if (root.dataset.review === 'revealed') {
-			root.dataset.review = 'on';
+	const { dataset } = document.documentElement;
+
+	document.querySelector('[data-reveal]')?.addEventListener('click', () => {
+		if (dataset.review === 'revealed') {
+			setReview('on');
 
 			return;
 		}
 
-		root.dataset.review = 'revealed';
+		setReview('revealed');
+
 		// El veredicto sale en las opciones, por encima del botón.
 		document.querySelector<HTMLElement>('[data-exercise-title]')?.focus();
 	});
+
+	/** Un enlace al glosario o a las tecnologías no puede llevar a algo oculto. */
+	const revealTarget = () => {
+		let id;
+
+		try {
+			id = decodeURIComponent(location.hash.slice(1));
+		} catch {
+			// Un hash mal codificado, como `#100%`, no apunta a nada.
+			return;
+		}
+
+		const target = document.getElementById(id);
+
+		if (target && dataset.review === 'on' && !target.checkVisibility()) {
+			setReview('revealed');
+			target.scrollIntoView();
+		}
+	};
+
+	revealTarget();
+
+	window.addEventListener('hashchange', revealTarget);
 </script>

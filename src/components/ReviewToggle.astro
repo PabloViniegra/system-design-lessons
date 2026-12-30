@@ -1,48 +1,32 @@
 <button
 	type="button"
-	hidden
 	data-review-toggle
-	class="tap-area cursor-pointer text-left font-pixel text-label text-ash hover:text-ivory"
+	class="tap-area hidden cursor-pointer text-left font-pixel text-label text-ash hover:text-ivory in-data-review:block"
 >
 	ocultar soluciones
 </button>
 
 <script>
+	import { isReviewing, setReview } from '../lib/review';
+	import { savePreference } from '../lib/storage';
+
 	const button = document.querySelector<HTMLButtonElement>('[data-review-toggle]');
 
-	/** Se lee la preferencia y no `data-review`, que también cambia al ver una sola solución. */
-	const isReviewing = () => localStorage.getItem('review') === 'on';
-
-	/** Al repasar, el diagrama va tras el ejercicio: encima, movería lo que se está leyendo al ver la solución. */
-	const placeScene = () => {
-		const scene = document.querySelector('[data-lesson-scene]');
-		const exercise = document.querySelector('[data-exercise]');
-		const grid = exercise?.parentElement;
-
-		if (!scene || !grid || grid.contains(scene) === isReviewing()) {
-			return;
-		}
-
-		if (isReviewing()) {
-			exercise.after(scene);
-		} else {
-			grid.before(scene);
-		}
-	};
-
 	if (button) {
-		const sync = () => {
-			document.documentElement.dataset.review = isReviewing() ? 'on' : 'off';
+		const showLabel = () => {
 			button.textContent = isReviewing() ? 'mostrar siempre las soluciones' : 'ocultar soluciones';
-			placeScene();
 		};
 
-		// Si el almacenamiento está bloqueado, `sync` falla y el botón se queda oculto.
-		sync();
-		button.hidden = false;
+		const sync = () => {
+			setReview(isReviewing() ? 'on' : 'off');
+			showLabel();
+		};
+
+		// Sin `sync`: un enlace al glosario puede haber mostrado ya la solución.
+		showLabel();
 
 		button.addEventListener('click', () => {
-			localStorage.setItem('review', isReviewing() ? 'off' : 'on');
+			savePreference('review', isReviewing() ? 'off' : 'on');
 			sync();
 		});
 

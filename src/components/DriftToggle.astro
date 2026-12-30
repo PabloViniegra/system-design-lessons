@@ -8,6 +8,8 @@
 </button>
 
 <script>
+	import { readPreference, savePreference } from '../lib/storage';
+
 	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-drift-toggle]');
 
 	/** El movimiento es de toda la página: todos los botones dicen lo mismo. */
@@ -20,7 +22,7 @@
 	}
 
 	if (buttons.length > 0) {
-		setDrift(localStorage.getItem('drift') !== 'off');
+		setDrift(readPreference('drift') !== 'off');
 	}
 
 	for (const button of buttons) {
@@ -30,7 +32,7 @@
 		button.addEventListener('click', () => {
 			const isOn = document.documentElement.dataset.drift !== 'on';
 
-			localStorage.setItem('drift', isOn ? 'on' : 'off');
+			savePreference('drift', isOn ? 'on' : 'off');
 			setDrift(isOn);
 		});
 	}

@@ -1,0 +1,11 @@
+import { readPreference } from './storage';
+
+type Review = 'off' | 'on' | 'revealed';
+
+/** Se lee la preferencia y no `data-review`, que también cambia al ver una sola solución. */
+export const isReviewing = () => readPreference('review') === 'on';
+
+export function setReview(review: Review) {
+	document.documentElement.dataset.review = review;
+	document.querySelector('[data-reveal]')?.setAttribute('aria-expanded', String(review === 'revealed'));
+}

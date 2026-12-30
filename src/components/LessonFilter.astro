@@ -1,9 +1,9 @@
-<search hidden data-filter class="max-w-reading">
+{/* Se ve desde antes de pintar, si hay JavaScript: si apareciera después, movería la página. */}
+<search data-filter class="hidden max-w-reading in-data-review:block">
 	<div class="flex flex-wrap justify-between gap-x-4 font-pixel text-label">
 		<label for="buscar">buscar</label>
 		<button
 			type="button"
-			hidden
 			data-search-key
 			class="tap-area cursor-pointer text-ash hover:text-ivory pointer-coarse:hidden"
 		>
@@ -12,6 +12,7 @@
 	</div>
 	<input
 		id="buscar"
+		name="q"
 		type="search"
 		autocomplete="off"
 		spellcheck="false"
@@ -23,15 +24,12 @@
 </search>
 
 <script>
-	import { hasSearchShortcut, normalize, setSearchShortcut } from '../lib/search';
+	import { hasSearchShortcut, hasWord, normalize, setSearchShortcut, suggestWord } from '../lib/search';
 
 	const filter = document.querySelector<HTMLElement>('[data-filter]');
 	const input = filter?.querySelector('input');
 	const status = filter?.querySelector('[data-filter-status]');
 	const shortcut = filter?.querySelector<HTMLElement>('[data-search-key]');
-
-	/** Por el principio de palabra: «rpo» no debe encontrar «incorporando». */
-	const hasWord = (terms: string | undefined, word: string) => ` ${terms}`.includes(` ${word}`);
 
 	if (filter && input && status && shortcut) {
 		const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-section]'), (section) => ({
@@ -43,14 +41,22 @@
 
 		const describeEmpty = (words: string[]) => {
 			const missing = words.filter((word) =>
-				sections.every(({ entries }) => entries.every(({ dataset }) => !hasWord(dataset.search, word))),
+				sections.every(({ entries }) => entries.every(({ dataset }) => !hasWord(dataset.search ?? '', word))),
 			);
 
 			if (missing.length === 0) {
 				return 'Ninguna página reúne todas esas palabras. Prueba con menos.';
 			}
 
-			return `Ninguna página contiene ${missing.map((word) => `«${word}»`).join(' ni ')}. Prueba con otra palabra.`;
+			const pages = sections.flatMap(({ entries }) => entries.map(({ dataset }) => dataset.search ?? ''));
+			const suggestions = missing.flatMap((word) => suggestWord(word, pages) ?? []);
+
+			const advice =
+				suggestions.length > 0
+					? `¿Querías decir ${suggestions.map((word) => `«${word}»`).join(' y ')}?`
+					: 'Prueba con otra palabra.';
+
+			return `Ninguna página contiene ${missing.map((word) => `«${word}»`).join(' ni ')}. ${advice}`;
 		};
 
 		const update = () => {
@@ -62,9 +68,9 @@
 				const inText: HTMLElement[] = [];
 
 				for (const entry of entries) {
-					const isInTitle = words.every((word) => hasWord(entry.dataset.title, word));
+					const isInTitle = words.every((word) => hasWord(entry.dataset.title ?? '', word));
 
-					entry.hidden = !words.every((word) => hasWord(entry.dataset.search, word));
+					entry.hidden = !words.every((word) => hasWord(entry.dataset.search ?? '', word));
 					(isInTitle ? inTitle : inText).push(entry);
 					total += Number(!entry.hidden);
 				}
@@ -115,8 +121,8 @@
 			}
 		};
 
-		filter.hidden = false;
-		input.value = new URLSearchParams(location.search).get('q') ?? '';
+		// El campo se ve antes de llegar aquí: puede que ya se haya escrito algo.
+		input.value ||= new URLSearchParams(location.search).get('q') ?? '';
 		update();
 		focusOnHash();
 
@@ -140,8 +146,6 @@
 			showShortcut();
 		});
 
-		// Al final: sin acceso a localStorage falla, y la búsqueda debe seguir funcionando.
 		showShortcut();
-		shortcut.hidden = false;
 	}
 </script>

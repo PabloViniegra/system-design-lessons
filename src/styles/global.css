@@ -12,6 +12,11 @@
 	--color-dust-mid: #7d7871;
 	--color-dust-far: #3d3b38;
 
+	/* Texto sobre `signal`: en alto contraste no coincide con el fondo de la página. */
+	--color-on-signal: #000000;
+	/* Texto sobre una celda invertida en alto contraste, donde `void` no sirve. */
+	--color-canvas: Canvas;
+
 	/* El sistema no usa esquinas redondeadas, sombras ni desenfoques. */
 	--radius-*: initial;
 	--shadow-*: initial;
@@ -48,7 +53,7 @@
 	--text-body--line-height: 2rem;
 	--text-code: 1rem;
 	--text-code--line-height: 1.5rem;
-	/* El tope deja la línea de código más larga dentro de su columna en las páginas sin ejercicio. */
+	/* El tope deja la línea de código más larga dentro de su columna. */
 	--text-code-block: clamp(1rem, 0.5rem + 0.625vw, 1.125rem);
 	--text-code-block--line-height: 1.5rem;
 
@@ -118,6 +123,13 @@
 			color 0s 240ms;
 	}
 
+	@media (forced-colors: active) {
+		:root:not([data-review="on"]) & {
+			forced-color-adjust: none;
+			color: HighlightText;
+		}
+	}
+
 	/* Sin relleno: un texto desplazado delataría la respuesta. */
 	:where([data-review="on"]) & {
 		padding-inline: 0;
@@ -133,11 +145,13 @@
 
 	:where([data-copied]) & {
 		background-size: 100% 100%;
+		/* En alto contraste, el navegador pinta el fondo de la página detrás del texto y taparía el barrido. */
+		forced-color-adjust: none;
 	}
 
 	:where([data-copied]) & > span {
 		/* Shiki escribe el color de cada token en su atributo `style`. */
-		color: var(--color-void) !important;
+		color: var(--color-on-signal) !important;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -165,6 +179,19 @@
 }
 
 @layer base {
+	/* Alto contraste: el navegador quita los fondos que no usan un color del sistema y no cambia los SVG. */
+	@media (forced-colors: active) {
+		:root {
+			--color-signal: Highlight;
+			--color-on-signal: HighlightText;
+			--color-ivory: CanvasText;
+			--color-bone: CanvasText;
+			--color-ash: CanvasText;
+			--color-dust-mid: GrayText;
+			--color-dust-far: GrayText;
+		}
+	}
+
 	/* Código sin colores de sintaxis: lo que nombra el sistema va delante; la gramática, detrás. */
 	:root {
 		--astro-code-foreground: var(--color-ivory);

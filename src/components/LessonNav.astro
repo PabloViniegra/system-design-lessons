@@ -13,7 +13,7 @@ interface Props {
 const { part, lessons, current, previous, next } = Astro.props;
 const order = lessons.find(({ id }) => id === current)?.data.order;
 const last = lessons.at(-1)?.data.order;
-const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void';
+const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none';
 ---
 
 <nav
@@ -37,7 +37,7 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void'
 		}
 		<details class="group" data-lesson-list>
 			<summary
-				class="cursor-pointer list-none py-4 text-signal lowercase underline underline-offset-4 -outline-offset-4 hover:bg-signal hover:text-void [&::-webkit-details-marker]:hidden"
+				class="cursor-pointer list-none py-4 text-signal lowercase underline underline-offset-4 -outline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none [&::-webkit-details-marker]:hidden"
 			>
 				<span class="group-open:hidden"><span class="max-xl:sr-only">{part.entry} </span>{order}<span class="max-xl:sr-only"> de </span><span class="xl:hidden" aria-hidden="true">/</span>{last}</span>
 				<span class="hidden group-open:inline">cerrar</span>

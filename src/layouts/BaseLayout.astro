@@ -8,6 +8,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
 ---
 
 <!doctype html>
@@ -19,16 +21,37 @@ const { title, description } = Astro.props;
 		<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		<Font cssVariable="--font-jersey-10" />
-		<Font cssVariable="--font-schibsted-grotesk" />
+		<meta name="theme-color" content="#000000" />
+		<link rel="canonical" href={url} />
+		<link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="System Design Lessons" />
+		<meta property="og:locale" content="es_ES" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="System Design Lessons, con el diagrama «El tramo estrecho manda»" />
+		<meta name="twitter:card" content="summary_large_image" />
+		{/* Las dos se ven al abrir cualquier página: si llegan tarde, el texto se mueve. */}
+		<Font cssVariable="--font-jersey-10" preload />
+		<Font cssVariable="--font-schibsted-grotesk" preload />
 		<Font cssVariable="--font-spline-sans-mono" />
 		<title>{title}</title>
 		{/* Antes de pintar: si no, la solución se vería un instante al repasar. */}
 		<script is:inline>
-			document.documentElement.dataset.review = localStorage.getItem('review') ?? 'off';
+			document.documentElement.dataset.review = 'off';
+
+			try {
+				document.documentElement.dataset.review = localStorage.getItem('review') ?? 'off';
+			} catch {
+				// Con el almacenamiento bloqueado, las soluciones se ven.
+			}
 		</script>
 	</head>
-	<body class="bg-void font-sans text-body text-ivory antialiased selection:bg-signal selection:text-void">
+	<body class="bg-void font-sans text-body text-ivory antialiased selection:bg-signal selection:text-on-signal">
 		<slot />
 	</body>
 </html>

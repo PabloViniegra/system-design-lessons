@@ -11,7 +11,7 @@ const { kind, label } = Astro.props;
 
 {
 	kind === 'failure' ? (
-		<span class="inline-block bg-ivory px-cell font-pixel text-label text-void">{label}</span>
+		<span class="inline-block bg-ivory px-cell font-pixel text-label text-void forced-colors:text-canvas forced-colors:forced-color-adjust-none">{label}</span>
 	) : (
 		<span class="inline-flex items-baseline gap-2 font-pixel text-label">
 			<span aria-hidden="true" class:list={['flex shrink-0', kind === 'wait' && 'gap-cell']}>

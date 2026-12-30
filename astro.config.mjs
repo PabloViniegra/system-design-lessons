@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 import { codeBlocks } from './src/lib/code-blocks.ts';
@@ -9,6 +10,7 @@ import { codeBlocks } from './src/lib/code-blocks.ts';
 export default defineConfig({
   site: 'https://pabloviniegra.github.io',
   base: '/system-design-lessons/',
+  integrations: [sitemap()],
   fonts: [
     {
       provider: fontProviders.google(),

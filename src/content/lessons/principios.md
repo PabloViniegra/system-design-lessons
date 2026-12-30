@@ -2,7 +2,7 @@
 title: Diez principios de ingeniería
 part: referencia
 order: 4
-summary: Diez reglas que resumen las lecciones.
+summary: Diez reglas que resumen las lecciones, desde medir antes de optimizar hasta diseñar para evolucionar.
 keyLesson: Un buen ingeniero no es quien diseña el sistema más sofisticado, sino quien consigue satisfacer los requisitos con la menor complejidad necesaria.
 ---
 
