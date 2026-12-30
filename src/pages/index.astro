@@ -1,11 +1,14 @@
 ---
 import DriftToggle from '../components/DriftToggle.astro';
+import IndexSection from '../components/IndexSection.astro';
 import LessonFilter from '../components/LessonFilter.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
+import TechnologyList from '../components/TechnologyList.astro';
 import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 import { searchTerms } from '../lib/search';
+import { technologyIds } from '../lib/technologies';
 
 const parts = await getParts();
 ---
@@ -16,52 +19,46 @@ const parts = await getParts();
 >
 	<main class="overflow-x-clip px-6 py-16 md:px-16">
 		<h1 class="font-pixel text-display lowercase">System Design Lessons</h1>
-		<div class="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-			<p class="max-w-reading">
-				Diecinueve ejercicios de diseño de sistemas con lo que respondió Pablo y la solución comentada. Después, un
-				manual de arquitectura y referencia.
-			</p>
-			<DriftToggle />
-		</div>
-
-		<div class="mt-8 grid gap-x-16 gap-y-8 xl:grid-cols-2">
-			<LessonFilter />
-			<nav aria-label="Partes" data-filter-extra>
-				<ul class="flex flex-wrap gap-x-8 gap-y-2 font-pixel text-label">
-					{
-						parts.map(({ id, title }) => (
-							<li>
-								<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:text-bone">
-									{title}
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</nav>
-		</div>
-
-		<div class="mt-16" data-filter-extra>
-			<Bottleneck />
-			<p class="mt-8">
-				<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
-					seguir en Fundamentos
-				</a>
-			</p>
+		<div class="mt-8 grid gap-16 xl:grid-cols-[1fr_3fr]">
+			<div class="flex flex-col gap-8">
+				<p class="max-w-reading">
+					Diecinueve ejercicios de diseño de sistemas con lo que respondió Pablo y la solución comentada. Después, un
+					manual de arquitectura y referencia.
+				</p>
+				<LessonFilter />
+				<nav aria-label="Partes" data-filter-extra>
+					<ul class="flex flex-wrap gap-x-8 gap-y-2 font-pixel text-label">
+						{
+							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
+								<li>
+									<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:text-bone">
+										{title}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+			</div>
+			<div data-filter-extra>
+				<Bottleneck stacked />
+				<div class="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-2">
+					<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+						seguir en Fundamentos
+					</a>
+					<DriftToggle />
+				</div>
+			</div>
 		</div>
 
 		{
 			parts.map((part) => (
-				<section aria-labelledby={part.id} class="mt-24" data-filter-section>
-					<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-						<h2 id={part.id} class="scroll-mt-8 font-pixel text-label-lg">
-							{part.title}
-						</h2>
-						{part.id === 'lecciones' && <ReviewToggle />}
-					</div>
-					<ol class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
+				<IndexSection id={part.id} title={part.title} data-filter-section>
+					{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
+					<ol class="gap-x-16 md:columns-2">
 						{part.lessons.map(({ id, data, body = '' }) => (
 							<li
+								class="break-inside-avoid pb-8"
 								data-search={searchTerms(
 									data.title,
 									data.summary,
@@ -81,8 +78,12 @@ const parts = await getParts();
 							</li>
 						))}
 					</ol>
-				</section>
+				</IndexSection>
 			))
 		}
+
+		<IndexSection id="tecnologias" title="Tecnologías" data-filter-extra>
+			<TechnologyList ids={technologyIds} label="Lecciones por tecnología" />
+		</IndexSection>
 	</main>
 </BaseLayout>

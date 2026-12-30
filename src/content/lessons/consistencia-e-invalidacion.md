@@ -21,6 +21,7 @@ concepts:
   - invalidacion
   - consistencia-fuerte
   - consistencia-eventual
+technologies: [postgresql, redis]
 ---
 
 ## La solución

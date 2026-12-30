@@ -68,6 +68,27 @@
 	--font-mono: var(--font-spline-sans-mono);
 }
 
+/* Un flujo se pone en fila cuando su contenedor, no la ventana, tiene sitio para todos los pasos. */
+@custom-variant flow-row {
+	@container (width >= 28rem) {
+		&:where([data-flow="short"], [data-flow="short"] *) {
+			@slot;
+		}
+	}
+
+	@container (width >= 40rem) {
+		&:where([data-flow="medium"], [data-flow="medium"] *) {
+			@slot;
+		}
+	}
+
+	@container (width >= 68rem) {
+		&:where([data-flow="long"], [data-flow="long"] *) {
+			@slot;
+		}
+	}
+}
+
 @utility paused {
 	animation-play-state: paused;
 }

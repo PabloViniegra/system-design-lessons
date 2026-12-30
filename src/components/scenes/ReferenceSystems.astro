@@ -10,11 +10,11 @@ import Scene from '../Scene.astro';
 	>
 		<Flow
 			steps={[
-				{ kind: 'client', label: 'Vue / React' },
-				{ kind: 'service', label: 'Cloud Run', note: 'Los archivos van a Cloud Storage' },
+				{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'] },
+				{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Los archivos van a Cloud Storage' },
 				{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true },
 				{ kind: 'service', label: 'relay' },
-				{ kind: 'queue', label: 'Pub/Sub' },
+				{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'] },
 				{ kind: 'service', label: 'email worker' },
 			]}
 		/>
@@ -58,8 +58,8 @@ import Scene from '../Scene.astro';
 				{ kind: 'client', label: 'editores A, B y C' },
 				{ kind: 'service', label: 'collaboration', note: 'WebSockets, con CRDT u OT', focus: true },
 				[
-					{ kind: 'cache', label: 'Redis', note: 'Presencia' },
-					{ kind: 'database', label: 'PostgreSQL', note: 'Metadatos' },
+					{ kind: 'cache', label: 'Redis', tech: ['redis'], note: 'Presencia' },
+					{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'Metadatos' },
 					{ kind: 'storage', label: 'Storage', note: 'Snapshots' },
 				],
 			]}

@@ -24,6 +24,7 @@ concepts:
   - slo
   - sla
   - error-budget
+technologies: [postgresql, redis, opentelemetry, grafana]
 ---
 
 ## La solución

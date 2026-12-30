@@ -22,6 +22,7 @@ concepts:
   - long-polling
   - sse
   - websocket
+technologies: [elasticsearch, kafka]
 ---
 
 ## La solución

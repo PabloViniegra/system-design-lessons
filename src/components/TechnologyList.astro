@@ -1,0 +1,24 @@
+---
+import { technologies, type TechnologyId } from '../lib/technologies';
+import TechIcon from './TechIcon.astro';
+
+interface Props {
+	ids: readonly TechnologyId[];
+	label: string;
+}
+
+const { ids, label } = Astro.props;
+---
+
+<ul aria-label={label} class="flex flex-wrap gap-x-8 gap-y-2 font-pixel text-label">
+	{
+		ids.map((id) => (
+			<li>
+				<a href={`/tecnologias/#${id}`} class="flex items-center gap-2 py-1 hover:underline hover:underline-offset-4">
+					<TechIcon id={id} />
+					{technologies[id].name}
+				</a>
+			</li>
+		))
+	}
+</ul>

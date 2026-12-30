@@ -54,10 +54,10 @@ const terms = [
 	>
 		<Flow
 			steps={[
-				{ kind: 'database', label: 'PostgreSQL', note: 'Fuente de verdad', focus: true },
+				{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'Fuente de verdad', focus: true },
 				{ kind: 'service', label: 'CDC / Outbox', note: 'Detecta el cambio' },
 				{ kind: 'queue', label: 'broker' },
-				{ kind: 'database', label: 'Elasticsearch', note: 'Índice reconstruible' },
+				{ kind: 'database', label: 'Elasticsearch', tech: ['elasticsearch'], note: 'Índice reconstruible' },
 				{ kind: 'client', label: 'búsqueda' },
 			]}
 		/>

@@ -22,6 +22,7 @@ concepts:
   - ttl
   - invalidacion
   - fuente-de-verdad
+technologies: [postgresql, redis, cloud-run, fastapi]
 ---
 
 ## La solución

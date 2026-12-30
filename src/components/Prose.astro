@@ -1,5 +1,18 @@
+---
+interface Props {
+	/** Desde `xl`, los títulos van a la izquierda y el texto a la derecha, como en las escenas. */
+	split?: boolean;
+}
+
+const { split } = Astro.props;
+---
+
 <div
-	class="max-w-reading [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-bone [&_code]:font-mono [&_code]:text-code [&_h2]:mt-16 [&_h2]:mb-4 [&_h2]:font-pixel [&_h2]:text-label-lg [&_li]:mt-2 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mt-4 [&_pre]:mt-8 [&_pre]:overflow-x-auto [&_pre]:text-code [&_strong]:font-medium [&_table]:mt-8 [&_table]:block [&_table]:overflow-x-auto [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:bg-void [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:bg-void [&_td]:py-2 [&_td]:pr-8 [&_td]:align-top [&_th]:pr-8 [&_th]:text-left [&_th]:align-bottom [&_th]:font-pixel [&_th]:text-label [&_th]:font-normal [&_th]:text-bone [&_ul]:mt-4 [&_ul]:list-[square] [&_ul]:pl-8 [&>:first-child]:mt-0"
+	class:list={[
+		'[&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-bone [&_code]:font-mono [&_code]:text-code [&_h2]:mt-16 [&_h2]:mb-4 [&_h2]:font-pixel [&_h2]:text-label-lg [&_li]:mt-2 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mt-4 [&_pre]:mt-8 [&_pre]:overflow-x-auto [&_pre]:text-code [&_strong]:font-medium [&_table]:mt-8 [&_table]:block [&_table]:overflow-x-auto [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:bg-void [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:bg-void [&_td]:py-2 [&_td]:pr-8 [&_td]:align-top [&_th]:pr-8 [&_th]:text-left [&_th]:align-bottom [&_th]:font-pixel [&_th]:text-label [&_th]:font-normal [&_th]:text-bone [&_ul]:mt-4 [&_ul]:list-[square] [&_ul]:pl-8 [&>:first-child]:mt-0 [&>:not(table)]:max-w-reading',
+		split &&
+			'xl:grid xl:grid-cols-[1fr_2fr] xl:gap-x-16 xl:[&>*]:col-start-2 xl:[&>*]:min-w-0 xl:[&>h2]:col-start-1 xl:[&>h2]:row-span-2 xl:[&>h2+*]:mt-16 xl:[&>h2:first-child+*]:mt-0',
+	]}
 >
 	<slot />
 </div>

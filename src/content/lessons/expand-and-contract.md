@@ -20,6 +20,7 @@ concepts:
   - backfill
   - ventana-de-rollback
   - cambio-compatible
+technologies: [kafka, vue]
 ---
 
 ## La solución

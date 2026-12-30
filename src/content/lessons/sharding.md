@@ -23,6 +23,7 @@ concepts:
   - scatter-gather
   - object-storage
   - cdn
+technologies: [redis]
 ---
 
 ## La solución

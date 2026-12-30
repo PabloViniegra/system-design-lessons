@@ -20,6 +20,7 @@ concepts:
   - mutex-local
   - bloqueo-distribuido
   - http-409
+technologies: [postgresql, redis]
 ---
 
 ## El código con el fallo

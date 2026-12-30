@@ -4,6 +4,7 @@ part: arquitectura
 order: 9
 pages: '28'
 summary: De la máquina virtual a la función, qué queda en tus manos en cada nivel.
+technologies: [kubernetes, terraform, cloud-run, aws]
 ---
 
 ## Cuatro niveles

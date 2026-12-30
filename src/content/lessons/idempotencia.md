@@ -22,6 +22,7 @@ concepts:
   - at-most-once
   - at-least-once
   - exactly-once
+technologies: [redis]
 ---
 
 ## La solución

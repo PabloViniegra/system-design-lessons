@@ -25,7 +25,7 @@ import Scene from '../Scene.astro';
 		<Flow
 			steps={[
 				{ kind: 'service', label: 'backend', note: 'Una transacción' },
-				{ kind: 'database', label: 'PostgreSQL', note: 'Reserva + evento pendiente', focus: true, state: { kind: 'success', label: 'commit' } },
+				{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'Reserva + evento pendiente', focus: true, state: { kind: 'success', label: 'commit' } },
 				{ kind: 'service', label: 'relay', note: 'Publica los pendientes' },
 				{ kind: 'queue', label: 'broker' },
 				{ kind: 'service', label: 'consumidores', note: 'Email, notificación y analítica' },

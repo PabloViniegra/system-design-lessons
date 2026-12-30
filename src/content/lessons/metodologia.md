@@ -5,6 +5,7 @@ order: 2
 pages: 30-31
 summary: Diez pasos para diseñar un sistema y cuatro arquitecturas donde se ven aplicados los patrones.
 textFirst: true
+technologies: [postgresql, redis, pubsub, cloud-run, cloud-storage, vue, react]
 ---
 
 ## La secuencia de un diseño

@@ -24,6 +24,7 @@ concepts:
   - grpc
   - webhook
   - sse
+technologies: [kafka, rabbitmq, pubsub, vue, grpc]
 ---
 
 ## La solución

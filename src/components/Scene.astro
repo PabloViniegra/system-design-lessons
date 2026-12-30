@@ -6,17 +6,19 @@ interface Props {
 	/** Equivalente en texto de lo que muestra el diagrama. */
 	caption: string;
 	simulation?: string;
+	/** Ya está en una columna: el texto no se separa del diagrama. */
+	stacked?: boolean;
 }
 
-const { title, legend, caption, simulation } = Astro.props;
+const { title, legend, caption, simulation, stacked } = Astro.props;
 ---
 
-<figure aria-label={title} class="group xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16" data-simulation={simulation}>
+<figure aria-label={title} class:list={['group', !stacked && 'xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16']} data-simulation={simulation}>
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
 	</div>
-	<div class="col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 xl:group-not-has-[[data-wide]]:mt-0 flex-col gap-8">
+	<div class:list={['col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8', !stacked && 'xl:group-not-has-[[data-wide]]:mt-0']}>
 		<slot />
 	</div>
 	<figcaption class="mt-8 max-w-reading">{caption}</figcaption>

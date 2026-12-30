@@ -22,6 +22,7 @@ concepts:
   - lamport-clocks
   - vector-clocks
   - hybrid-logical-clocks
+technologies: [postgresql, kafka]
 ---
 
 ## La solución

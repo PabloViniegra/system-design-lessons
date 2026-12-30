@@ -22,6 +22,7 @@ concepts:
   - cdc
   - transactional-outbox
   - persistencia-poliglota
+technologies: [postgresql, redis, mongodb, neo4j, elasticsearch, clickhouse, kafka, pubsub, cloud-storage, aws]
 ---
 
 ## La solución

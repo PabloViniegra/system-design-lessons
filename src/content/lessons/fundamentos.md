@@ -14,6 +14,7 @@ concepts:
   - escalado-horizontal
   - load-balancer
   - stateless
+technologies: [postgresql, redis, cloud-run, vue, react, fastapi, spring-boot]
 ---
 
 ## Cuatro métricas

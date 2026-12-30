@@ -2,9 +2,11 @@
 interface Props {
 	/** Una cadena por fila: `#` marfil, `o` señal, `-` ceniza; el resto, vacío. */
 	rows: string[];
+	/** Lado de cada celda, en píxeles enteros para que el borde salga nítido. */
+	cell?: number;
 }
 
-const { rows } = Astro.props;
+const { rows, cell: size = 8 } = Astro.props;
 const width = Math.max(...rows.map((row) => row.length));
 
 const inks = [
@@ -23,8 +25,8 @@ function cells(mark: string) {
 <svg
 	aria-hidden="true"
 	viewBox={`0 0 ${width} ${rows.length}`}
-	width={width * 8}
-	height={rows.length * 8}
+	width={width * size}
+	height={rows.length * size}
 	shape-rendering="crispEdges"
 	class="block h-auto max-w-full"
 >

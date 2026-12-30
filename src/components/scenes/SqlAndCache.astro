@@ -22,7 +22,7 @@ import Scene from '../Scene.astro';
 	>
 		<Range label="aciertos de caché (%)" min={0} max={100} step={10} value={80} name="hits" text="80 % de aciertos" />
 		<Measure label="llegan a SQL" value="280/s" name="sql" segments={[{ count: 28, plane: 'signal', name: 'sql' }]} traffic />
-		<Measure label="resuelve Redis" value="720/s" name="redis" segments={[{ count: 72, plane: 'mid', name: 'redis' }]} traffic />
+		<Measure label="resuelve Redis" tech="redis" value="720/s" name="redis" segments={[{ count: 72, plane: 'mid', name: 'redis' }]} traffic />
 	</Scene>
 </div>
 

@@ -21,6 +21,7 @@ concepts:
   - dual-write
   - transactional-outbox
   - relay
+technologies: [postgresql, pubsub, cloud-run]
 ---
 
 ## La solución

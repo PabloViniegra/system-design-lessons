@@ -7,6 +7,7 @@ import LessonNav from '../components/LessonNav.astro';
 import LessonScene from '../components/LessonScene.astro';
 import Prose from '../components/Prose.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
+import TechnologyList from '../components/TechnologyList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
 }
 
 const { part, lesson, previous, next } = Astro.props;
-const { title, order, pages, summary, exercise, keyLesson, textFirst, concepts } = lesson.data;
+const { title, order, pages, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
 const { Content } = await render(lesson);
 const solution = exercise && 'in-data-[review=on]:hidden';
 ---
@@ -38,6 +39,13 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 			<div>
 				<h1 class="font-pixel text-title lowercase">{title}</h1>
 				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
+				{
+					technologies.length > 0 && (
+						<div class:list={['mt-8', solution]}>
+							<TechnologyList ids={technologies} label="Tecnologías de esta página" />
+						</div>
+					)
+				}
 			</div>
 			<div>
 				<p class="max-w-reading">{summary}</p>
@@ -49,19 +57,18 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 						</div>
 					)
 				}
-				<div class="mt-4 flex flex-wrap gap-x-8">
-					{exercise && <ReviewToggle />}
-					<DriftToggle />
-					{
-						concepts && (
-							<a
-								href="#glosario"
-								class:list={['font-pixel text-label underline underline-offset-4 hover:text-bone', solution]}
-							>
+				{
+					concepts && (
+						<p class:list={['mt-4', solution]}>
+							<a href="#glosario" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
 								conceptos clave
 							</a>
-						)
-					}
+						</p>
+					)
+				}
+				<div class="mt-8 flex flex-wrap gap-x-8">
+					{exercise && <ReviewToggle />}
+					<DriftToggle />
 				</div>
 			</div>
 		</div>
@@ -71,7 +78,7 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 		<div class:list={['mt-24 grid gap-16', exercise && 'xl:grid-cols-2']}>
 			{exercise && <Exercise exercise={exercise} />}
 			<div class:list={['min-w-0', solution]}>
-				<Prose><Content /></Prose>
+				<Prose split={!exercise}><Content /></Prose>
 			</div>
 		</div>
 

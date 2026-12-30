@@ -21,6 +21,7 @@ concepts:
   - double-check
   - ttl-jitter
   - stale-while-revalidate
+technologies: [redis]
 ---
 
 ## La solución

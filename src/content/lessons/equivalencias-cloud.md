@@ -4,6 +4,7 @@ part: referencia
 order: 3
 pages: 32-33
 summary: El mismo servicio en Google Cloud, AWS y Azure, y qué leer después.
+technologies: [redis, dynamodb, bigquery, kafka, pubsub, kubernetes, google-cloud, cloud-run, cloud-storage, aws, azure]
 ---
 
 ## Google Cloud, AWS y Azure

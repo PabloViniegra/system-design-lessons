@@ -21,6 +21,7 @@ concepts:
   - resincronizacion
   - transactional-outbox
   - redis-streams
+technologies: [postgresql, redis, kafka, rabbitmq]
 ---
 
 ## La solución

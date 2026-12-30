@@ -20,6 +20,7 @@ concepts:
   - replicacion-sincrona
   - wal
   - remote-apply
+technologies: [postgresql]
 ---
 
 ## La solución

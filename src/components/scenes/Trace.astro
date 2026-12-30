@@ -13,8 +13,8 @@ const ROWS = 8;
 	<Measure label="API Gateway" value="2.500 ms" rows={ROWS} segments={[{ start: 0, count: 250, plane: 'mid' }]} />
 	<Measure label="Order Service" value="2.450 ms" rows={ROWS} segments={[{ start: 2, count: 245, plane: 'mid' }]} />
 	<Measure label="Auth" value="40 ms" rows={ROWS} segments={[{ start: 4, count: 4 }]} />
-	<Measure label="Redis" value="10 ms" rows={ROWS} segments={[{ start: 8, count: 1 }]} />
-	<Measure label="PostgreSQL" value="70 ms" rows={ROWS} segments={[{ start: 9, count: 7 }]} />
+	<Measure label="Redis" tech="redis" value="10 ms" rows={ROWS} segments={[{ start: 8, count: 1 }]} />
+	<Measure label="PostgreSQL" tech="postgresql" value="70 ms" rows={ROWS} segments={[{ start: 9, count: 7 }]} />
 	<Measure label="Payment Service" value="2.250 ms" rows={ROWS} segments={[{ start: 16, count: 225, plane: 'mid' }]} />
 	<Measure label="External API" value="2.180 ms" rows={ROWS} segments={[{ start: 20, count: 218, plane: 'signal' }]} />
 </Scene>

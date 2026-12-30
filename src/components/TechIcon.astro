@@ -1,0 +1,14 @@
+---
+import { technologies, type TechnologyId } from '../lib/technologies';
+import Pixels from './Pixels.astro';
+
+interface Props {
+	id: TechnologyId;
+	/** 3 junto a un rótulo; 4 en el catálogo. */
+	cell?: 3 | 4;
+}
+
+const { id, cell = 3 } = Astro.props;
+---
+
+<span class="shrink-0"><Pixels rows={technologies[id].bitmap} cell={cell} /></span>

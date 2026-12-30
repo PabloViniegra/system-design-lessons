@@ -20,6 +20,7 @@ concepts:
   - two-phase-commit
   - orquestacion
   - coreografia
+technologies: [pubsub, cloud-run]
 ---
 
 ## La solución

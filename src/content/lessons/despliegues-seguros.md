@@ -23,6 +23,7 @@ concepts:
   - deploy
   - release
   - feature-flag
+technologies: [kubernetes, cloud-run, vue, spring-boot]
 ---
 
 ## La solución

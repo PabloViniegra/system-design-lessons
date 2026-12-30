@@ -1,0 +1,55 @@
+---
+import TechIcon from '../components/TechIcon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getParts } from '../lib/lessons';
+import { technologies, technologyIds } from '../lib/technologies';
+
+const parts = await getParts();
+const lessons = parts.flatMap((part) => part.lessons);
+---
+
+<BaseLayout
+	title="Tecnologías · System Design Lessons"
+	description="En qué lecciones aparece cada tecnología de los apuntes."
+>
+	<main class="overflow-x-clip px-6 py-16 md:px-16">
+		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
+			<h1 class="font-pixel text-title lowercase">Tecnologías</h1>
+			<div>
+				<p class="max-w-reading">En qué lecciones aparece cada tecnología de los apuntes.</p>
+				<p class="mt-4">
+					<a href="/#tecnologias" class="font-pixel text-label underline underline-offset-4 hover:text-bone">
+						volver al índice
+					</a>
+				</p>
+			</div>
+		</div>
+		<ul class="mt-16 gap-x-16 md:columns-2 xl:columns-3">
+			{
+				technologyIds.map((id) => (
+					<li id={id} class="group flex scroll-mt-8 break-inside-avoid gap-4 pb-8">
+						<TechIcon id={id} cell={4} />
+						<div class="min-w-0">
+							<h2 class="font-pixel text-label group-target:text-signal">{technologies[id].name}</h2>
+							<ul class="mt-2 text-bone">
+								{lessons.map(
+									(lesson) =>
+										lesson.data.technologies.includes(id) && (
+											<li class="pl-4 -indent-4">
+												<a
+													href={`/${lesson.id}/`}
+													class="hover:text-ivory hover:underline hover:underline-offset-4"
+												>
+													{lesson.data.title}
+												</a>
+											</li>
+										),
+								)}
+							</ul>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</main>
+</BaseLayout>

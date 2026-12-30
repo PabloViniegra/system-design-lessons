@@ -8,51 +8,53 @@ import Step from '../Step.astro';
 	title="Deshacer sin rollback global"
 	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro falla. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial."
 >
-	<ol data-wide class="flex flex-col md:grid md:grid-cols-[repeat(5,auto)] md:justify-start">
-		<li class="md:col-start-1 md:row-start-1">
+	<div data-wide class="@container">
+	<ol data-flow="medium" class="flex flex-col flow-row:grid flow-row:grid-cols-[repeat(5,auto)] flow-row:justify-start">
+		<li class="flow-row:col-start-1 flow-row:row-start-1">
 			<Step kind="service" label="crear pedido" state={{ kind: 'success', label: 'commit' }} />
 		</li>
-		<li class="md:contents">
-			<Arrow class="md:col-start-2 md:row-start-1" />
+		<li class="flow-row:contents">
+			<Arrow class="flow-row:col-start-2 flow-row:row-start-1" />
 			<Step
 				kind="service"
 				label="reservar stock"
 				state={{ kind: 'success', label: 'commit' }}
-				class="md:col-start-3 md:row-start-1"
+				class="flow-row:col-start-3 flow-row:row-start-1"
 			/>
 		</li>
-		<li class="md:contents">
-			<Arrow class="md:col-start-4 md:row-start-1" />
+		<li class="flow-row:contents">
+			<Arrow class="flow-row:col-start-4 flow-row:row-start-1" />
 			<Step
 				kind="service"
 				label="cobrar"
 				focus
 				state={{ kind: 'failure', label: 'error' }}
-				class="md:col-start-5 md:row-start-1"
+				class="flow-row:col-start-5 flow-row:row-start-1"
 			/>
 		</li>
-		<li class="md:contents">
-			<Arrow direction="down" class="md:col-start-5 md:row-start-2" />
-			<p class="font-pixel text-label text-bone md:col-start-5 md:row-start-3 md:py-4">compensación</p>
+		<li class="flow-row:contents">
+			<Arrow direction="down" class="flow-row:col-start-5 flow-row:row-start-2" />
+			<p class="font-pixel text-label text-bone flow-row:col-start-5 flow-row:row-start-3 flow-row:py-4">compensación</p>
 		</li>
-		<li class="md:contents">
-			<Arrow direction="left" class="md:col-start-4 md:row-start-3" />
+		<li class="flow-row:contents">
+			<Arrow direction="left" class="flow-row:col-start-4 flow-row:row-start-3" />
 			<Step
 				kind="service"
 				label="liberar stock"
 				state={{ kind: 'success', label: 'compensado' }}
-				class="md:col-start-3 md:row-start-3"
+				class="flow-row:col-start-3 flow-row:row-start-3"
 			/>
 		</li>
-		<li class="md:contents">
-			<Arrow direction="left" class="md:col-start-2 md:row-start-3" />
+		<li class="flow-row:contents">
+			<Arrow direction="left" class="flow-row:col-start-2 flow-row:row-start-3" />
 			<Step
 				kind="service"
 				label="cancelar pedido"
 				note="No se elimina"
 				state={{ kind: 'success', label: 'compensado' }}
-				class="md:col-start-1 md:row-start-3"
+				class="flow-row:col-start-1 flow-row:row-start-3"
 			/>
 		</li>
 	</ol>
+	</div>
 </Scene>

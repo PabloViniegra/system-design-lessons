@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { technologyIds } from './lib/technologies';
 
 const lessons = defineCollection({
 	loader: glob({ base: './src/content/lessons', pattern: '*.md' }),
@@ -28,6 +29,8 @@ const lessons = defineCollection({
 		textFirst: z.boolean().default(false),
 		keyLesson: z.string().optional(),
 		concepts: z.array(reference('concepts')).optional(),
+		/** Las que nombra la lección y tienen icono. */
+		technologies: z.array(z.enum(technologyIds)).default([]),
 	}),
 });
 

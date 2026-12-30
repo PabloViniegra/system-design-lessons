@@ -13,16 +13,16 @@ import Variant from '../Variant.astro';
 		<Variant title="actualizar ambos">
 			<Flow
 				steps={[
-					{ kind: 'database', label: 'PostgreSQL', note: '150 €', state: { kind: 'success', label: 'confirma' } },
-					{ kind: 'cache', label: 'Redis', note: 'Sigue en 100 €', focus: true, broken: true, state: { kind: 'failure', label: 'no se entera' } },
+					{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: '150 €', state: { kind: 'success', label: 'confirma' } },
+					{ kind: 'cache', label: 'Redis', tech: ['redis'], note: 'Sigue en 100 €', focus: true, broken: true, state: { kind: 'failure', label: 'no se entera' } },
 				]}
 			/>
 		</Variant>
 		<Variant title="borrar la clave">
 			<Flow
 				steps={[
-					{ kind: 'database', label: 'PostgreSQL', note: '150 €', state: { kind: 'success', label: 'confirma' } },
-					{ kind: 'cache', label: 'Redis', note: 'La próxima lectura trae 150 € desde SQL', focus: true, state: { kind: 'wait', label: 'clave vacía' } },
+					{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: '150 €', state: { kind: 'success', label: 'confirma' } },
+					{ kind: 'cache', label: 'Redis', tech: ['redis'], note: 'La próxima lectura trae 150 € desde SQL', focus: true, state: { kind: 'wait', label: 'clave vacía' } },
 				]}
 			/>
 		</Variant>
