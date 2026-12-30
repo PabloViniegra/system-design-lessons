@@ -9,7 +9,7 @@ exercise:
     - { id: A, text: Aumentar indefinidamente el almacenamiento de Kafka., why: 'Mientras entren más eventos de los que salen, el retraso crece. El disco solo permite acumular más.' }
     - { id: B, text: Escalar consumidores., verdict: si sigue el desequilibrio, why: 'Sirve hasta tener un consumidor por partición, y siempre que Elasticsearch aguante la carga.' }
     - { id: C, text: Limitar la producción según la capacidad., verdict: si sigue el desequilibrio, why: 'Evita la saturación a costa de frenar a quien produce. Antes conviene abaratar el consumo.' }
-    - { id: D, text: Lotes y Bulk API de Elasticsearch., verdict: primero, main: true }
+    - { id: D, text: Lotes y Bulk API de Elasticsearch., verdict: primero, main: true, why: 'Reparte entre muchos documentos el coste de red, cabeceras, conexiones y serialización que antes pagaba cada uno.' }
     - { id: E, text: Descartar eventos antiguos., why: 'Si el evento descartado era el último de un producto, el índice se queda con datos viejos.' }
     - { id: F, text: Monitorizar el Consumer Lag para autoescalar., verdict: si sigue el desequilibrio, why: 'Avisa de cuándo añadir consumidores, con los mismos límites que B. No abarata la indexación de cada documento, que es lo primero que conviene mejorar.' }
 concepts:

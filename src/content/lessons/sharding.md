@@ -7,7 +7,7 @@ exercise:
   statement: 'Una red social de 30 millones de usuarios reparte sus datos en seis shards por user_id, y cada uno soporta 10.000 RPS. Una foto viral produce 16.000 consultas de metadatos por segundo en el shard 4, mientras los demás reciben 3.200, 4.100, 3.800, 3.900 y 2.900 RPS. ¿Qué harías primero?'
   options:
     - { id: A, text: Más shards., why: 'Todas las lecturas de esa publicación siguen yendo a un solo shard.' }
-    - { id: B, text: Redis para publicaciones populares., verdict: primero, main: true }
+    - { id: B, text: Redis para publicaciones populares., verdict: primero, main: true, why: 'El shard 4 recibe una y otra vez las mismas lecturas, y esas lecturas se pueden cachear.' }
     - { id: C, text: Réplicas de lectura en el shard saturado., verdict: complementaria, why: 'Reparte las lecturas del shard 4. Suele costar más que cachear una publicación y añade retraso de réplica.' }
     - { id: D, text: Cambiar la clave para repartir publicaciones de un usuario., verdict: puede ayudar, why: 'Separa las publicaciones de un mismo usuario. Las lecturas de la foto viral siguen juntas.' }
     - { id: E, text: Imágenes en Object Storage con CDN., verdict: complementaria, why: 'La CDN sirve la imagen. Las consultas de metadatos siguen llegando al shard.' }

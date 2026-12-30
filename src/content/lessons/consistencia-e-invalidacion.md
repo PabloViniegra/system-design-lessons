@@ -7,7 +7,7 @@ exercise:
   statement: Un producto cuesta 100 € y está cacheado en Redis durante cinco minutos. Un administrador cambia el precio a 150 € en PostgreSQL, pero los clientes siguen viendo 100 €. ¿Qué harías?
   options:
     - { id: A, text: Reducir el TTL a 10 segundos., why: 'El precio antiguo dura menos, aunque sigue apareciendo, y SQL recibe más consultas.' }
-    - { id: B, text: Eliminar la entrada al actualizar el producto., verdict: suele ser preferible, main: true }
+    - { id: B, text: Eliminar la entrada al actualizar el producto., verdict: suele ser preferible, main: true, why: 'La siguiente lectura reconstruye la clave con el precio ya confirmado en PostgreSQL.' }
     - { id: C, text: Actualizar PostgreSQL y Redis en la misma operación lógica del backend., verdict: 'válida, sin atomicidad', why: 'Si PostgreSQL confirma y Redis falla, quedan dos precios.' }
     - { id: D, text: Eliminar la caché., why: 'Todos ven el precio nuevo y todas las lecturas vuelven a SQL.' }
     - { id: E, text: Utilizar eventos para invalidar., why: 'Compensa cuando hay que avisar a varias cachés o servicios. Para una clave es mucha infraestructura.' }

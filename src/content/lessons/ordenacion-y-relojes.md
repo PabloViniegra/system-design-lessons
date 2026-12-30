@@ -8,9 +8,9 @@ exercise:
   options:
     - { id: A, text: Ordenar solo por timestamp local., why: 'Es lo que ya falla: cada backend marca la hora de su propio reloj.' }
     - { id: B, text: Sincronizar mediante NTP., why: 'Reduce el desfase sin eliminarlo. Dos mensajes muy seguidos pueden salir en orden inverso.' }
-    - { id: C, text: Número de secuencia creciente por conversación., verdict: solución }
+    - { id: C, text: Número de secuencia creciente por conversación., verdict: solución, why: 'Los mensajes se ordenan por ese número, así que deja de importar qué hora marca cada backend.' }
     - { id: D, text: Kafka particionado por conversation_id., verdict: válida si ya se usa Kafka, why: 'La partición fija el orden de cada conversación. Si se añaden particiones, una conversación puede pasar a otra, y sus mensajes nuevos procesarse antes que los pendientes.' }
-    - { id: E, text: Única autoridad de orden por conversación., verdict: solución }
+    - { id: E, text: Única autoridad de orden por conversación., verdict: solución, why: 'Asigna el siguiente número a cada mensaje. Puede ser PostgreSQL, que lo incrementa en la misma transacción que guarda el mensaje.' }
     - { id: F, text: Retraso artificial., why: 'Esperar antes de ordenar no corrige las marcas: la pregunta sigue en .300 y la respuesta en .200. Además, todos los mensajes llegan más tarde.' }
 concepts:
   - numero-de-secuencia

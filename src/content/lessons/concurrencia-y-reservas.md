@@ -8,7 +8,7 @@ exercise:
   options:
     - { id: A, text: Mutex local., why: 'Solo coordina hilos del mismo proceso, y las peticiones llegan a instancias distintas.' }
     - { id: B, text: Bloqueo distribuido con Redis., why: 'Puede funcionar. Hay que gestionar locks que expiran o fallan para algo que la base de datos ya garantiza.' }
-    - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador del hueco (slot_id)., verdict: solución }
+    - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador del hueco (slot_id)., verdict: solución, why: 'La propia base de datos impide repetir el hueco, da igual desde qué instancia llegue cada petición.' }
     - { id: D, text: Transacción con SELECT FOR UPDATE., why: 'Sirve si cada hueco ya tiene su fila. Si la fila se crea al reservar, no hay nada que bloquear.' }
     - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', why: 'Procesa las reservas en orden, con más espera e infraestructura. Quien escriba sin pasar por la cola se la salta.' }
 keyLesson: 'Una invariante es una condición que debe cumplirse siempre: un asiento no se vende dos veces; una cita no tiene dos reservas activas. Mantenerla lo más cerca posible de los datos.'

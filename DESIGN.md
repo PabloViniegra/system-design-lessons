@@ -98,15 +98,15 @@ Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailw
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios, y palabras clave, operadores y comentarios de código.
-- **Ceniza media (`ash`):** navegación inactiva. Es el gris más oscuro admitido para texto.
-- **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** puntos, contorno de una celda vacía y pista de los controles; nunca texto.
+- **Ceniza media (`ash`):** navegación inactiva y controles secundarios (tecla de búsqueda, movimiento, reproducir, modo de las soluciones), que van en `body`. Es el gris más oscuro admitido para texto.
+- **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** puntos, contorno de una celda o casilla vacía, línea del buscador y pista de los controles; nunca texto.
 
 ## Typography
 
 La fuente de píxeles da la voz y la grotesca, la lectura.
 
 - **Display:** `pixel` en minúsculas, solo para el título de la página. En la portada llena el ancho de su contenedor: en dos líneas con `--text-display` y, desde `xl`, en una con `--text-display-line`. Las lecciones y la 404 usan `--text-title`, con un tope para que el ejercicio o el primer diagrama asome sin desplazarse. Todos son fluidos, para que las palabras largas quepan en móvil, y están en `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
-- **Label:** `pixel` para navegación, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
+- **Label:** `pixel` para navegación, acciones principales, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
 - **Lead:** `sans` para el resumen y la lección clave de cada página, que se leen antes que el resto.
 - **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
 - **Code:** `mono`, solo para código y sin colores de sintaxis: los nombres y valores van en `ivory` y la gramática, en `bone`. Las líneas largas se desplazan dentro del bloque, nunca con la página.
@@ -115,10 +115,10 @@ La fuente de píxeles da la voz y la grotesca, la lectura.
 
 - La unidad vertical es la línea de `body`. Los espacios verticales usan los pasos `2`, `4`, `8`, `16` y `24` de Tailwind.
 - El título abre arriba a la izquierda; el diagrama ocupa el espacio libre y puede salirse por los bordes. El texto de lectura tiene su propia zona sin puntos.
-- La navegación entre lecciones es una línea de base fija en la parte inferior: índice, buscar, anterior, posición («lección 12 de 19») y siguiente. La posición abre la lista completa de la parte, que ocupa la pantalla y se cierra con Escape. Por debajo de `xl` la posición se abrevia («12/19»), e índice y buscar pasan a la lista.
+- La navegación entre lecciones es una línea de base fija en la parte inferior: índice, buscar, anterior, posición («lección 12 de 19») y siguiente. La posición abre la lista completa de la parte, que ocupa la pantalla y se cierra con Escape. Por debajo de `xl` la posición se abrevia («12/19»), e índice y buscar pasan a la lista. Desde `xl`, anterior y siguiente llevan el título de la página, recortado si no cabe. Fundamentos no cuenta como lección: muestra su título.
 - Los márgenes laterales son `px-6` en móvil y `md:px-16` desde `md`.
 - Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl`, el texto de la escena va a la izquierda y el diagrama a la derecha (un tercio y dos tercios), salvo los flujos y comparativas (`data-wide`), que ocupan todo el ancho. El texto de las lecciones usa el mismo eje: títulos a la izquierda y contenido a la derecha, con las tablas a todo el ancho de su columna. En el ejercicio, el enunciado va a la izquierda y las opciones a la derecha, a partes iguales.
-- En la portada, bajo la búsqueda, un enlace lleva al primer ejercicio o, si ya se ha visitado alguna página, a la última. Cada parte lleva su título fijo a la izquierda y las entradas en dos columnas que se leen de arriba abajo.
+- En la portada, bajo la búsqueda, un enlace lleva al primer ejercicio o, si ya se ha visitado alguna página, a la última. Cada parte lleva su título fijo a la izquierda y las entradas en dos columnas que se leen de arriba abajo. Por debajo de `md`, el índice muestra solo los títulos. Las páginas ya abiertas llevan una `state-cell` tras el título, también en la lista de la navegación, y cada parte dice cuántas son.
 - Un flujo va en fila solo si su contenedor tiene sitio para todos los pasos (`flow-row` en `@src/styles/global.css`); si no, va en vertical. Nunca se parte en dos filas. Si hay pasos en paralelo, los iconos de los pasos sueltos y las flechas se alinean con el centro de los iconos del grupo.
 - Por debajo de `md`, las tablas de tres o más columnas se apilan: cada fila es un grupo y cada valor lleva al lado el rótulo de su columna, en `bone`. Las de dos columnas siguen siendo tablas.
 - La página nunca tiene scroll horizontal.
@@ -155,17 +155,21 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 - **Espera:** tres `state-cell` separadas por el hueco de una celda, seguidas del rótulo.
 - **Fallo:** el rótulo entero dentro de una celda invertida, `state-failure`.
 
-En un flujo, un tramo cortado termina en un aspa de celdas en lugar de la punta de flecha.
+En un flujo, las flechas son puntos de 4 px que pasan de `dust-mid` a `ivory` hacia la punta. Un tramo cortado termina en un aspa de celdas en lugar de la punta.
 
-En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro. Si no hay una solución única, las opciones principales (`main`) llevan la selección ámbar, sin la barra.
+El Circuit Breaker se dibuja como un interruptor entre dos contactos: unido (`closed`), levantado (`open`) o a medias (`half-open`).
+
+En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro. Si no hay una solución única, las opciones principales (`main`) llevan la selección ámbar, sin la barra. Todas las opciones explican su porqué.
+
+Antes de ver la solución se pueden marcar una o varias opciones, con casillas cuadradas. Al verla, las marcadas llevan el rótulo «tu elección». No se puntúa ni se guarda.
 
 El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él.
 
-Las soluciones se ven por defecto. El modo repaso las oculta en todas las lecciones, junto con la lección clave, el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. Se activa bajo el enunciado. Un enlace a una parte oculta, como `#glosario`, muestra la solución.
+Las soluciones están ocultas por defecto en todas las lecciones, junto con la lección clave, el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. Otro, bajo el enunciado, las muestra siempre. Sin JavaScript se ve todo. Un enlace a una parte oculta, como `#glosario`, muestra la solución.
 
 El ejercicio va siempre justo después de la cabecera, antes que la lección clave y el diagrama, que adelantan la respuesta.
 
-La búsqueda de la portada se abre con `/` desde cualquier página; un botón junto al campo desactiva esa tecla en todo el sitio. Busca por principio de palabra en textos, glosario y títulos de diagramas, admite plurales, pone primero las coincidencias en el título y, si no hay resultados, dice qué palabra falta y sugiere la más parecida.
+La búsqueda de la portada se abre con `/` desde cualquier página; un botón junto al campo desactiva esa tecla en todo el sitio. Busca por principio de palabra en textos, glosario y títulos de diagramas, admite plurales y palabras de la misma familia («idempotente», «idempotencia»), pone primero las coincidencias en el título y, si no hay resultados, dice qué palabra falta y sugiere la más parecida. Si ninguna página reúne todas las palabras, muestra las que más tienen.
 
 Los botones y enlaces de texto amplían su zona de pulsación con `tap-area`, sin cambiar su aspecto.
 

@@ -15,7 +15,7 @@ const { stacked } = Astro.props;
 	legend="1 punto = 100 RPS que el tramo soporta. Escenario ilustrativo."
 	caption="El balanceador soporta 10.000 RPS y el backend 3.000, pero la base de datos se queda en 800. Una operación que necesite SQL no pasará de unas 800 RPS, por muchos servidores que se añadan delante."
 >
-	<Measure label="balanceador" value="10.000 RPS" segments={[{ count: 100, plane: 'mid' }]} rows={4} columns={25} traffic />
-	<Measure label="backend" value="3.000 RPS" segments={[{ count: 30 }]} rows={4} columns={25} traffic />
-	<Measure label="base de datos" value="800 RPS" segments={[{ count: 8, plane: 'signal' }]} rows={4} columns={25} traffic />
+	<Measure label="balanceador" value="10.000 RPS" segments={[{ count: 100, plane: 'mid' }]} rows={3} columns={34} traffic />
+	<Measure label="backend" value="3.000 RPS" segments={[{ count: 30 }]} rows={3} columns={34} traffic />
+	<Measure label="base de datos" value="800 RPS" segments={[{ count: 8, plane: 'signal' }]} rows={3} columns={34} traffic />
 </Scene>

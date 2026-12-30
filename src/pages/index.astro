@@ -4,6 +4,7 @@ import IndexSection from '../components/IndexSection.astro';
 import LessonFilter from '../components/LessonFilter.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
 import TechnologyList from '../components/TechnologyList.astro';
+import Visited from '../components/Visited.astro';
 import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
@@ -26,7 +27,7 @@ const parts = await Promise.all(
 						data.summary,
 						data.exercise?.statement ?? '',
 						data.keyLesson ?? '',
-						...(data.exercise?.options.flatMap(({ text, why = '' }) => [text, why]) ?? []),
+						...(data.exercise?.options.flatMap(({ text, why }) => [text, why]) ?? []),
 						...concepts.map((concept) => concept.data.term),
 						...getSceneTitles(id),
 						body,
@@ -121,6 +122,10 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 		{
 			parts.map((part) => (
 				<IndexSection id={part.id} title={part.title} data-filter-section>
+					<p slot="controls" data-visit-count hidden class="flex items-baseline gap-2 font-pixel text-label text-bone">
+						<span aria-hidden="true" class="size-cell bg-ivory forced-colors:forced-color-adjust-none" />
+						<span data-visit-total />
+					</p>
 					{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
 					<ol class="gap-x-16 md:columns-2">
 						{part.lessons.map(({ id, data, search }) => (
@@ -134,8 +139,9 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 									<span>
 										<span class="block font-pixel text-label">
 											<span class="group-hover:bg-signal group-hover:text-on-signal">{data.title}</span>
+											<Visited id={id} />
 										</span>
-										<span class="mt-2 block max-w-reading text-bone">{data.summary}</span>
+										<span class="mt-2 block max-w-reading max-md:hidden text-bone">{data.summary}</span>
 									</span>
 								</a>
 							</li>

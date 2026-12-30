@@ -18,7 +18,7 @@ Funciona si un desarrollador entiende el flujo, el fallo o el trade-off de una l
 
 ## Positioning
 
-Parte de ejercicios prácticos: enunciado, opciones, solución comentada y lección clave. Cada ejercicio explica por qué se elige una opción y qué limita a las demás.
+Parte de ejercicios prácticos: enunciado, opciones, solución comentada y, en algunos, lección clave. Cada ejercicio explica por qué se elige una opción y qué limita a las demás.
 
 El contenido es impersonal: no menciona al autor ni publica respuestas personales a los ejercicios.
 
@@ -34,14 +34,14 @@ El contenido es impersonal: no menciona al autor ni publica respuestas personale
 
 ## Capabilities and Constraints
 
-- Estado actual: portada con índice y una ruta por entrada (`/[id]/`): fundamentos, 19 lecciones, arquitectura y referencia. `/tecnologias/` lista en qué lecciones aparece cada tecnología. La portada filtra por palabras y enlaza la última lección visitada. Las soluciones de los ejercicios se pueden ocultar para repasar.
+- Estado actual: portada con índice y una ruta por entrada (`/[id]/`): fundamentos, 19 lecciones, arquitectura y referencia. `/tecnologias/` lista en qué lecciones aparece cada tecnología. La portada filtra por palabras y enlaza la última lección visitada; las páginas ya abiertas llevan una marca. Las soluciones de los ejercicios están ocultas hasta que se piden, y se puede elegir verlas siempre.
 - Salida estática con Astro, Tailwind CSS y TypeScript, sin framework de UI.
 - Interfaz en español. Se mantienen en inglés los términos técnicos habituales en ese idioma (Cache-Aside, Outbox, Singleflight).
 - El contenido se puede condensar, pero no se inventan cifras, ejemplos ni conclusiones. Se conservan los matices ("suele", "si procede").
 
 Decisiones abiertas:
 
-- Si hace falta seguimiento del progreso. Hoy solo se guarda, en el navegador, la última lección visitada.
+- Si hace falta seguimiento del progreso. Hoy solo se guardan, en el navegador, la última lección y las páginas visitadas.
 
 ## Brand Commitments
 

@@ -7,7 +7,7 @@ exercise:
   statement: 'Para atender 5.000 RPS se añaden dos réplicas de lectura asíncronas, que van dos segundos por detrás de la primaria. Un usuario reserva, abre «Mis reservas» y su cita no aparece. ¿Qué harías?'
   options:
     - { id: A, text: Espera fija de dos segundos en frontend., why: 'El retraso varía. Dos segundos pueden quedarse cortos y, cuando sobran, el usuario espera para nada.' }
-    - { id: B, text: Leer de la primaria después de escribir., verdict: punto de partida, main: true }
+    - { id: B, text: Leer de la primaria después de escribir., verdict: punto de partida, main: true, why: 'La primaria ya tiene la cita. Las lecturas que toleran cierto retraso siguen yendo a las réplicas.' }
     - { id: C, text: Eliminar réplicas., why: 'La primaria vuelve a cargar con todas las lecturas, que es lo que se quería evitar.' }
     - { id: D, text: Replicación síncrona con garantías de visibilidad., verdict: también correcta, why: 'Cada escritura tarda más, porque espera a las réplicas exigidas. Si solo se exige una de las dos, la cita puede faltar al leer de la otra.' }
     - { id: E, text: Más réplicas., why: 'Hay más capacidad de lectura y las réplicas nuevas van igual de retrasadas.' }

@@ -33,11 +33,11 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 ---
 
 <BaseLayout title={`${title} · System Design Lessons`} description={summary}>
-	<main class="overflow-x-clip px-6 py-16 md:px-16">
+	<main class="overflow-x-clip px-6 py-16 md:px-16" data-page={lesson.id}>
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<div>
 				<h1 id="titulo" class="font-pixel text-title lowercase">{title}</h1>
-				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order}</p>
+				{order > 0 && <p class="mt-8 font-pixel text-label text-bone">{part.entry} {order}</p>}
 			</div>
 			<div>
 				<p class="max-w-reading text-lead">{summary}</p>
@@ -103,9 +103,16 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 
 <script>
 	import { savePreference } from '../lib/storage';
+	import { saveVisit } from '../lib/visits';
+
+	const id = document.querySelector<HTMLElement>('[data-page]')?.dataset.page;
 
 	// La portada ofrece volver aquí. También al volver atrás, cuando la página sale de la caché.
 	window.addEventListener('pageshow', () => {
 		savePreference('last-visit', location.pathname);
+
+		if (id) {
+			saveVisit(id);
+		}
 	});
 </script>

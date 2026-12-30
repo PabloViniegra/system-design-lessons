@@ -7,9 +7,9 @@ exercise:
   statement: Madrid y Fráncfort reciben pedidos. Solo queda una unidad, ambos nodos creen tener stock y se corta la comunicación. Dos clientes intentan comprar. El negocio no admite vender dos veces la misma unidad. ¿Qué harías?
   options:
     - { id: A, text: Aceptar ambas compras y resolver después., why: 'Sería razonable si el negocio aceptara sobreventa y compensara después. Aquí no la acepta.' }
-    - { id: B, text: Una autoridad de escritura para el inventario; rechazar las compras incomunicadas., verdict: solución }
+    - { id: B, text: Una autoridad de escritura para el inventario; rechazar las compras incomunicadas., verdict: solución, why: 'Una sola región decide sobre la última unidad, y la que queda incomunicada no puede venderla otra vez.' }
     - { id: C, text: Ambas regiones siguen aceptando compras independientemente., why: 'Sin comunicación entre ellas, las dos regiones pueden vender la última unidad.' }
-    - { id: D, text: Consistencia para inventario; disponibilidad para catálogo y valoraciones., verdict: solución }
+    - { id: D, text: Consistencia para inventario; disponibilidad para catálogo y valoraciones., verdict: solución, why: 'El catálogo y las valoraciones toleran datos algo antiguos, así que siguen funcionando durante el corte.' }
 concepts:
   - particion-de-red
   - cap

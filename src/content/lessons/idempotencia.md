@@ -8,7 +8,7 @@ exercise:
   options:
     - { id: A, text: Eliminar reintentos., why: 'Evita duplicados y pierde correos: tras un fallo temporal, nadie vuelve a intentarlo.' }
     - { id: B, text: Marcar publicado antes de enviarlo., why: 'Si cae entre marcar y enviar, el evento no se publica nunca.' }
-    - { id: C, text: Identificador único de evento y detección de procesados., verdict: solución }
+    - { id: C, text: Identificador único de evento y detección de procesados., verdict: solución, why: 'El identificador no cambia en los reenvíos, así que el consumidor reconoce el evento repetido y lo descarta.' }
     - { id: D, text: Deduplicación con Redis., why: 'Es una forma de aplicar C. Si la clave expira o Redis la pierde, el correo puede repetirse.' }
     - { id: E, text: Más workers., why: 'El duplicado aparece porque el relay repite la publicación. Más workers no lo detectan, y dos de ellos podrían procesar las dos copias a la vez.' }
 keyLesson: 'En sistemas distribuidos: at-least-once + consumidores idempotentes suele ser una opción práctica.'

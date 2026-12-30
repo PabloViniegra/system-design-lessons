@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { parts } from '../lib/lessons';
+import Visited from './Visited.astro';
 
 interface Props {
 	part: Pick<(typeof parts)[number], 'id' | 'title' | 'entry'>;
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { part, lessons, current, previous, next } = Astro.props;
-const order = lessons.find(({ id }) => id === current)?.data.order;
+const lesson = lessons.find(({ id }) => id === current)?.data;
 const last = lessons.at(-1)?.data.order;
 const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none';
 ---
@@ -22,24 +23,33 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-on-si
 	data-lesson-nav
 >
 	<div class="flex gap-8 max-xl:hidden">
-		<a href={`${import.meta.env.BASE_URL}#${part.id}`} class:list={[linkClass, 'lowercase']}>índice: {part.title}</a>
+		<a href={`${import.meta.env.BASE_URL}#${part.id}`} class={linkClass}>índice<span class="sr-only">: {part.title}</span></a>
 		<a href={`${import.meta.env.BASE_URL}#buscar`} class={linkClass}>buscar</a>
 	</div>
 	<div
-		class="group/steps flex justify-between gap-2 whitespace-nowrap max-xl:grow max-xl:has-[[open]]:justify-center xl:gap-8"
+		class="group/steps flex min-w-0 justify-between gap-2 whitespace-nowrap max-xl:grow max-xl:has-[[open]]:justify-center xl:gap-8"
 	>
 		{
 			previous && (
-				<a href={`${import.meta.env.BASE_URL}${previous.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
-					anterior<span class="sr-only">: {previous.data.title}</span>
+				<a href={`${import.meta.env.BASE_URL}${previous.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden xl:truncate']}>
+					anterior<span class="max-xl:sr-only">: {previous.data.title}</span>
 				</a>
 			)
 		}
-		<details class="group" data-lesson-list>
+		<details class="group shrink-0" data-lesson-list>
 			<summary
 				class="cursor-pointer list-none py-4 text-signal lowercase underline underline-offset-4 -outline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none [&::-webkit-details-marker]:hidden"
 			>
-				<span class="group-open:hidden"><span class="max-xl:sr-only">{part.entry} </span>{order}<span class="max-xl:sr-only"> de </span><span class="xl:hidden" aria-hidden="true">/</span>{last}</span>
+				<span class="group-open:hidden">
+					{/* La página de fundamentos va antes de los ejercicios y no cuenta. */}
+					{
+						lesson?.order === 0 ? (
+							lesson.title
+						) : (
+							<><span class="max-xl:sr-only">{part.entry} </span>{lesson?.order}<span class="max-xl:sr-only"> de </span><span class="xl:hidden" aria-hidden="true">/</span>{last}</>
+						)
+					}
+				</span>
 				<span class="hidden group-open:inline">cerrar</span>
 			</summary>
 			<div
@@ -59,7 +69,7 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-on-si
 									class="flex gap-4 py-2 text-ash -outline-offset-4 hover:text-ivory aria-[current=page]:text-signal"
 								>
 									<span class="w-8 shrink-0">{data.order}</span>
-									{data.title}
+									<span>{data.title}<Visited id={id} /></span>
 								</a>
 							</li>
 						))
@@ -69,8 +79,8 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-on-si
 		</details>
 		{
 			next && (
-				<a href={`${import.meta.env.BASE_URL}${next.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
-					siguiente<span class="sr-only">: {next.data.title}</span>
+				<a href={`${import.meta.env.BASE_URL}${next.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden xl:truncate']}>
+					siguiente<span class="max-xl:sr-only">: {next.data.title}</span>
 				</a>
 			)
 		}

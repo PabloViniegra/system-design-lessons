@@ -1,0 +1,38 @@
+---
+interface Props {
+	/** Página que se marca cuando ya se ha abierto en este navegador. */
+	id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<span data-visited={id} hidden>
+	<span aria-hidden="true" class="ml-2 inline-block size-cell bg-ivory forced-colors:forced-color-adjust-none align-middle"></span>
+	<span class="sr-only">, visitada</span>
+</span>
+
+<script>
+	import { getVisits } from '../lib/visits';
+
+	// En `pageshow`, para que al volver atrás salga la página de la que se viene.
+	window.addEventListener('pageshow', () => {
+		const visits = getVisits();
+
+		for (const mark of document.querySelectorAll<HTMLElement>('[data-visited]')) {
+			mark.hidden = !visits.has(mark.dataset.visited ?? '');
+		}
+
+		for (const count of document.querySelectorAll<HTMLElement>('[data-visit-count]')) {
+			const marks = [...(count.closest('section')?.querySelectorAll<HTMLElement>('[data-visited]') ?? [])];
+			const total = marks.filter(({ hidden }) => !hidden).length;
+			const label = count.querySelector('[data-visit-total]');
+
+			count.hidden = total === 0;
+
+			if (label) {
+				label.textContent = total === 1 ? '1 visitada' : `${total} visitadas`;
+			}
+		}
+	});
+</script>

@@ -5,7 +5,7 @@ import Scene from '../Scene.astro';
 
 <div class="flex flex-col gap-24">
 	<Scene
-		title="Sistema de reservas (Nerenails)"
+		title="Sistema de reservas"
 		caption="El frontend llama a Cloud Run, que guarda la reserva y el evento en Cloud SQL y los archivos en Cloud Storage. Un relay publica el evento en Pub/Sub y un worker envía el correo. Aplica unicidad de slot, transacciones, Outbox e idempotencia."
 	>
 		<Flow

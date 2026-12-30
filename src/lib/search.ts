@@ -20,14 +20,26 @@ function toSingulars(word: string) {
 	return [/s$/, /es$/].flatMap((ending) => (ending.test(word) ? [word.replace(ending, '')] : []));
 }
 
+/** Terminaciones que cambian dentro de una familia. Con menos de cuatro letras delante, la raíz es ambigua. */
+const FAMILY_ENDING =
+	/(?<=^.{4,})(?:abilidad|ibilidad|able|ible|encia|ente|ancia|ante|acion|ado|ada|ar|o|a|e)s?$/;
+
+/** «idempotente» e «idempotencia», «lento» y «lentas». */
+const toRoot = (word: string) => word.replace(FAMILY_ENDING, '');
+
 /**
  * Por el principio de palabra: «rpo» no debe encontrar «incorporando».
- * El singular solo vale entero: «redis» no debe encontrar «redirige».
+ * El singular y la raíz solo valen enteros: «redis» no debe encontrar «redirige», ni «evento», «eventual».
  */
 export function hasWord(terms: string, word: string) {
 	const text = ` ${terms} `;
+	const root = toRoot(word);
 
-	return text.includes(` ${word}`) || toSingulars(word).some((singular) => text.includes(` ${singular} `));
+	return (
+		text.includes(` ${word}`) ||
+		toSingulars(word).some((singular) => text.includes(` ${singular} `)) ||
+		terms.split(' ').some((term) => toRoot(term) === root)
+	);
 }
 
 /** Una letra de más, de menos, cambiada o en el sitio de la siguiente. */

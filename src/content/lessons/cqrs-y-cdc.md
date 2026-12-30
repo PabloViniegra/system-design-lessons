@@ -8,8 +8,8 @@ exercise:
   options:
     - { id: A, text: 'Optimizar PostgreSQL con GIN, pg_trgm y Full-Text Search.', why: 'Conviene probarla primero, porque pg_trgm acelera ILIKE. Puede quedarse corta en relevancia y volumen de búsquedas.' }
     - { id: B, text: Cachear todas las búsquedas en Redis., why: 'Alivia las búsquedas que se repiten. Las combinaciones poco frecuentes de texto y filtros siguen llegando a PostgreSQL, y la relevancia no mejora.' }
-    - { id: C, text: 'Introducir Elasticsearch, OpenSearch o Meilisearch.', verdict: solución }
-    - { id: D, text: PostgreSQL como fuente de verdad y sincronizar búsqueda con eventos o CDC., verdict: solución }
+    - { id: C, text: 'Introducir Elasticsearch, OpenSearch o Meilisearch.', verdict: solución, why: 'Un motor especializado recupera la información y la ordena por relevancia.' }
+    - { id: D, text: PostgreSQL como fuente de verdad y sincronizar búsqueda con eventos o CDC., verdict: solución, why: 'PostgreSQL conserva las transacciones y la integridad. El índice puede ir con retraso, así que el precio y el stock se validan en PostgreSQL al comprar.' }
     - { id: E, text: Sustituir completamente PostgreSQL por Elasticsearch., why: 'Pedidos y stock necesitan transacciones y restricciones que Elasticsearch no ofrece.' }
     - { id: F, text: Réplicas dedicadas a búsquedas., why: 'Repartir la carga puede bajar la latencia. Cada ILIKE cuesta el mismo trabajo, y siguen faltando la tolerancia a errores y la relevancia.' }
 concepts:

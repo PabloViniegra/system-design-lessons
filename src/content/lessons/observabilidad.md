@@ -8,9 +8,9 @@ exercise:
   options:
     - { id: A, text: Aumentar recursos., why: 'CPU y memoria están normales, así que ampliarlas no ataca la causa. El tiempo puede irse en conexiones agotadas, bloqueos o llamadas externas.' }
     - { id: B, text: Logs individuales., why: 'Cada servicio cuenta su parte. Sin un identificador común cuesta seguir una petición de uno a otro.' }
-    - { id: C, text: Distributed Tracing., verdict: solución }
+    - { id: C, text: Distributed Tracing., verdict: solución, why: 'La traza muestra en qué operación se va el tiempo.' }
     - { id: D, text: Reiniciar servicios., why: 'Puede aliviar el síntoma un rato y borra pistas sobre la causa.' }
-    - { id: E, text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.', verdict: solución }
+    - { id: E, text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.', verdict: solución, why: 'Ayudan a explicar por qué se espera ahí, aunque la CPU esté normal.' }
     - { id: F, text: Más instancias., why: 'Si el tiempo se va en una dependencia, más instancias le mandan más carga.' }
 concepts:
   - logs

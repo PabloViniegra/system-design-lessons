@@ -16,7 +16,10 @@ const { exercise } = Astro.props;
 		<p class="my-4">{exercise.statement}</p>
 		<ReviewToggle />
 	</div>
-	<div class="max-w-reading">
+	<fieldset class="max-w-reading">
+		<legend class="hidden pb-4 text-bone in-data-[review=on]:block">
+			Marca una o varias opciones antes de ver la solución.
+		</legend>
 		<ol class="flex flex-col gap-4">
 			{
 				exercise.options.map(({ id, text, verdict, main, why }) => {
@@ -24,21 +27,30 @@ const { exercise } = Astro.props;
 					const isSelected = isSolution || main;
 
 					return (
-						<li class="flex gap-4">
-							<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
-							<div>
-								<p
+						<li class="group/option flex gap-4">
+							<input
+								id={`opcion-${id}`}
+								type="checkbox"
+								autocomplete="off"
+								class="mt-1 hidden size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none in-data-[review=on]:block in-data-[review=revealed]:block"
+							/>
+							<label for={`opcion-${id}`} class="w-6 shrink-0 font-pixel text-label">{id}</label>
+							<div class="min-w-0 grow">
+								<label
+									for={`opcion-${id}`}
 									class:list={[
+										'block in-data-[review=on]:cursor-pointer',
 										!verdict && 'text-bone in-data-[review=on]:text-ivory',
 										isSelected && '-ml-1 in-data-[review=on]:ml-0',
 									]}
 								>
 									{isSelected ? <span class="selected">{text}</span> : text}
-								</p>
+								</label>
 								<div class="mt-1 in-data-[review=on]:hidden">
+									<p class="hidden font-pixel text-label text-bone in-data-[review=revealed]:group-has-checked/option:block">tu elección</p>
 									{isSolution && <State kind="success" label={verdict} />}
 									{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
-									{why && <p class="text-bone">{why}</p>}
+									<p class="text-bone">{why}</p>
 								</div>
 							</div>
 						</li>
@@ -54,7 +66,7 @@ const { exercise } = Astro.props;
 		>
 			<span class="in-data-[review=revealed]:hidden">ver</span><span class="hidden in-data-[review=revealed]:inline">ocultar</span> la solución
 		</button>
-	</div>
+	</fieldset>
 </section>
 
 <script>

@@ -1,7 +1,17 @@
 {/* Se ve desde antes de pintar, si hay JavaScript: si apareciera después, movería la página. */}
 <search data-filter class="hidden max-w-reading in-data-review:block">
-	<div class="flex flex-wrap justify-between gap-x-4 font-pixel text-label">
-		<label for="buscar">buscar</label>
+	<label for="buscar" class="font-pixel text-label">buscar</label>
+	<input
+		id="buscar"
+		name="q"
+		type="search"
+		autocomplete="off"
+		spellcheck="false"
+		placeholder="caché, saga, quorum…"
+		class="mt-2 block w-full appearance-none border-b-8 border-dust-mid bg-transparent py-2 caret-signal placeholder:text-ash"
+	/>
+	<div class="mt-2 flex min-h-8 flex-wrap justify-between gap-x-4">
+		<p role="status" class="text-bone" data-filter-status></p>
 		<button
 			type="button"
 			data-search-key
@@ -10,17 +20,6 @@
 			desactivar tecla /
 		</button>
 	</div>
-	<input
-		id="buscar"
-		name="q"
-		type="search"
-		autocomplete="off"
-		spellcheck="false"
-		placeholder="caché, saga, quorum…"
-		class="mt-2 block w-full appearance-none bg-transparent py-2 caret-signal placeholder:text-ash"
-	/>
-	<span aria-hidden="true" class="block h-cell bg-dust-mid"></span>
-	<p role="status" class="mt-2 min-h-8 text-bone" data-filter-status></p>
 </search>
 
 <script>
@@ -45,7 +44,7 @@
 			);
 
 			if (missing.length === 0) {
-				return 'Ninguna página reúne todas esas palabras. Prueba con menos.';
+				return 'Ninguna página reúne todas esas palabras.';
 			}
 
 			const pages = sections.flatMap(({ entries }) => entries.map(({ dataset }) => dataset.search ?? ''));
@@ -61,6 +60,13 @@
 
 		const update = () => {
 			const words = normalize(input.value).split(' ').filter(Boolean);
+
+			const countMatches = ({ dataset }: HTMLElement) =>
+				words.filter((word) => hasWord(dataset.search ?? '', word)).length;
+
+			// Si ninguna página reúne todas las palabras, se muestran las que más tienen.
+			const best = Math.max(...sections.flatMap(({ entries }) => entries.map(countMatches)));
+			const isPartial = best > 0 && best < words.length;
 			let total = 0;
 
 			for (const { section, entries } of sections) {
@@ -70,7 +76,7 @@
 				for (const entry of entries) {
 					const isInTitle = words.every((word) => hasWord(entry.dataset.title ?? '', word));
 
-					entry.hidden = !words.every((word) => hasWord(entry.dataset.search ?? '', word));
+					entry.hidden = words.length > 0 && (best === 0 || countMatches(entry) < best);
 					(isInTitle ? inTitle : inText).push(entry);
 					total += Number(!entry.hidden);
 				}
@@ -93,6 +99,8 @@
 
 			if (words.length === 0) {
 				status.textContent = '';
+			} else if (isPartial) {
+				status.textContent = `${describeEmpty(words)} ${total === 1 ? 'Esta es la que más se acerca.' : 'Estas son las que más se acercan.'}`;
 			} else if (total === 0) {
 				status.textContent = describeEmpty(words);
 			} else {

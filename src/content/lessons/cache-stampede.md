@@ -7,7 +7,7 @@ exercise:
   statement: 'Un producto recibe 10.000 RPS y está cacheado con un TTL de 60 segundos. Cuando la clave expira, miles de peticiones consultan SQL a la vez. ¿Qué harías?'
   options:
     - { id: A, text: Eliminar el TTL., why: 'Sin expiración no hay pico. A cambio, si falla una invalidación, el dato queda obsoleto hasta que otra escritura lo corrija o Redis lo expulse.' }
-    - { id: B, text: Bloquear por clave para que una sola petición reconstruya la caché., verdict: solución }
+    - { id: B, text: Bloquear por clave para que una sola petición reconstruya la caché., verdict: solución, why: 'Una sola petición consulta SQL y las demás esperan ese resultado.' }
     - { id: C, text: Aleatorizar el TTL de las claves., verdict: combinar con B, why: 'Reparte la expiración de claves distintas. Aquí el problema es una sola clave.' }
     - { id: D, text: Stale-While-Revalidate., verdict: combinar con B, why: 'Mientras quede una copia antigua, se sirve esa y nadie espera. Aun así, solo una petición debe refrescarla.' }
     - { id: E, text: Aumentar los recursos de SQL., why: 'La base de datos aguanta un pico mayor y sigue repitiendo la misma consulta miles de veces.' }

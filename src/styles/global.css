@@ -65,6 +65,7 @@
 	--stroke-width-dot-far: 1.6px;
 	--stroke-width-dot-mid: 2px;
 	--stroke-width-dot-front: 2.6px;
+	--stroke-width-dot-arrow: 4px;
 	--stroke-width-packet: 6px;
 
 	/* Mismo recorrido y doble duración: el plano medio va a la mitad de velocidad. */
@@ -220,6 +221,7 @@
 
 	p,
 	li,
+	dd,
 	figcaption {
 		text-wrap: pretty;
 	}

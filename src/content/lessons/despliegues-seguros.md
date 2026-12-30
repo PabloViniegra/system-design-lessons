@@ -8,10 +8,10 @@ exercise:
   options:
     - { id: A, text: Rolling Deployment., why: 'Cambia las instancias poco a poco. Si nadie mira las métricas, el fallo llega a todas.' }
     - { id: B, text: Blue-Green., why: 'Volver atrás es rápido. Hasta entonces, el 20 % de fallos afecta a todo el tráfico.' }
-    - { id: C, text: 'Canary: porcentaje inicial pequeño.', verdict: solución }
+    - { id: C, text: 'Canary: porcentaje inicial pequeño.', verdict: solución, why: 'Solo una parte pequeña del tráfico llega a la versión nueva, así que el fallo afecta a pocas solicitudes.' }
     - { id: D, text: Feature Flags., why: 'Controla quién ve una función nueva. Un fallo fuera del flag llega a todos, así que complementa a C.' }
     - { id: E, text: Desplegar de madrugada., why: 'Hay menos usuarios afectados y también menos gente despierta para darse cuenta.' }
-    - { id: F, text: Rollback automático por métricas., verdict: solución }
+    - { id: F, text: Rollback automático por métricas., verdict: solución, why: 'Si las métricas se degradan, el tráfico vuelve a la versión anterior.' }
 concepts:
   - blast-radius
   - canary

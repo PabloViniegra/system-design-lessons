@@ -7,7 +7,7 @@ exercise:
   statement: Al reservar, guardar en SQL tarda 50 ms, enviar correo 800 ms, notificar al salón 300 ms y registrar analítica 150 ms. El total secuencial es 1.300 ms; si falla el correo, el usuario recibe error aunque su reserva exista. ¿Qué harías?
   options:
     - { id: A, text: Ejecutar las cuatro operaciones en paralelo., why: 'El usuario espera lo que tarde el correo, unos 800 ms, y si el correo falla sigue viendo un error.' }
-    - { id: B, text: 'Guardar la reserva, publicar un evento y procesar las demás operaciones en segundo plano.', verdict: solución }
+    - { id: B, text: 'Guardar la reserva, publicar un evento y procesar las demás operaciones en segundo plano.', verdict: solución, why: 'Para confirmar la cita basta con guardarla. El resto se hace después, sin que el usuario espere ni reciba un error si falla.' }
     - { id: C, text: Crear cuatro microservicios., why: 'Separar el código no quita la espera: si la petición llama a los servicios uno tras otro, tarda lo mismo o más. Tampoco evita el error si falla el correo.' }
     - { id: D, text: Aumentar recursos., why: 'Casi todo el tiempo se pasa esperando a otros sistemas. Una máquina más grande espera igual.' }
     - { id: E, text: Reintentar todas las operaciones ante cualquier fallo., why: 'La espera crece y se repiten operaciones que ya habían salido bien, como el correo.' }

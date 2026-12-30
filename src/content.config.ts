@@ -18,8 +18,8 @@ const lessons = defineCollection({
 						id: z.string(),
 						text: z.string(),
 						verdict: z.string().optional(),
-						/** Por qué no es la elegida, o qué le falta. */
-						why: z.string().optional(),
+						/** Por qué se elige, por qué no o qué le falta. */
+						why: z.string(),
 						/** La que va por delante cuando no hay una única solución. */
 						main: z.boolean().default(false),
 					}),

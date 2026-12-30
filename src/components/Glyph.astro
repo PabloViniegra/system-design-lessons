@@ -1,7 +1,17 @@
 ---
 import Pixels from './Pixels.astro';
 
-export type GlyphKind = 'client' | 'service' | 'cache' | 'database' | 'queue' | 'storage' | 'external';
+export type GlyphKind =
+	| 'client'
+	| 'service'
+	| 'cache'
+	| 'database'
+	| 'queue'
+	| 'storage'
+	| 'external'
+	| 'breaker-closed'
+	| 'breaker-open'
+	| 'breaker-half-open';
 
 interface Props {
 	kind: GlyphKind;
@@ -18,6 +28,10 @@ const bitmaps: Record<GlyphKind, string[]> = {
 	queue: ['........', '##.##.##', '##.##.##', '##.##.##', '##.##.##', '##.##.##', '##.##.##', '........'],
 	storage: ['####....', '########', '#......#', '#......#', '#......#', '#......#', '########', '........'],
 	external: ['..####..', '.#.##.#.', '#..##..#', '########', '#..##..#', '#..##..#', '.#.##.#.', '..####..'],
+	/* Un interruptor entre dos contactos: unido, levantado o a medias. */
+	'breaker-closed': ['........', '##....##', '##....##', '########', '########', '##....##', '##....##', '........'],
+	'breaker-open': ['.....##.', '##..##..', '##.##.##', '####..##', '###...##', '##....##', '##....##', '........'],
+	'breaker-half-open': ['........', '##....##', '##....##', '##.##.##', '##.##.##', '##....##', '##....##', '........'],
 };
 
 const bitmap = bitmaps[kind];

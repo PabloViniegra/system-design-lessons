@@ -7,7 +7,7 @@ exercise:
   statement: 'Un chat tiene 100.000 usuarios conectados y repartidos entre cuatro backends. A está conectado al backend 1 y B al backend 4, así que el backend 1 no tiene el WebSocket de B. ¿Cómo llega el mensaje de A a B?'
   options:
     - { id: A, text: Sticky Sessions., why: 'Cada usuario vuelve a su instancia mientras siga disponible. La de A sigue sin poder escribir en el socket de B.' }
-    - { id: B, text: Redis Pub/Sub para comunicar las instancias., verdict: solución }
+    - { id: B, text: Redis Pub/Sub para comunicar las instancias., verdict: solución, why: 'El backend 1 publica en el canal de B. El backend 4, que está suscrito, entrega el mensaje por su WebSocket.' }
     - { id: C, text: PostgreSQL y polling continuo., why: 'Los mensajes llegan con más retraso y la mayoría de las consultas no trae nada nuevo.' }
     - { id: D, text: Registro distribuido usuario → instancia., verdict: 'válida, más compleja', why: 'El mensaje va directo a la instancia de B. Hay que mantener el registro al día tras caídas y reconexiones.' }
     - { id: E, text: Única instancia., why: 'Con una sola instancia no hay nada que comunicar. Si cae, cae el chat entero, y no se puede repartir la carga.' }
