@@ -7,6 +7,8 @@ import { codeBlocks } from './src/lib/code-blocks.ts';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://pabloviniegra.github.io',
+  base: '/system-design-lessons/',
   fonts: [
     {
       provider: fontProviders.google(),

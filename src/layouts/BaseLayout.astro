@@ -15,8 +15,8 @@ const { title, description } = Astro.props;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+		<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<Font cssVariable="--font-jersey-10" />
@@ -42,7 +42,7 @@ const { title, description } = Astro.props;
 		if (input) {
 			input.focus();
 		} else {
-			location.assign('/#buscar');
+			location.assign(`${import.meta.env.BASE_URL}#buscar`);
 		}
 	});
 </script>

@@ -31,7 +31,7 @@ bun install
 bun run dev
 ```
 
-The development server runs at `http://localhost:4321`.
+The development server runs at `http://localhost:4321/system-design-lessons/`.
 
 | Command | Action |
 | --- | --- |
@@ -42,6 +42,10 @@ The development server runs at `http://localhost:4321`.
 | `bun run check` | Type-check with `astro check` |
 
 Use `bun run build`, not `bun build`, which runs Bun's own bundler.
+
+## Deployment
+
+Every push to `main` deploys the site to GitHub Pages at <https://pabloviniegra.github.io/system-design-lessons/>, using `.github/workflows/deploy.yml`. Because the site lives under a base path, prefix internal links with `import.meta.env.BASE_URL` and keep links in the lesson Markdown relative (`../redes/`).
 
 ## Project structure
 

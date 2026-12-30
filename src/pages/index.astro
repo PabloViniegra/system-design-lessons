@@ -76,7 +76,7 @@ const parts = await Promise.all(
 			<div data-filter-extra>
 				<Bottleneck stacked />
 				<p class="mt-8">
-					<a href="/fundamentos/" class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
+					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
 						seguir en Fundamentos
 					</a>
 				</p>
@@ -94,7 +94,7 @@ const parts = await Promise.all(
 								data-title={normalize(data.title)}
 								data-search={search}
 							>
-								<a href={`/${id}/`} class="group flex gap-4">
+								<a href={`${import.meta.env.BASE_URL}${id}/`} class="group flex gap-4">
 									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
 									<span>
 										<span class="block font-pixel text-label">

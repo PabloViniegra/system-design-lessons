@@ -22,15 +22,15 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void'
 	data-lesson-nav
 >
 	<div class="flex gap-8 max-xl:hidden">
-		<a href={`/#${part.id}`} class:list={[linkClass, 'lowercase']}>índice: {part.title}</a>
-		<a href="/#buscar" class={linkClass}>buscar</a>
+		<a href={`${import.meta.env.BASE_URL}#${part.id}`} class:list={[linkClass, 'lowercase']}>índice: {part.title}</a>
+		<a href={`${import.meta.env.BASE_URL}#buscar`} class={linkClass}>buscar</a>
 	</div>
 	<div
 		class="group/steps flex justify-between gap-2 whitespace-nowrap max-xl:grow max-xl:has-[[open]]:justify-center xl:gap-8"
 	>
 		{
 			previous && (
-				<a href={`/${previous.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
+				<a href={`${import.meta.env.BASE_URL}${previous.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
 					anterior<span class="sr-only">: {previous.data.title}</span>
 				</a>
 			)
@@ -46,15 +46,15 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void'
 				class="absolute inset-x-0 bottom-full h-[calc(100dvh-4rem)] scrollbar-thin scrollbar-thumb-dust-mid scrollbar-track-transparent overflow-y-auto overscroll-contain bg-void whitespace-normal px-6 py-8 md:px-16 md:py-16"
 			>
 				<div class="mb-8 flex gap-8 xl:hidden">
-					<a href={`/#${part.id}`} class={linkClass}>índice</a>
-					<a href="/#buscar" class={linkClass}>buscar</a>
+					<a href={`${import.meta.env.BASE_URL}#${part.id}`} class={linkClass}>índice</a>
+					<a href={`${import.meta.env.BASE_URL}#buscar`} class={linkClass}>buscar</a>
 				</div>
 				<ol class="gap-x-16 md:columns-2 xl:columns-3">
 					{
 						lessons.map(({ id, data }) => (
 							<li class="break-inside-avoid">
 								<a
-									href={`/${id}/`}
+									href={`${import.meta.env.BASE_URL}${id}/`}
 									aria-current={id === current ? 'page' : undefined}
 									class="flex gap-4 py-2 text-ash -outline-offset-4 hover:text-ivory aria-[current=page]:text-signal"
 								>
@@ -69,7 +69,7 @@ const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void'
 		</details>
 		{
 			next && (
-				<a href={`/${next.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
+				<a href={`${import.meta.env.BASE_URL}${next.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
 					siguiente<span class="sr-only">: {next.data.title}</span>
 				</a>
 			)

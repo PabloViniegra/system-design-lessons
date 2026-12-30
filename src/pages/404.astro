@@ -20,11 +20,11 @@ import { parts } from '../lib/lessons';
 			/>
 		</div>
 		<ul class="mt-16 flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
-			<li><a href="/" class="underline underline-offset-4 hover:bg-signal hover:text-void">buscar en el índice</a></li>
+			<li><a href={import.meta.env.BASE_URL} class="underline underline-offset-4 hover:bg-signal hover:text-void">buscar en el índice</a></li>
 			{
 				parts.map(({ id, title }) => (
 					<li>
-						<a href={`/#${id}`} class="lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
+						<a href={`${import.meta.env.BASE_URL}#${id}`} class="lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
 							{title}
 						</a>
 					</li>
