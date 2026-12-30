@@ -16,11 +16,11 @@ summary: Qué se gana y qué se paga al separar módulos, despliegues y datos.
 | Transacciones | Locales | Generalmente locales | Distribuidas |
 | Coste operativo | Bajo | Bajo | Mayor |
 
-Para la mayoría de proyectos personales, conviene empezar por un monolito modular y extraer servicios cuando haya necesidades reales de escala o de autonomía de equipos.
+Para la mayoría de proyectos personales conviene empezar por un monolito modular. Mantiene un solo despliegue y, como los módulos ya tienen límites, se pueden extraer servicios más adelante, cuando haya necesidades reales de escala o de autonomía de equipos.
 
 ## Domain-Driven Design
 
-DDD diseña alrededor de las reglas de negocio y de contextos delimitados.
+DDD organiza el código alrededor de las reglas de negocio y de contextos delimitados. En una aplicación de reservas, las carpetas hablarían de clientes, citas o facturación:
 
 ```text
 src/
@@ -32,10 +32,12 @@ src/
   shared/
 ```
 
-- **Bounded Context**: límite de significado de un modelo.
-- **Entity**: tiene identidad propia.
-- **Value Object**: queda definido por sus valores, como un importe.
-- **Aggregate**: conjunto que protege invariantes.
-- **Domain Event**: suceso relevante, por ejemplo `AppointmentConfirmed`.
+Estos son sus términos básicos:
 
-Los microservicios pueden surgir de estos límites sin que haya que separarlos desde el principio.
+- **Bounded Context**: el límite dentro del cual un modelo conserva su significado.
+- **Entity**: un objeto con identidad propia.
+- **Value Object**: un objeto definido solo por sus valores, como un importe.
+- **Aggregate**: un conjunto de objetos que protege unas invariantes.
+- **Domain Event**: un suceso relevante para el negocio, por ejemplo `AppointmentConfirmed`.
+
+Los microservicios pueden surgir de estos límites, sin que haga falta separarlos desde el principio.

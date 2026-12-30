@@ -24,15 +24,17 @@ technologies: [postgresql, pubsub, cloud-run]
 
 ## La solución
 
-B separa el camino crítico del trabajo secundario. El usuario necesita la confirmación de la reserva y puede recibir el correo después.
+La opción B. Para confirmar la cita basta con guardarla, y ese es el camino crítico. El correo, el aviso al salón y la analítica pueden hacerse después, en segundo plano, sin que el usuario espere ni reciba un error si fallan.
 
-Si guardar cuesta 50 ms y publicar 20 ms, la respuesta puede bajar a unos 70 ms, una reducción hipotética del 94,6 %. El trabajo total sigue existiendo. Esa cifra publica dentro de la petición; con Outbox, más abajo, la publicación también sale del camino crítico.
+Si guardar cuesta 50 ms y publicar el evento 20 ms, la respuesta puede bajar de 1.300 a unos 70 ms, una reducción hipotética del 94,6 %. El trabajo total sigue siendo el mismo, pero el usuario ya no lo espera.
 
-En GCP serían Cloud Run, Cloud SQL, Pub/Sub y consumidores en Cloud Run. Una cola entrega cada mensaje a un consumidor de un grupo, con posibles reentregas. Pub/Sub lo distribuye a varias suscripciones independientes.
+En GCP, el backend y los consumidores pueden ejecutarse en Cloud Run, con los datos en Cloud SQL y los eventos en Pub/Sub. Aquí encaja Pub/Sub porque entrega cada evento a varias suscripciones independientes: una para el correo, otra para el aviso y otra para la analítica. En una cola, en cambio, cada mensaje va a un solo consumidor del grupo, con posibles reentregas.
 
 ## Transactional Outbox
 
-Si la reserva se confirma y la publicación falla, el evento se pierde. Es otra vez el Dual Write. Outbox lo resuelve guardando la reserva y el evento en la misma transacción SQL; un relay publica después los pendientes.
+Si la reserva se confirma y la publicación falla, el evento se pierde y el correo no sale nunca. Es el Dual Write Problem: se escribe en dos sistemas sin atomicidad entre ellos.
+
+Transactional Outbox lo resuelve guardando la reserva y el evento en la misma transacción SQL. Después, un proceso aparte, el relay, lee los eventos pendientes y los publica.
 
 ```python {4}
 from uuid import uuid4
@@ -49,6 +51,6 @@ def create_appointment(data):
     return appointment
 ```
 
-Si falla la transacción, no hay ni reserva ni evento. Si cae el broker, el evento sigue pendiente.
+Si falla la transacción, no quedan ni la reserva ni el evento. Si cae el broker, el evento sigue pendiente en la tabla y se publica más tarde. Como la petición ya no publica nada, tampoco espera los 20 ms que costaba hacerlo.
 
-El relay puede publicar duplicados si cae después de publicar y antes de marcar. No se garantiza la entrega exactamente una vez, así que los consumidores deben ser idempotentes. El `event_id` no cambia en los reenvíos y permite reconocerlos.
+El relay puede caer justo después de publicar un evento y antes de marcarlo como publicado. Al reiniciarse lo publicará otra vez, así que no se garantiza la entrega exactamente una vez y los consumidores deben ser idempotentes. Para eso está el `event_id`, que no cambia en los reenvíos y permite reconocer los repetidos.

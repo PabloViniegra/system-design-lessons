@@ -4,7 +4,7 @@ part: lecciones
 order: 16
 summary: Buscar con ILIKE entre diez millones de productos lleva la CPU de PostgreSQL al 92 %.
 exercise:
-  statement: E-commerce de diez millones de productos, 2.000 búsquedas/s, P95 de 3.200 ms y CPU de PostgreSQL del 92 %. Se usan consultas ILIKE sobre descripciones. Se necesitan tolerancia a errores, filtros combinados y relevancia. ¿Qué harías?
+  statement: 'Un e-commerce con diez millones de productos recibe 2.000 búsquedas por segundo, que se resuelven con consultas ILIKE sobre las descripciones. El P95 es de 3.200 ms y la CPU de PostgreSQL está al 92 %. Además, el buscador necesita tolerancia a errores, filtros combinados y relevancia. ¿Qué harías?'
   options:
     - { id: A, text: 'Optimizar PostgreSQL con GIN, pg_trgm y Full-Text Search.', why: 'Conviene probarla primero, porque pg_trgm acelera ILIKE. Puede quedarse corta en relevancia y volumen de búsquedas.' }
     - { id: B, text: Cachear todas las búsquedas en Redis., why: 'Alivia las búsquedas que se repiten. Las combinaciones poco frecuentes de texto y filtros siguen llegando a PostgreSQL, y la relevancia no mejora.' }
@@ -25,25 +25,31 @@ technologies: [postgresql, redis, mongodb, neo4j, elasticsearch, clickhouse, kaf
 
 ## La solución
 
-C y D. PostgreSQL está especializado en transacciones, relaciones e integridad; Elasticsearch, en recuperación de información, relevancia e índices invertidos. El índice no debe reemplazar toda la base transaccional.
+C y D. Las búsquedas pasan a un motor especializado, y PostgreSQL sigue siendo la fuente de verdad. PostgreSQL se ocupa de las transacciones, las relaciones y la integridad, y Elasticsearch, de recuperar información y ordenarla por relevancia.
 
-El índice va con retraso: es eventualmente consistente. El precio y el stock se validan en PostgreSQL al comprar.
+El índice se actualiza después que la base de datos, así que puede ir con retraso: es eventualmente consistente. Por eso el precio y el stock se validan en PostgreSQL al comprar.
 
-Para una tienda pequeña, PostgreSQL Full-Text Search puede ser suficiente, y `pg_trgm` acelera `ILIKE`. Conviene medirlo antes de añadir un buscador.
+Antes de añadir un buscador conviene medir hasta dónde llega PostgreSQL. `pg_trgm` acelera `ILIKE`, y para una tienda pequeña puede ser suficiente su Full-Text Search.
 
-**CQRS** separa los modelos de escritura y lectura. No exige bases separadas ni microservicios.
+Separar así el modelo que escribe del que lee se llama **CQRS**. El patrón no exige bases de datos separadas ni microservicios, aunque en este caso haya dos almacenes.
 
 ## Índice invertido
 
-Se llega a los documentos por sus términos. Algoritmos como BM25 ponderan la relevancia. PostgreSQL también soporta indexación textual.
+Un índice invertido guarda, para cada término, los documentos que lo contienen, y así evita recorrer todas las descripciones. Después, algoritmos como BM25 ponderan la relevancia de cada resultado. PostgreSQL también permite indexar texto.
 
 ## CDC
 
-Change Data Capture detecta cambios en los registros, por ejemplo mediante la replicación lógica o WAL de PostgreSQL. Debezium captura los cambios, Kafka o Pub/Sub los transportan y un consumidor actualiza el índice. Hay que vigilar el replication slot: si Debezium deja de leerlo, PostgreSQL retiene WAL, por defecto sin límite, y puede llenar el disco.
+Change Data Capture (CDC) detecta los cambios en los registros y los envía a otros sistemas. En PostgreSQL puede apoyarse en la replicación lógica, que lee el WAL. Debezium captura los cambios, Kafka o Pub/Sub los transportan y un consumidor actualiza el índice.
 
-Una Outbox representa eventos de negocio explícitos; el CDC directo, cambios en filas. También se puede usar CDC para publicar la Outbox.
+Hay que vigilar el replication slot. Si Debezium deja de leerlo, PostgreSQL retiene el WAL pendiente, por defecto sin límite, y puede llenar el disco.
+
+La alternativa es una Outbox. El CDC directo informa de cambios en filas, mientras que la Outbox contiene eventos de negocio explícitos. También se pueden combinar y usar CDC para publicar la Outbox.
+
+Si el índice se pierde, se puede reconstruir desde PostgreSQL, siempre que se conserven los datos y las transformaciones.
 
 ## Persistencia políglota
+
+Usar varias bases de datos, cada una para lo que mejor resuelve, se llama persistencia políglota. Cada tecnología nueva hay que operarla y mantenerla sincronizada, así que solo se añade cuando los patrones de acceso lo justifican.
 
 | Tecnología | Para qué |
 | --- | --- |
@@ -54,5 +60,3 @@ Una Outbox representa eventos de negocio explícitos; el CDC directo, cambios en
 | Neo4j | Grafos |
 | ClickHouse | Analítica |
 | Cloud Storage / S3 | Objetos |
-
-Cada tecnología se añade solo cuando los patrones de acceso lo justifican. El índice se puede reconstruir desde la fuente de verdad si se conservan los datos y las transformaciones.

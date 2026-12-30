@@ -4,13 +4,13 @@ part: lecciones
 order: 11
 summary: Cuatro servicios independientes se llaman en fila, y si falla el último cae toda la página.
 exercise:
-  statement: 'Página de producto: Product Service 80 ms, Inventory 120 ms, Reviews 200 ms, Recommendations 300 ms. Todos son independientes. Total secuencial 700 ms y, si falla recomendaciones, error 500 de toda la página. ¿Qué harías?'
+  statement: 'Una página de producto llama uno tras otro a cuatro servicios independientes: Product Service (80 ms), Inventory (120 ms), Reviews (200 ms) y Recommendations (300 ms). En total tarda 700 ms y, si falla Recommendations, toda la página devuelve un error 500. ¿Qué harías?'
   options:
     - { id: A, text: Sustituir REST por gRPC., verdict: 'optimiza el protocolo, no el flujo', why: 'Cada llamada puede tardar menos, pero siguen en fila y el fallo de una tumba la página.' }
-    - { id: B, text: Ejecutar llamadas en paralelo., verdict: prioritaria, main: true }
+    - { id: B, text: Ejecutar las llamadas en paralelo., verdict: prioritaria, main: true }
     - { id: C, text: Timeouts y respuestas parciales para servicios no críticos., verdict: prioritaria, main: true }
     - { id: D, text: Kafka para todas las comunicaciones., why: 'La página necesita los datos en ese momento. Pedirlos por un broker obliga a esperar y casar las respuestas.' }
-    - { id: E, text: Backend For Frontend (BFF)., verdict: centraliza la composición, why: 'Buen sitio para componer la página. El paralelismo y los timeouts hay que programarlos igual.' }
+    - { id: E, text: Backend For Frontend (BFF)., verdict: centraliza la composición, why: 'Es un buen sitio para componer la página, pero el paralelismo y los timeouts hay que programarlos igual.' }
     - { id: F, text: Fusionar microservicios., why: 'Ahorra saltos de red y quita independencia a los equipos. Este problema se arregla sin llegar a eso.' }
 keyLesson: Optimizar el protocolo no sustituye a optimizar el flujo de comunicación.
 concepts:
@@ -27,7 +27,7 @@ technologies: [kafka, rabbitmq, pubsub, vue, grpc]
 
 ## La solución
 
-Primero van B y C. A puede optimizar la serialización y la red con HTTP/2 y Protobuf, pero las llamadas siguen en fila y los fallos se siguen propagando.
+Primero B y C. Los cuatro servicios son independientes, así que se les puede llamar a la vez, y la página pasa a depender de la llamada más lenta en lugar de la suma. Las reseñas y las recomendaciones no son imprescindibles: si fallan o tardan demasiado, la página sale sin ellas.
 
 ```python {11}
 import asyncio
@@ -52,11 +52,17 @@ async def get_product_page(product_id):
             "recommendations": recommendations}
 ```
 
-Si fallan las reseñas o las recomendaciones, la página sale sin ellas. El timeout se fija por encima de la latencia habitual, por ejemplo según el P99: con 250 ms, Recommendations se descartaría siempre, aunque funcione. `TimeoutError` captura el de `wait_for` desde Python 3.11; antes era `asyncio.TimeoutError`.
+La opción A, gRPC, puede abaratar la serialización y la red con Protobuf y HTTP/2. Pero cambia el protocolo de cada llamada, no el orden en que se hacen: seguirían en fila y un fallo seguiría tumbando la página.
 
-En producción también hacen falta timeouts en los servicios críticos, excepciones específicas y trazas.
+## Cómo fijar el timeout
 
-Con un BFF, Vue habla REST/JSON con el BFF y este llama por gRPC en paralelo a los servicios internos.
+El timeout debe quedar por encima de la latencia habitual, por ejemplo a partir del P99. Recommendations tarda 300 ms, así que con un límite de 250 ms se descartaría siempre, aunque funcionase bien.
+
+El ejemplo captura `TimeoutError`, que es lo que lanza `wait_for` desde Python 3.11; antes era `asyncio.TimeoutError`. En producción también hacen falta timeouts en los servicios críticos, excepciones más específicas y trazas.
+
+## Dónde componer la página
+
+Un Backend For Frontend (BFF) es un buen sitio para reunir estas llamadas. Vue le hace una sola petición REST/JSON, y el BFF llama en paralelo por gRPC a los servicios internos.
 
 ## Qué usar para cada comunicación
 

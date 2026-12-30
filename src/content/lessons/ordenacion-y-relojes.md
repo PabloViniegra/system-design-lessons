@@ -25,9 +25,13 @@ technologies: [postgresql, kafka]
 
 ## La solución
 
-C y E. Una autoridad coordina la asignación de números dentro de cada conversación. PostgreSQL puede incrementar un contador por conversación de forma atómica, en la misma transacción que guarda el mensaje.
+C y E. Cada conversación tiene un contador, y una única autoridad asigna el siguiente número a cada mensaje. Los mensajes se ordenan por ese número, así que deja de importar qué hora marca cada backend.
 
-Kafka particionado por `conversation_id` da orden en cada partición. También es una autoridad de orden, válida si ya se usa Kafka; añadir particiones puede cambiar de sitio las conversaciones. Ni Kafka ni la secuencia reconstruyen el instante físico exacto o garantizan por sí solos la causalidad.
+La autoridad puede ser PostgreSQL, que incrementa el contador de forma atómica en la misma transacción que guarda el mensaje.
+
+Kafka también sirve, si ya se usa. Particionado por `conversation_id`, conserva el orden de cada conversación dentro de su partición. Hay que tener cuidado al añadir particiones, porque una conversación puede cambiar de sitio.
+
+Ninguna de las dos opciones reconstruye el instante físico exacto en que se escribió cada mensaje, ni garantiza por sí sola la causalidad, es decir, que una respuesta quede siempre detrás de aquello a lo que responde.
 
 ## Relojes y secuencias
 
@@ -39,4 +43,4 @@ Kafka particionado por `conversation_id` da orden en cada partición. También e
 | Vector Clocks | Relaciones causales y eventos concurrentes. |
 | Hybrid Logical Clocks | Combinan información física y lógica. |
 
-Para un chat convencional, una secuencia por conversación. Los relojes vectoriales, solo si hay una necesidad real.
+Para un chat convencional basta una secuencia por conversación. Los relojes vectoriales solo compensan si hay una necesidad real de distinguir qué mensajes son concurrentes.

@@ -8,7 +8,7 @@ technologies: [postgresql, mysql, redis, mongodb, cassandra, dynamodb, neo4j, cl
 
 ## Elegir por patrón de acceso
 
-La elección depende de los patrones de acceso, la consistencia y el modelo.
+La elección depende de cómo se van a leer y escribir los datos, de la consistencia que necesitan y del modelo en que encajan mejor.
 
 | Tipo | Ejemplos y uso |
 | --- | --- |
@@ -23,12 +23,16 @@ La elección depende de los patrones de acceso, la consistencia y el modelo.
 
 ## ACID
 
-- **Atomicidad**: todo o nada.
-- **Consistencia**: se preservan las restricciones.
-- **Aislamiento**: garantías entre transacciones concurrentes.
+Son las cuatro garantías de una transacción:
+
+- **Atomicidad**: se aplican todos los cambios o ninguno.
+- **Consistencia**: se preservan las restricciones definidas.
+- **Aislamiento**: limita cómo se afectan entre sí las transacciones concurrentes.
 - **Durabilidad**: los cambios confirmados sobreviven a los fallos cubiertos.
 
 ## Qué puede salir mal sin aislamiento
+
+Cuando varias transacciones coinciden, un aislamiento insuficiente permite estas anomalías:
 
 | Anomalía | Qué ocurre |
 | --- | --- |
@@ -37,8 +41,8 @@ La elección depende de los patrones de acceso, la consistencia y el modelo.
 | Phantom Read | Se repite una consulta y el conjunto es distinto. |
 | Serialization Anomaly | El resultado es incompatible con una ejecución serial. |
 
-Los niveles ANSI son Read Uncommitted, Read Committed, Repeatable Read y Serializable. Las garantías concretas varían según el motor; PostgreSQL implementa algunos de forma más estricta que el mínimo del estándar.
+El estándar ANSI define cuatro niveles de aislamiento, de menos a más estricto: Read Uncommitted, Read Committed, Repeatable Read y Serializable. Las garantías concretas varían según el motor, y PostgreSQL implementa algunos de forma más estricta que el mínimo del estándar.
 
 ## B-Tree y LSM Tree
 
-PostgreSQL usa B-Tree en muchos índices. Cassandra y RocksDB son ejemplos de LSM. Cada diseño tiene sus costes de lectura, amplificación de escritura y almacenamiento.
+Son dos formas de organizar los datos en disco. PostgreSQL usa B-Tree en muchos de sus índices, y Cassandra y RocksDB usan LSM Tree. El B-Tree sirve bien para búsquedas y rangos; el LSM favorece las cargas con muchas escrituras. Cada uno tiene sus costes de lectura, de amplificación de escritura y de almacenamiento.

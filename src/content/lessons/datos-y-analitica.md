@@ -8,11 +8,13 @@ technologies: [postgresql, clickhouse, bigquery, kafka, pubsub, spark]
 
 ## OLTP y OLAP
 
-OLTP son pedidos, usuarios y pagos, en PostgreSQL. OLAP es reporting, agregaciones y tendencias, en BigQuery o ClickHouse. La carga analítica se separa de la transaccional.
+OLTP es la carga transaccional de la aplicación: pedidos, usuarios y pagos, por ejemplo en PostgreSQL. OLAP es la analítica: informes, agregaciones y tendencias, por ejemplo en BigQuery o ClickHouse. Se separan para que los informes no compitan por recursos con los pedidos.
 
-ETL es extraer, transformar y cargar. ELT carga primero y transforma en el destino.
+Los datos pasan de un lado a otro de dos formas. En ETL se extraen, se transforman y se cargan ya preparados. En ELT se cargan primero y se transforman en el destino.
 
 ## Batch y streaming
+
+El batch procesa los datos cada cierto tiempo; el streaming, según llegan.
 
 | Batch | Streaming |
 | --- | --- |
@@ -23,7 +25,8 @@ ETL es extraer, transformar y cargar. ELT carga primero y transforma en el desti
 
 ## Dónde acaban los datos
 
-- **Data Warehouse**: almacén analítico.
-- **Data Lake**: datos de formatos diversos.
-- **Lakehouse**: combina propiedades de ambos.
-- **Data Pipeline**: flujo de extracción, transformación y transporte.
+- Un **Data Warehouse** es un almacén preparado para la analítica.
+- Un **Data Lake** guarda datos de formatos diversos.
+- Un **Lakehouse** combina propiedades de ambos.
+
+El **Data Pipeline** es el flujo que extrae los datos, los transforma y los lleva hasta allí.

@@ -31,11 +31,11 @@ def book_appointment(slot_id, user_id):
     return "Not available"
 ```
 
-Entre la comprobación y la inserción cabe otra petición.
+Entre la comprobación y la inserción puede colarse otra petición. Si las dos comprueban antes de que ninguna inserte, ambas ven la cita libre y ambas la reservan.
 
 ## La solución
 
-Para slots predefinidos, C es la opción más sencilla y robusta: la base de datos protege la invariante.
+La opción C. Cuando los huecos están definidos de antemano, lo más sencillo y robusto es que la propia base de datos impida repetir un `slot_id`. Así da igual desde qué instancia llegue cada petición.
 
 ```sql {2}
 ALTER TABLE appointments
@@ -47,11 +47,13 @@ ON CONFLICT (slot_id) DO NOTHING
 RETURNING id;
 ```
 
-Una única inserción gana. Si la consulta no devuelve registro, se responde HTTP 409 Conflict. Si las reservas canceladas se conservan, hace falta un índice único parcial que solo cuente las activas. Con duraciones variables, una restricción `EXCLUDE USING gist` que combine el profesional y el rango horario impide los solapamientos.
+Aunque lleguen dos inserciones a la vez, solo una gana. La otra no devuelve ningún registro, y el backend responde con un HTTP 409 Conflict.
+
+Esta restricción supone que hay una sola fila por hueco. Si las reservas canceladas se conservan en la tabla, hace falta un índice único parcial que cuente solo las activas. Si las citas tienen duraciones variables, dos pueden solaparse sin compartir `slot_id`; en ese caso se usa una restricción `EXCLUDE USING gist` que combine el profesional y el rango horario.
 
 ## Las alternativas
 
-Una cola FIFO con un consumidor secuencial es posible. A cambio trae infraestructura, reintentos, duplicados, espera y un posible cuello de botella, y otros escritores pueden saltársela.
+La cola también podría evitar la reserva doble, con un consumidor que procese las peticiones de una en una. A cambio, hay que mantener más infraestructura, gestionar reintentos y duplicados, y aceptar más espera y un posible cuello de botella. Además, solo protege las reservas que pasan por ella: cualquier otro proceso que escriba en la tabla se la salta.
 
 | Alternativa | Evaluación |
 | --- | --- |

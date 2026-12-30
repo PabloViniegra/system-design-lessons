@@ -8,6 +8,8 @@ technologies: [kubernetes, terraform, cloud-run, aws]
 
 ## Cuatro niveles
 
+De arriba abajo, la plataforma se encarga de más cosas y queda menos por gestionar.
+
 | Nivel | Ejemplo | Responsabilidad |
 | --- | --- | --- |
 | VM | Compute Engine / EC2 | Gestionar OS, runtime y apps. |
@@ -15,7 +17,7 @@ technologies: [kubernetes, terraform, cloud-run, aws]
 | Contenedores gestionados | Cloud Run / Container Apps | Desplegar contenedores, abstraer servidores. |
 | FaaS | Cloud Run functions / Lambda | Ejecutar funciones ante eventos. |
 
-Para proyectos personales, Cloud Run o App Engine suelen reducir la complejidad operativa. Kubernetes tiene sentido cuando la necesidad justifica su control y su operación.
+Para proyectos personales, Cloud Run o App Engine suelen reducir la complejidad operativa. Kubernetes tiene sentido cuando hace falta el control que ofrece y se puede asumir el trabajo de operarlo.
 
 ## Vocabulario de Kubernetes
 
@@ -34,4 +36,4 @@ Para proyectos personales, Cloud Run o App Engine suelen reducir la complejidad 
 
 ## Infrastructure as Code
 
-Terraform, OpenTofu, Pulumi y AWS CDK permiten versionar la infraestructura, revisar los cambios en una PR y reproducir entornos.
+Con herramientas como Terraform, OpenTofu, Pulumi o AWS CDK, la infraestructura se describe en archivos. Eso permite versionarla, revisar los cambios en una PR y reproducir entornos.

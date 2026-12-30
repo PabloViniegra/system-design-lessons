@@ -24,17 +24,7 @@ technologies: [postgresql, redis]
 
 ## La solución
 
-Con Cache-Aside suele ser preferible B. C es válida como escritura coordinada, relacionada con write-through, pero no garantiza atomicidad entre los dos sistemas. Si PostgreSQL confirma y Redis falla, siguen existiendo dos precios. Es el **Dual Write Problem**.
-
-```python
-def update_price(product_id, price):
-    db.update_price(product_id, price)
-    redis.set(f"product:{product_id}:price", price, ex=300)
-```
-
-Sin `ex`, `SET` borra el TTL anterior y un precio obsoleto podría quedarse indefinidamente.
-
-B consiste en confirmar primero en SQL, eliminar la clave y dejar que la siguiente lectura la reconstruya.
+Con Cache-Aside suele ser preferible la B: se confirma el precio nuevo en SQL, se borra la clave de Redis y la siguiente lectura la reconstruye con el valor actual.
 
 ```python {3}
 def update_price(product_id, price):
@@ -42,11 +32,33 @@ def update_price(product_id, price):
     redis.delete(f"product:{product_id}:price")
 ```
 
-La clave que se invalida debe ser la misma que se consulta. Los ejemplos usan una clave propia para el precio.
+La clave que se borra debe ser la misma que se consulta. Estos ejemplos usan una clave propia para el precio.
 
-La invalidación también puede fallar o competir con una lectura concurrente: un lector lee 100 € en SQL, el administrador confirma 150 € y borra la clave, y el lector guarda después los 100 €. El TTL limita cuánto dura ese error. Si hacen falta más garantías, están los reintentos, Transactional Outbox, los eventos y el versionado.
+## Por qué no escribir en los dos sitios
+
+La opción C, relacionada con write-through, actualiza PostgreSQL y después Redis. Es válida, pero no hay atomicidad entre los dos sistemas: si PostgreSQL confirma y Redis falla, quedan dos precios distintos. Es el **Dual Write Problem**.
+
+```python
+def update_price(product_id, price):
+    db.update_price(product_id, price)
+    redis.set(f"product:{product_id}:price", price, ex=300)
+```
+
+El `ex` es necesario porque, sin él, `SET` borra el TTL anterior y un precio obsoleto podría quedarse en la caché indefinidamente.
+
+## Lo que puede fallar al invalidar
+
+Borrar la clave también puede fallar, o coincidir con una lectura en curso. Por ejemplo:
+
+1. Un lector no encuentra la clave y lee 100 € en SQL.
+2. El administrador confirma 150 € y borra la clave.
+3. El lector guarda en Redis los 100 € que había leído.
+
+El precio antiguo vuelve a la caché y se queda allí hasta que expire el TTL. Si el negocio necesita más garantías, se puede recurrir a reintentos, Transactional Outbox, eventos o versionado.
 
 ## Fuerte o eventual
+
+Cuánto importa ese desfase depende del dato. Un contador de likes puede ir atrasado un rato; el saldo con el que se autoriza una transferencia, no.
 
 | Garantía | Ejemplo | Implicación |
 | --- | --- | --- |

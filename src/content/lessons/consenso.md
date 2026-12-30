@@ -7,11 +7,13 @@ summary: Cómo elige un clúster una sola autoridad de escritura y cuántas caí
 
 ## Leader Election
 
-El clúster elige una autoridad de escritura y los seguidores mantienen el estado replicado. Raft, Paxos y Zab son protocolos o algoritmos de consenso; aparecen en tecnologías como etcd, ZooKeeper y Consul, según su implementación.
+Para que dos nodos no acepten escrituras contradictorias, el clúster elige un líder, que es la única autoridad de escritura. Los demás nodos, los seguidores, mantienen una copia replicada del estado.
+
+Los nodos se ponen de acuerdo mediante un algoritmo de consenso, como Raft, Paxos o Zab. Tecnologías como etcd, ZooKeeper y Consul usan alguno de ellos, según su implementación.
 
 ## Quorum mayoritario
 
-`floor(N/2) + 1`
+Una decisión solo vale si la respalda la mayoría de los nodos, `floor(N/2) + 1`. Como no puede haber dos mayorías a la vez, tampoco puede haber dos decisiones contradictorias.
 
 | Nodos | Quorum | Caídas toleradas |
 | --- | --- | --- |
@@ -19,8 +21,8 @@ El clúster elige una autoridad de escritura y los seguidores mantienen el estad
 | 5 | 3 | 2 |
 | 7 | 4 | 3 |
 
-Se toleran esas caídas siempre que los nodos restantes puedan comunicarse entre sí.
+Estas caídas se toleran siempre que los nodos restantes puedan comunicarse entre sí.
 
 ## Split Brain
 
-Ocurre cuando varias partes del sistema creen ser la autoridad. Se evita con consenso, quorums, leases y, cuando corresponde, fencing tokens que limitan las escrituras de una autoridad obsoleta.
+Se produce cuando varias partes del sistema creen ser la autoridad, por ejemplo tras un corte de red. Se evita con consenso, quorums y leases, que dan la autoridad por un tiempo limitado. Cuando corresponde, se añaden fencing tokens para rechazar las escrituras de una autoridad que ya ha sido sustituida.

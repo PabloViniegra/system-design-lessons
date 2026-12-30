@@ -25,7 +25,7 @@ technologies: [postgresql, redis, cloud-run, vue, react, fastapi, spring-boot]
 | Disponibilidad | Proporción del tiempo en que el sistema está operativo. |
 | Escalabilidad | Capacidad para soportar más carga incorporando recursos. |
 
-La media puede ocultar peticiones lentas. Un mismo servicio puede tener un P50 de 80 ms, un P95 de 250 ms y un P99 de 1.200 ms.
+La media puede ocultar las peticiones lentas, y por eso la latencia se mira en percentiles. Un mismo servicio puede tener un P50 de 80 ms, un P95 de 250 ms y un P99 de 1.200 ms: la mitad de las peticiones responde en 80 ms o menos, pero una de cada cien tarda 1.200 ms o más.
 
 ## Cuánta caída permite cada nueve
 
@@ -38,16 +38,18 @@ La media puede ocultar peticiones lentas. Un mismo servicio puede tener un P50 d
 
 ## Escalado vertical y horizontal
 
-El escalado vertical da más CPU o RAM a una máquina, por ejemplo de 2 vCPU y 4 GB a 8 vCPU y 32 GB. El horizontal añade instancias. Un load balancer reparte el tráfico entre ellas, evita las que no están sanas y puede terminar TLS. App Engine y Cloud Run abstraen parte de esa infraestructura.
+Escalar en vertical es dar más CPU o RAM a una máquina, por ejemplo pasar de 2 vCPU y 4 GB a 8 vCPU y 32 GB. Escalar en horizontal es añadir instancias y poner delante un load balancer, que reparte el tráfico entre ellas y deja de enviarlo a las que no están sanas. También puede terminar TLS. Plataformas como App Engine y Cloud Run se encargan de parte de esa infraestructura.
 
-Para escalar en horizontal conviene que el backend sea stateless: que no dependa de la memoria de una instancia concreta. Las sesiones pueden ir a Redis, a una base de datos o a tokens.
+Para que cualquier instancia pueda atender cualquier petición, conviene que el backend sea stateless, es decir, que no dependa de la memoria de una instancia concreta. Las sesiones, por ejemplo, pueden guardarse en Redis o en una base de datos, o viajar en tokens.
 
 ## Capacity planning
 
-100.000 usuarios diarios × 50 peticiones / 86.400 segundos ≈ 58 RPS de media. Con un pico de 10 veces, 580 RPS. La estimación se valida después con pruebas de carga.
+Con 100.000 usuarios diarios que hacen 50 peticiones cada uno salen 5 millones de peticiones al día. Repartidas entre los 86.400 segundos de un día, son unas 58 RPS de media. Si el pico es diez veces mayor, hay que preparar el sistema para unas 580 RPS y comprobarlo después con pruebas de carga.
 
-Un diseño empieza por los requisitos funcionales y no funcionales. Después vienen la estimación, la arquitectura de alto nivel, las APIs y los datos, los puntos de fallo y los trade-offs. Ninguna arquitectura es la mejor para todos los casos.
+Esa estimación llega después de aclarar los requisitos funcionales y no funcionales, y antes de dibujar la arquitectura de alto nivel. A partir de ahí se definen las APIs y los datos, se buscan los puntos de fallo y se valoran los trade-offs. Ninguna arquitectura es la mejor para todos los casos.
 
 ## El punto de partida: Nerenails
 
-Cliente en React o Vue, backend en FastAPI o Spring Boot y PostgreSQL. Puede bastar para miles de usuarios, según la actividad. Al crecer aparecen la latencia, la saturación, las reservas duplicadas, las caídas y las operaciones lentas, como enviar correos. De esos problemas tratan varias de las lecciones siguientes.
+Nerenails es una aplicación de reservas con un cliente en React o Vue, un backend en FastAPI o Spring Boot y una base de datos PostgreSQL. Según la actividad, puede bastar para miles de usuarios.
+
+Cuando crece, aparecen problemas de latencia y saturación, reservas duplicadas, caídas y operaciones lentas, como enviar correos. Varias de las lecciones siguientes parten de esos problemas.

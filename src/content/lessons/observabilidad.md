@@ -4,7 +4,7 @@ part: lecciones
 order: 13
 summary: El P95 pasa de 200 a 2.500 ms con la CPU y la memoria normales. Hay que encontrar dónde se espera.
 exercise:
-  statement: Ocho microservicios, Redis, PostgreSQL y dos proveedores externos. P95 pasa de 200 a 2.500 ms mientras CPU y memoria normales. ¿Cómo localizas la causa?
+  statement: 'Un sistema tiene ocho microservicios, Redis, PostgreSQL y dos proveedores externos. El P95 pasa de 200 a 2.500 ms, pero la CPU y la memoria están normales. ¿Cómo localizas la causa?'
   options:
     - { id: A, text: Aumentar recursos., why: 'CPU y memoria están normales, así que ampliarlas no ataca la causa. El tiempo puede irse en conexiones agotadas, bloqueos o llamadas externas.' }
     - { id: B, text: Logs individuales., why: 'Cada servicio cuenta su parte. Sin un identificador común cuesta seguir una petición de uno a otro.' }
@@ -27,17 +27,27 @@ technologies: [postgresql, redis, opentelemetry, grafana]
 
 ## La solución
 
-C y E. Los logs dicen qué ocurrió; las métricas, cuánto; las trazas, por dónde pasó una petición y cuánto duró cada operación.
+C y E. La traza muestra en qué operación se va el tiempo, y las métricas de dependencias, conexiones, bloqueos y esperas ayudan a explicar por qué. La CPU no da pistas porque puede estar normal mientras el servicio espera a la red, a un bloqueo o a una conexión libre.
 
-La CPU puede ser normal porque el servicio pasa el tiempo esperando: a la red, a un bloqueo o a una conexión libre.
+Cada señal responde a una pregunta. Los logs dicen qué ocurrió, las métricas cuánto, y las trazas por dónde pasó una petición y cuánto duró cada operación.
 
-Una traza tiene un Trace ID común, un Span ID por operación y un Parent Span que marca la jerarquía. W3C Trace Context propaga `traceparent` por HTTP. OpenTelemetry instrumenta las aplicaciones y su Collector exporta a Grafana/Tempo, Google Cloud Observability, Jaeger u otros.
+## Cómo se construye una traza
 
-## Señales de SRE
+Todas las operaciones de una petición comparten un Trace ID. Cada operación es un span con su propio Span ID, y apunta a la que la llamó, su Parent Span. Con eso se reconstruye la jerarquía completa.
 
-- **Four Golden Signals**: Latency, Traffic, Errors, Saturation.
-- **RED**: Rate, Errors, Duration.
-- **USE**: Utilization, Saturation, Errors.
+Para que el identificador pase de un servicio a otro, W3C Trace Context lo propaga por HTTP en la cabecera `traceparent`. OpenTelemetry instrumenta las aplicaciones, y su Collector exporta los datos a Grafana/Tempo, Google Cloud Observability, Jaeger u otros.
+
+## Qué vigilar
+
+Hay tres listas habituales para decidir qué medir:
+
+- **Four Golden Signals**: latencia, tráfico, errores y saturación.
+- **RED**: Rate, Errors, Duration (peticiones, errores y duración). Se usa sobre todo en servicios.
+- **USE**: Utilization, Saturation, Errors (utilización, saturación y errores). Se usa sobre todo en recursos.
+
+Además hay que monitorizar los pools, las colas, la red y las dependencias. En un caso como el del ejercicio, la CPU y la memoria no avisan de nada.
+
+## SLI, SLO y SLA
 
 | Concepto | Ejemplo |
 | --- | --- |
@@ -45,6 +55,4 @@ Una traza tiene un Trace ID común, un Span ID por operación y un Parent Span q
 | SLO | Objetivo interno: 99,9 % |
 | SLA | Compromiso contractual: 99,5 % |
 
-## Error Budget
-
-Con un objetivo temporal del 99,9 %, el presupuesto es de 43,2 minutos cada 30 días. Si se consumen 20, quedan 23,2. Sirve para equilibrar funcionalidades nuevas y fiabilidad. Además hay que monitorizar pools, colas, red y dependencias.
+El SLO deja un margen de fallo, el **Error Budget**. Con un objetivo del 99,9 % del tiempo, son 43,2 minutos cada 30 días; si ya se han consumido 20, quedan 23,2. Ese margen ayuda a decidir cuándo publicar funcionalidades nuevas y cuándo dedicar el esfuerzo a la fiabilidad.

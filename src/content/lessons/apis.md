@@ -16,11 +16,13 @@ technologies: [vue, fastapi, spring-boot, graphql, grpc]
 | Caché HTTP sencilla | Estrategias a medida | No se usa igual que REST |
 | OpenAPI | Schema | .proto |
 
-Para Vue con FastAPI o Spring Boot, REST suele ser un buen punto de partida. gRPC encaja en comunicación interna intensiva, y GraphQL cuando componer y seleccionar campos justifica su uso.
+Para una aplicación en Vue con FastAPI o Spring Boot, REST suele ser un buen punto de partida. gRPC encaja cuando los servicios internos se comunican de forma intensiva. GraphQL compensa cuando la interfaz necesita componer datos y elegir campos lo bastante como para justificar su uso.
 
 ## Paginación
 
-Con offset, `GET /products?limit=20&offset=100000` es sencillo, pero los desplazamientos grandes pueden resultar costosos. Con cursor, `GET /products?limit=20&cursor=...` busca después de una clave conocida.
+Con offset, la petición indica cuántas filas saltar: `GET /products?limit=20&offset=100000`. Es sencillo, pero los desplazamientos grandes pueden resultar costosos.
+
+Con cursor, indica a partir de qué clave seguir: `GET /products?limit=20&cursor=...`. La base de datos busca directamente después de ella.
 
 ```sql {2}
 SELECT * FROM products
@@ -28,7 +30,7 @@ WHERE id > 42
 ORDER BY id LIMIT 20;
 ```
 
-Si se ordena por fecha, usar `(created_at, id)` hace el orden determinista. También hay que tener en cuenta las filas que entran o salen mientras se pagina.
+Si se ordena por fecha, varias filas pueden compartir el mismo valor. Ordenar por `(created_at, id)` deshace el empate y hace que el orden sea determinista. También hay que tener en cuenta las filas que entran o salen mientras se pagina.
 
 ## El resto del contrato
 

@@ -25,15 +25,15 @@ technologies: [postgresql, redis, cloud-run, fastapi]
 
 ## La solución
 
-La 3: primero se mide y se optimiza SQL. `EXPLAIN ANALYZE`, que ejecuta de verdad la consulta, y `pg_stat_statements` ayudan a encontrar índices ausentes, N+1, full scans, JOIN costosos, bloqueos y datos innecesarios.
+La opción 3. SQL ocupa 150 de los 200 ms, así que lo primero es medir y optimizar las consultas. `pg_stat_statements` muestra cuáles consumen más tiempo, y `EXPLAIN ANALYZE` ejecuta una de ellas y enseña cómo la resuelve PostgreSQL. Con esa información se buscan índices ausentes, full scans, JOIN costosos, bloqueos, problemas N+1 y columnas o filas que se piden sin necesitarlas.
 
-Si SQL pasa de 150 a 30 ms, la petición baja de 200 a 80 ms. Es un 60 % menos de latencia sin añadir infraestructura.
+Si SQL baja de 150 a 30 ms, la petición pasa de 200 a 80 ms. Es un 60 % menos de latencia sin añadir infraestructura.
 
-Menos latencia no demuestra que se aguante diez veces el tráfico. Hay que probarlo con carga y revisar la concurrencia por instancia, el tamaño del pool y el máximo de conexiones de la base de datos: al escalar, cada instancia de Cloud Run abre las suyas.
+Eso todavía no demuestra que el sistema aguante diez veces más tráfico, así que hay que hacer una prueba de carga. Al escalar, cada instancia de Cloud Run abre sus propias conexiones, y entre todas pueden agotar las que admite la base de datos. Por eso se revisan a la vez la concurrencia por instancia, el tamaño del pool y el máximo de conexiones.
 
 ## Cache-Aside
 
-El backend pregunta primero a Redis. Si hay cache hit, devuelve el valor. Si hay cache miss, consulta PostgreSQL, guarda el resultado con un TTL y responde. PostgreSQL sigue siendo la fuente de verdad.
+Si después de optimizar sigue haciendo falta una caché, Cache-Aside es una forma de incorporarla. El backend pregunta primero a Redis y, si el dato está (cache hit), lo devuelve. Si no está (cache miss), lo lee de PostgreSQL, lo guarda en Redis con un tiempo de expiración, el TTL, y responde.
 
 ```python {7}
 def get_product(product_id):
@@ -46,6 +46,6 @@ def get_product(product_id):
     return product
 ```
 
-El TTL es el tiempo de expiración. Invalidar es retirar o actualizar los datos obsoletos.
+PostgreSQL sigue siendo la fuente de verdad y Redis guarda una copia que puede quedarse antigua. El TTL limita cuánto dura esa copia. Cuando el dato cambia antes de que expire, hay que invalidarla, es decir, borrarla o actualizarla.
 
-Con 1.000 RPS, un 90 % de lecturas y un 80 % de aciertos, 720 lecturas por segundo se resuelven en caché y 280 operaciones llegan a SQL. Es una reducción del 72 %, sin contar el trabajo de invalidación.
+Supongamos 1.000 RPS, con un 90 % de lecturas y un 80 % de aciertos. De las 900 lecturas por segundo, la caché resuelve 720. A SQL llegan las otras 180 y las 100 escrituras, 280 operaciones en total. Es una reducción del 72 %, sin contar el trabajo de invalidación.

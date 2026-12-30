@@ -22,15 +22,19 @@ concepts:
 
 ## La solución
 
-B y D juntas. El negocio no puede vender dos veces una única unidad. Las operaciones que toleran datos algo antiguos, como el catálogo, siguen en marcha aunque comprar esté restringido durante un tiempo. Eso es **Graceful Degradation**.
+B y D juntas. Como el negocio no admite vender dos veces la misma unidad, una sola región tiene autoridad sobre el inventario y la que queda incomunicada rechaza las compras. El catálogo y las valoraciones toleran datos algo antiguos, así que siguen funcionando en las dos regiones durante el corte. Mantener lo que se pueda mientras una parte está restringida se llama **Graceful Degradation**.
 
 ## CAP
 
-- **C**, consistencia en el sentido del teorema: linealizabilidad.
-- **A**, disponibilidad: cada petición a un nodo operativo obtiene una respuesta válida.
-- **P**, tolerancia a particiones.
+El teorema habla de tres propiedades:
 
-Ante una partición de red no se garantizan C y A a la vez. El teorema no consiste en escoger siempre dos letras.
+- **C**, consistencia, en el sentido de linealizabilidad: el sistema se comporta como si hubiera una sola copia de los datos.
+- **A**, disponibilidad: cada petición a un nodo operativo obtiene una respuesta válida.
+- **P**, tolerancia a particiones: el sistema sigue funcionando aunque se corte la comunicación entre nodos.
+
+Se suele resumir como «elige dos de tres», pero lo que dice es más concreto: mientras dura una partición de red, no se pueden garantizar C y A a la vez. En el ejercicio, Fráncfort tiene que elegir entre rechazar la compra y arriesgarse a vender una unidad que ya no existe.
+
+La elección no tiene que ser la misma para todo el sistema:
 
 | Dominio | Prioridad |
 | --- | --- |
@@ -40,4 +44,6 @@ Ante una partición de red no se garantizan C y A a la vez. El teorema no consis
 
 ## PACELC
 
-Si hay partición (P), se equilibran disponibilidad (A) y consistencia (C). Si no la hay (E, de *else*), se equilibran latencia (L) y consistencia (C). Elegir entre replicación síncrona y asíncrona es un ejemplo de lo segundo. Cada dominio puede necesitar garantías distintas.
+CAP solo describe lo que ocurre durante una partición. PACELC añade el resto del tiempo: si hay partición (P), se elige entre disponibilidad (A) y consistencia (C); si no la hay (E, de *else*), entre latencia (L) y consistencia (C).
+
+La replicación es un ejemplo de lo segundo. La síncrona da más consistencia a cambio de escrituras más lentas, y la asíncrona, al revés. También aquí cada dominio puede necesitar garantías distintas.
