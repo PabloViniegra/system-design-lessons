@@ -126,7 +126,9 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 
 En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro.
 
-Las soluciones se ven por defecto. El modo repaso las oculta en todas las lecciones hasta que se pide ver una.
+El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él.
+
+Las soluciones se ven por defecto. El modo repaso las oculta, junto con el glosario, en todas las lecciones hasta que se pide ver una.
 
 Los diagramas son SVG inline hechos con código.
 

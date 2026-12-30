@@ -14,6 +14,12 @@ exercise:
     - { id: E, text: Eliminar columna antigua cuando nadie dependa de ella y se cierre ventana de rollback., verdict: paso 4, chosen: true }
     - { id: F, text: Base de datos por cada versión. }
   answer: D y luego E
+concepts:
+  - expand-and-contract
+  - backend-de-transicion
+  - backfill
+  - ventana-de-rollback
+  - cambio-compatible
 ---
 
 ## La solución

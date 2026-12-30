@@ -14,6 +14,15 @@ exercise:
     - { id: E, text: Más workers. }
     - { id: F, text: Dead Letter Queue., verdict: combinar con B }
   answer: B
+concepts:
+  - retry-storm
+  - exponential-backoff
+  - jitter
+  - circuit-breaker
+  - timeout
+  - dead-letter-queue
+  - bulkhead
+  - rate-limiting
 ---
 
 ## La solución

@@ -1,0 +1,26 @@
+---
+import { getEntries } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	concepts: NonNullable<CollectionEntry<'lessons'>['data']['concepts']>;
+}
+
+const concepts = await getEntries(Astro.props.concepts);
+---
+
+<section aria-labelledby="glosario">
+	<h2 id="glosario" class="scroll-mt-8 font-pixel text-label-lg">Conceptos clave</h2>
+	<dl class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
+		{
+			concepts.map(({ data }) => (
+				<div>
+					<dt class="font-pixel text-label">
+						<dfn class="not-italic">{data.term}</dfn>
+					</dt>
+					<dd class="mt-2 max-w-reading">{data.definition}</dd>
+				</div>
+			))
+		}
+	</dl>
+</section>

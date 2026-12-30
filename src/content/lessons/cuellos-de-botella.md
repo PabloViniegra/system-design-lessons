@@ -14,6 +14,14 @@ exercise:
     - { id: '5', text: Aumentar recursos de la base de datos. }
   answer: Yo iria por la solucion 3, ya que el cuello de botella se encuentra en las consultas SQL. Sino iria por la 4 y la introducción de cache
 keyLesson: Medir → optimizar consultas → volver a medir → cachear si procede → escalar cuando esté justificado.
+concepts:
+  - cuello-de-botella
+  - cache-aside
+  - cache-hit
+  - cache-miss
+  - ttl
+  - invalidacion
+  - fuente-de-verdad
 ---
 
 ## La solución

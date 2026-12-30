@@ -14,6 +14,13 @@ exercise:
     - { id: E, text: Única instancia. }
     - { id: F, text: Broker con enrutamiento hacia instancia correspondiente. }
   answer: B
+concepts:
+  - websocket
+  - redis-pub-sub
+  - at-most-once
+  - resincronizacion
+  - transactional-outbox
+  - redis-streams
 ---
 
 ## La solución

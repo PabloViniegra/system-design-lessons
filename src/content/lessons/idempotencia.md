@@ -14,6 +14,14 @@ exercise:
     - { id: E, text: Más workers. }
   answer: C
 keyLesson: 'En sistemas distribuidos: at-least-once + consumidores idempotentes suele ser una opción práctica.'
+concepts:
+  - idempotencia
+  - idempotent-consumer
+  - event-id
+  - clave-de-idempotencia
+  - at-most-once
+  - at-least-once
+  - exactly-once
 ---
 
 ## La solución

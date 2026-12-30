@@ -13,6 +13,16 @@ exercise:
     - { id: D, text: Cambiar clave para repartir publicaciones de un usuario., verdict: puede ayudar, chosen: true }
     - { id: E, text: Imágenes en Object Storage con CDN., verdict: complementaria }
   answer: ByD
+concepts:
+  - sharding
+  - replicacion
+  - hot-shard
+  - hot-key
+  - hit-ratio
+  - hash-estable
+  - scatter-gather
+  - object-storage
+  - cdn
 ---
 
 ## La solución

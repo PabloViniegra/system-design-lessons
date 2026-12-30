@@ -14,6 +14,13 @@ exercise:
     - { id: E, text: Aumentar recursos SQL. }
     - { id: F, text: Refrescar preventivamente claves populares. }
   answer: Claramente la mejor solucion es la B, una peticion llama al servidor y refresca la cache del resto
+concepts:
+  - cache-stampede
+  - ttl
+  - singleflight
+  - double-check
+  - ttl-jitter
+  - stale-while-revalidate
 ---
 
 ## La solución

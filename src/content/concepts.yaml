@@ -1,0 +1,407 @@
+# Conceptos clave de las lecciones, definidos a partir del PDF. Cada lección elige los suyos en `concepts`.
+
+# Fundamentos
+latencia:
+  term: Latencia
+  definition: Tiempo de respuesta de una petición.
+percentiles:
+  term: P50, P95 y P99
+  definition: Percentiles de latencia. P50 es la mediana; el 95 % de las solicitudes tarda como máximo el P95, y el 99 %, el P99.
+throughput:
+  term: Throughput
+  definition: Trabajo por unidad de tiempo, medido en RPS, TPS, mensajes/s o MB/s.
+disponibilidad:
+  term: Disponibilidad
+  definition: Proporción del tiempo en que el sistema está operativo.
+escalabilidad:
+  term: Escalabilidad
+  definition: Capacidad para soportar más carga incorporando recursos.
+escalado-vertical:
+  term: Escalado vertical
+  definition: Aumentar la CPU o la RAM de una máquina.
+escalado-horizontal:
+  term: Escalado horizontal
+  definition: Añadir instancias.
+load-balancer:
+  term: Load balancer
+  definition: Reparte el tráfico entre instancias, evita las que no están sanas y puede terminar TLS.
+stateless:
+  term: Stateless
+  definition: Backend que no depende de la memoria de una instancia concreta.
+
+# Caché
+cuello-de-botella:
+  term: Cuello de botella
+  definition: El componente que limita la capacidad efectiva. Ampliar los demás no lo arregla.
+cache-aside:
+  term: Cache-Aside
+  definition: El backend consulta primero la caché. Si el dato no está, lo lee de la base de datos y lo guarda con un TTL.
+cache-hit:
+  term: Cache hit
+  definition: El dato está en la caché y se devuelve desde ahí.
+cache-miss:
+  term: Cache miss
+  definition: El dato no está en la caché y hay que consultar la base de datos.
+ttl:
+  term: TTL
+  definition: Tiempo de expiración de una entrada de la caché.
+invalidacion:
+  term: Invalidación
+  definition: Retirar o actualizar los datos obsoletos de la caché.
+fuente-de-verdad:
+  term: Fuente de verdad
+  definition: El sistema que tiene el dato de referencia. La caché o el índice de búsqueda se reconstruyen a partir de él.
+write-through:
+  term: Write-through
+  definition: Estrategia que coordina la caché con las escrituras en la base de datos.
+hit-ratio:
+  term: Hit ratio
+  definition: Proporción de lecturas que resuelve la caché.
+hot-key:
+  term: Hot Key
+  definition: Clave que concentra la carga, como la de una publicación viral. También puede afectar a Redis.
+cache-stampede:
+  term: Cache Stampede
+  definition: Miles de peticiones consultan SQL a la vez porque acaba de expirar una clave muy pedida. También se llama Thundering Herd.
+singleflight:
+  term: Singleflight
+  definition: Una sola petición reconstruye el dato y las demás aprovechan el resultado.
+double-check:
+  term: Double-check
+  definition: Volver a mirar la caché después de obtener el lock, porque otro worker pudo reconstruir el dato durante la espera.
+ttl-jitter:
+  term: TTL jitter
+  definition: Aleatorizar el TTL para que distintas claves no expiren juntas.
+stale-while-revalidate:
+  term: Stale-While-Revalidate
+  definition: Servir el dato anterior mientras se refresca, si el negocio tolera datos temporalmente antiguos.
+
+# Consistencia, concurrencia y replicación
+dual-write:
+  term: Dual Write Problem
+  definition: Escribir en dos sistemas sin atomicidad entre ellos. Si uno confirma y el otro falla, dejan de coincidir.
+consistencia-fuerte:
+  term: Consistencia fuerte
+  definition: Una lectura posterior a la escritura confirmada ve el nuevo valor, según el modelo definido.
+consistencia-eventual:
+  term: Consistencia eventual
+  definition: Las copias de un dato pueden diferir durante un tiempo.
+invariante:
+  term: Invariante
+  definition: "Condición que debe cumplirse siempre: una cita no tiene dos reservas activas."
+restriccion-unique:
+  term: Restricción UNIQUE
+  definition: La base de datos impide repetir un valor. Si dos peticiones insertan el mismo slot, gana una.
+mutex-local:
+  term: Mutex local
+  definition: Bloqueo dentro de una instancia. No protege frente a las demás.
+bloqueo-distribuido:
+  term: Bloqueo distribuido
+  definition: Bloqueo compartido entre instancias, por ejemplo con Redis. Es posible, pero excesivo para un slot único.
+http-409:
+  term: 409 Conflict
+  definition: Respuesta HTTP a quien intenta reservar un slot ya ocupado.
+read-your-own-writes:
+  term: Read Your Own Writes
+  definition: Que el usuario vea en sus lecturas lo que acaba de escribir.
+replica-de-lectura:
+  term: Réplica de lectura
+  definition: Copia de la base de datos que atiende lecturas. Si es asíncrona, puede ir con retraso.
+replicacion-asincrona:
+  term: Replicación asíncrona
+  definition: La primaria confirma la escritura sin esperar a la réplica.
+replicacion-sincrona:
+  term: Replicación síncrona
+  definition: La primaria espera la confirmación de las réplicas requeridas. Si una falla, puede bloquear escrituras.
+wal:
+  term: WAL
+  definition: Registro de cambios de PostgreSQL que reciben las réplicas. Recibirlo o persistirlo no implica que el dato ya sea visible.
+remote-apply:
+  term: remote_apply
+  definition: Opción de PostgreSQL para esperar a que las réplicas síncronas requeridas apliquen los cambios.
+particion-de-red:
+  term: Partición de red
+  definition: Corte de la comunicación entre nodos. Cada uno puede seguir recibiendo peticiones.
+cap:
+  term: CAP
+  definition: Ante una partición de red no se garantizan a la vez consistencia y disponibilidad.
+consistencia-cap:
+  term: Consistencia en CAP
+  definition: La C del teorema se refiere a la linealizabilidad.
+disponibilidad-cap:
+  term: Disponibilidad en CAP
+  definition: Cada petición a un nodo operativo obtiene una respuesta válida.
+pacelc:
+  term: PACELC
+  definition: Con partición se equilibran disponibilidad y consistencia; sin ella, latencia y consistencia.
+graceful-degradation:
+  term: Graceful Degradation
+  definition: Mantener las funciones esenciales, o las que toleran datos antiguos, aunque otras estén restringidas.
+sharding:
+  term: Sharding
+  definition: Repartir los datos de forma que cada nodo guarde un subconjunto.
+replicacion:
+  term: Replicación
+  definition: Cada nodo guarda los mismos datos. Sirve para lecturas y disponibilidad.
+hot-shard:
+  term: Hot Shard
+  definition: Shard que se satura porque concentra la carga mientras los demás tienen margen.
+hash-estable:
+  term: Hash estable
+  definition: Da siempre el mismo resultado para la misma clave. El hash nativo de Python no sirve porque es aleatorio.
+scatter-gather:
+  term: Scatter-Gather
+  definition: Consultar varios shards en paralelo y componer una sola respuesta.
+object-storage:
+  term: Object Storage
+  definition: Almacenamiento para imágenes, vídeos y otros archivos. Sus metadatos se guardan en SQL.
+cdn:
+  term: CDN
+  definition: Entrega contenido cacheado desde un punto cercano al cliente.
+
+# Eventos y entrega
+camino-critico:
+  term: Camino crítico
+  definition: Lo que debe terminar antes de responder al usuario. En una reserva, guardar la cita, no enviar el correo.
+broker:
+  term: Broker
+  definition: Recibe los eventos publicados y los hace llegar a los consumidores.
+cola:
+  term: Cola
+  definition: Entrega cada mensaje a un consumidor de un grupo, con posibles reentregas.
+pub-sub:
+  term: Pub/Sub
+  definition: Distribuye cada mensaje a varias suscripciones independientes.
+transactional-outbox:
+  term: Transactional Outbox
+  definition: Guardar el dato y su evento en la misma transacción SQL para publicar el evento después.
+relay:
+  term: Relay
+  definition: Proceso que publica los eventos pendientes de la Outbox. Puede duplicar uno si cae antes de marcarlo.
+idempotencia:
+  term: Idempotencia
+  definition: Ejecutar una operación varias veces produce el mismo efecto que ejecutarla una sola.
+idempotent-consumer:
+  term: Idempotent Consumer
+  definition: Consumidor que registra los eventos ya procesados para no repetir su efecto.
+event-id:
+  term: event_id
+  definition: Identificador del evento. Se mantiene estable en los reenvíos para poder detectar duplicados.
+clave-de-idempotencia:
+  term: Clave de idempotencia
+  definition: Identificador que se envía a un proveedor externo, si lo admite, para que un reintento no repita el efecto.
+at-most-once:
+  term: At-most-once
+  definition: Entrega sin duplicados en la que el mensaje puede perderse.
+at-least-once:
+  term: At-least-once
+  definition: Entrega con reintentos, bajo las condiciones del sistema, en la que el mensaje puede duplicarse.
+exactly-once:
+  term: Exactly-once
+  definition: Garantía delimitada por el sistema. No implica que todo efecto externo ocurra una sola vez.
+batch:
+  term: Batch Processing
+  definition: Procesar por lotes para repartir el coste de red, cabeceras, conexiones y serialización.
+consumer-lag:
+  term: Consumer Lag
+  definition: Eventos recibidos que los consumidores todavía no han procesado.
+backpressure:
+  term: Backpressure
+  definition: Ajustar el ritmo de producción al de consumo.
+
+# Resiliencia
+retry-storm:
+  term: Retry Storm
+  definition: Avalancha de reintentos inmediatos contra un servicio que ya no responde.
+exponential-backoff:
+  term: Exponential Backoff
+  definition: "Esperar cada vez más entre reintentos: 1, 2, 4, 8 y 16 segundos."
+jitter:
+  term: Jitter
+  definition: Aleatorizar los intervalos para que miles de workers no reintenten a la vez.
+circuit-breaker:
+  term: Circuit Breaker
+  definition: Bloquea temporalmente las peticiones a una dependencia que falla. Después admite unas pocas de prueba y se cierra si se recupera.
+timeout:
+  term: Timeout
+  definition: Límite de espera, fijado según la latencia habitual.
+dead-letter-queue:
+  term: Dead Letter Queue
+  definition: Guarda los mensajes que agotan los reintentos, para investigarlos y reprocesarlos.
+bulkhead:
+  term: Bulkhead
+  definition: Aislar recursos para que un fallo no se propague.
+rate-limiting:
+  term: Rate Limiting
+  definition: Limitar las peticiones que se admiten.
+
+# Comunicación entre servicios
+llamadas-en-paralelo:
+  term: Llamadas en paralelo
+  definition: Lanzar a la vez las llamadas independientes. El total depende de la más lenta, no de la suma.
+respuesta-parcial:
+  term: Respuesta parcial
+  definition: Devolver la página sin los datos de un servicio no crítico que ha fallado.
+bff:
+  term: Backend For Frontend (BFF)
+  definition: Centraliza las llamadas a los servicios internos y adapta la respuesta a la interfaz.
+rest:
+  term: REST
+  definition: Estilo de API basado en recursos. Es habitual en APIs públicas web.
+grpc:
+  term: gRPC
+  definition: Operaciones RPC sobre HTTP/2, normalmente con Protobuf. Se usa en la comunicación interna.
+webhook:
+  term: Webhook
+  definition: "Callback HTTP: un sistema llama a una URL de otro para avisarle de un evento."
+polling:
+  term: Polling
+  definition: Consultar al servidor cada cierto tiempo. Sirve cuando hay pocas actualizaciones.
+long-polling:
+  term: Long Polling
+  definition: La petición espera hasta que haya datos o se cumpla el timeout.
+sse:
+  term: SSE
+  definition: Flujo HTTP de eventos del servidor al cliente.
+websocket:
+  term: WebSocket
+  definition: Conexión persistente y bidireccional.
+redis-pub-sub:
+  term: Redis Pub/Sub
+  definition: Distribuye mensajes entre instancias en tiempo real, sin guardarlos para las reconexiones.
+redis-streams:
+  term: Redis Streams
+  definition: Mensajería de Redis que permite reprocesar mensajes y, según la configuración, los persiste.
+resincronizacion:
+  term: Resincronización
+  definition: Recuperar el historial persistido al reconectar o al detectar huecos.
+
+# Transacciones distribuidas
+saga:
+  term: Saga
+  definition: Cadena de transacciones locales independientes. Si una falla, se compensan las anteriores.
+transaccion-local:
+  term: Transacción local
+  definition: Transacción dentro de la base de datos de un solo servicio.
+compensacion:
+  term: Compensación
+  definition: Acción que contrarresta un paso ya confirmado, como liberar el stock. No borra el historial.
+two-phase-commit:
+  term: Two-Phase Commit (2PC)
+  definition: Coordina prepare y commit o rollback entre participantes compatibles. Puede bloquear recursos hasta la decisión.
+orquestacion:
+  term: Orquestación
+  definition: Un coordinador central gestiona los estados y las compensaciones.
+coreografia:
+  term: Coreografía
+  definition: Los servicios reaccionan a eventos a través del broker, sin coordinador central.
+
+# Observabilidad
+logs:
+  term: Logs
+  definition: Registran qué ocurrió.
+metricas:
+  term: Métricas
+  definition: Indican cuánto ocurrió.
+traza:
+  term: Traza
+  definition: Recorrido de una petición y duración de cada operación. Todas comparten un Trace ID.
+span:
+  term: Span
+  definition: Una operación dentro de la traza. Las duraciones de los spans anidados no se suman.
+golden-signals:
+  term: Four Golden Signals
+  definition: Latencia, tráfico, errores y saturación.
+sli:
+  term: SLI
+  definition: Valor medido, por ejemplo una disponibilidad del 99,95 %.
+slo:
+  term: SLO
+  definition: Objetivo interno, por ejemplo una disponibilidad del 99,9 %.
+sla:
+  term: SLA
+  definition: Compromiso contractual, por ejemplo una disponibilidad del 99,5 %.
+error-budget:
+  term: Error Budget
+  definition: Margen de fallo que deja el objetivo. Con un 99,9 % temporal son 43,2 minutos cada 30 días.
+
+# Despliegues y evolución
+blast-radius:
+  term: Blast Radius
+  definition: Alcance del impacto de un fallo.
+canary:
+  term: Canary
+  definition: Enviar tráfico progresivamente a la versión nueva, empezando por un porcentaje pequeño.
+rolling:
+  term: Rolling
+  definition: Sustituir las instancias de forma progresiva.
+blue-green:
+  term: Blue-Green
+  definition: Mantener dos entornos y conmutar el tráfico de uno a otro.
+rollback:
+  term: Rollback
+  definition: Volver a la versión anterior. Puede ser automático si las métricas se degradan.
+deploy:
+  term: Deploy
+  definition: Instalar una versión.
+release:
+  term: Release
+  definition: Activar una funcionalidad.
+feature-flag:
+  term: Feature Flag
+  definition: Permite activar o desactivar una funcionalidad por usuario, organización o región sin otro despliegue.
+expand-and-contract:
+  term: Expand and Contract
+  definition: Añadir primero lo nuevo, mantener ambos formatos mientras se migra y retirar lo antiguo al final.
+backfill:
+  term: Backfill
+  definition: Rellenar los datos históricos en el formato nuevo, por lotes y sin sobrescribir escrituras concurrentes.
+backend-de-transicion:
+  term: Backend de transición
+  definition: Mantiene sincronizados ambos formatos mientras conviven las dos versiones.
+ventana-de-rollback:
+  term: Ventana de rollback
+  definition: Periodo en el que aún se puede volver a la versión anterior. La columna antigua no se elimina hasta que se cierra.
+cambio-compatible:
+  term: Cambio compatible
+  definition: El que no rompe a los consumidores. Suele serlo añadir una columna nullable o un campo opcional.
+
+# Búsqueda y datos
+cqrs:
+  term: CQRS
+  definition: Separar los modelos de escritura y lectura. No exige bases de datos separadas ni microservicios.
+indice-invertido:
+  term: Índice invertido
+  definition: Relaciona cada término con los documentos que lo contienen.
+bm25:
+  term: BM25
+  definition: Algoritmo que pondera la relevancia de los resultados de una búsqueda.
+cdc:
+  term: Change Data Capture (CDC)
+  definition: Detecta los cambios en los registros, por ejemplo mediante el WAL de PostgreSQL.
+persistencia-poliglota:
+  term: Persistencia políglota
+  definition: Usar distintas bases de datos cuando los patrones de acceso lo justifican.
+
+# Orden y relojes
+ntp:
+  term: NTP
+  definition: Sincroniza relojes físicos de forma aproximada.
+numero-de-secuencia:
+  term: Número de secuencia
+  definition: Contador creciente que da orden dentro de un flujo, como una conversación.
+autoridad-de-orden:
+  term: Autoridad de orden
+  definition: El único punto que asigna los números de secuencia de una conversación.
+orden-por-particion:
+  term: Orden por partición
+  definition: Kafka conserva el orden dentro de cada partición. No garantiza automáticamente la causalidad.
+lamport-clocks:
+  term: Lamport Clocks
+  definition: Dan una precedencia lógica. No detectan por sí solos toda la concurrencia.
+vector-clocks:
+  term: Vector Clocks
+  definition: Distinguen las relaciones causales de los eventos concurrentes.
+hybrid-logical-clocks:
+  term: Hybrid Logical Clocks
+  definition: Combinan información física y lógica.

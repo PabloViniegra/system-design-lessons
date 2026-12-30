@@ -14,6 +14,14 @@ exercise:
     - { id: E, text: Descartar eventos antiguos. }
     - { id: F, text: Monitorizar Consumer Lag para autoescalar., verdict: si sigue el desequilibrio }
   answer: D
+concepts:
+  - batch
+  - consumer-lag
+  - backpressure
+  - polling
+  - long-polling
+  - sse
+  - websocket
 ---
 
 ## La solución

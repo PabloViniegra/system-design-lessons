@@ -13,6 +13,13 @@ exercise:
     - { id: D, text: Coordinador de pasos y compensaciones., verdict: solución }
     - { id: E, text: Two-Phase Commit (2PC)., chosen: true }
   answer: iria por la E o la B
+concepts:
+  - saga
+  - transaccion-local
+  - compensacion
+  - two-phase-commit
+  - orquestacion
+  - coreografia
 ---
 
 ## La solución

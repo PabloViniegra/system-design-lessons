@@ -14,6 +14,14 @@ exercise:
     - { id: E, text: Única autoridad de orden por conversación., verdict: solución }
     - { id: F, text: Retraso artificial. }
   answer: Quiero parar ya con tanto ejercicio dame la solucion de este y luego el resto del temario de forma práctica para tener tdo
+concepts:
+  - numero-de-secuencia
+  - autoridad-de-orden
+  - orden-por-particion
+  - ntp
+  - lamport-clocks
+  - vector-clocks
+  - hybrid-logical-clocks
 ---
 
 ## La solución

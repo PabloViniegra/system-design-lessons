@@ -14,6 +14,16 @@ exercise:
     - { id: E, text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.', verdict: solución }
     - { id: F, text: Más instancias. }
   answer: C
+concepts:
+  - logs
+  - metricas
+  - traza
+  - span
+  - golden-signals
+  - sli
+  - slo
+  - sla
+  - error-budget
 ---
 
 ## La solución

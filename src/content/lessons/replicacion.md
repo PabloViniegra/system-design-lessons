@@ -13,6 +13,13 @@ exercise:
     - { id: D, text: Replicación síncrona con garantías de visibilidad., verdict: también correcta, chosen: true }
     - { id: E, text: Más réplicas. }
   answer: Mi opcion seria B o D
+concepts:
+  - read-your-own-writes
+  - replica-de-lectura
+  - replicacion-asincrona
+  - replicacion-sincrona
+  - wal
+  - remote-apply
 ---
 
 ## La solución

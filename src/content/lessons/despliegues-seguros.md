@@ -14,6 +14,15 @@ exercise:
     - { id: E, text: Desplegar de madrugada. }
     - { id: F, text: Rollback automático por métricas., verdict: solución, chosen: true }
   answer: CyF
+concepts:
+  - blast-radius
+  - canary
+  - rolling
+  - blue-green
+  - rollback
+  - deploy
+  - release
+  - feature-flag
 ---
 
 ## La solución

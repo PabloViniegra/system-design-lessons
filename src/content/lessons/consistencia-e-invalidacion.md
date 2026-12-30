@@ -14,6 +14,13 @@ exercise:
     - { id: E, text: Utilizar eventos para invalidar. }
   answer: C
 keyLesson: No todos los datos de una aplicación necesitan las mismas garantías de consistencia.
+concepts:
+  - dual-write
+  - write-through
+  - cache-aside
+  - invalidacion
+  - consistencia-fuerte
+  - consistencia-eventual
 ---
 
 ## La solución

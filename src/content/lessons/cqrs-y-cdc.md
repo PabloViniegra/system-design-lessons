@@ -14,6 +14,14 @@ exercise:
     - { id: E, text: Sustituir completamente PostgreSQL por Elasticsearch., chosen: true }
     - { id: F, text: Réplicas dedicadas a búsquedas. }
   answer: Sinceramente iria por C o E
+concepts:
+  - cqrs
+  - indice-invertido
+  - bm25
+  - fuente-de-verdad
+  - cdc
+  - transactional-outbox
+  - persistencia-poliglota
 ---
 
 ## La solución

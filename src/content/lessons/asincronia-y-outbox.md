@@ -13,6 +13,14 @@ exercise:
     - { id: D, text: Aumentar recursos. }
     - { id: E, text: Reintentar todas las operaciones ante cualquier fallo. }
   answer: Haria la B, solo una vez se guarde la reserva se ejecutan el resto de operaciones
+concepts:
+  - camino-critico
+  - broker
+  - cola
+  - pub-sub
+  - dual-write
+  - transactional-outbox
+  - relay
 ---
 
 ## La solución

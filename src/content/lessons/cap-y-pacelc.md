@@ -12,6 +12,14 @@ exercise:
     - { id: C, text: Ambas regiones siguen aceptando compras independientemente. }
     - { id: D, text: Consistencia para inventario; disponibilidad para catálogo y valoraciones., verdict: solución, chosen: true }
   answer: Seria B o D
+concepts:
+  - particion-de-red
+  - cap
+  - consistencia-cap
+  - disponibilidad-cap
+  - pacelc
+  - consistencia-eventual
+  - graceful-degradation
 ---
 
 ## La solución

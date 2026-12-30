@@ -1,5 +1,5 @@
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const lessons = defineCollection({
@@ -27,7 +27,16 @@ const lessons = defineCollection({
 		/** El texto va antes que los diagramas. */
 		textFirst: z.boolean().default(false),
 		keyLesson: z.string().optional(),
+		concepts: z.array(reference('concepts')).optional(),
 	}),
 });
 
-export const collections = { lessons };
+const concepts = defineCollection({
+	loader: file('src/content/concepts.yaml'),
+	schema: z.object({
+		term: z.string(),
+		definition: z.string(),
+	}),
+});
+
+export const collections = { lessons, concepts };

@@ -14,6 +14,12 @@ exercise:
     - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', chosen: true }
   answer: E
 keyLesson: 'Una invariante es una condición que debe cumplirse siempre: un asiento no se vende dos veces; una cita no tiene dos reservas activas. Mantenerla lo más cerca posible de los datos.'
+concepts:
+  - invariante
+  - restriccion-unique
+  - mutex-local
+  - bloqueo-distribuido
+  - http-409
 ---
 
 ## El código con el fallo

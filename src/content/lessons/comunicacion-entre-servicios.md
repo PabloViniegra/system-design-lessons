@@ -15,6 +15,15 @@ exercise:
     - { id: F, text: Fusionar microservicios. }
   answer: Yo iria por la A, usar gRPC
 keyLesson: Optimizar el protocolo no sustituye a optimizar el flujo de comunicación.
+concepts:
+  - llamadas-en-paralelo
+  - timeout
+  - respuesta-parcial
+  - bff
+  - rest
+  - grpc
+  - webhook
+  - sse
 ---
 
 ## La solución
