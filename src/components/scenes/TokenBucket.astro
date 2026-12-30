@@ -1,0 +1,63 @@
+---
+import Scene from '../Scene.astro';
+import State from '../State.astro';
+
+const CAPACITY = 5;
+const buttonClass = 'cursor-pointer font-pixel text-label underline underline-offset-4 hover:text-bone';
+---
+
+<Scene
+	title="Token Bucket"
+	legend="Cada celda es un token. El cubo de cinco es un ejemplo."
+	caption="Cada petición gasta un token. Mientras queden, se aceptan incluso en ráfaga; cuando el cubo se vacía, la siguiente puede recibir un 429 Too Many Requests. Los tokens se reponen con el tiempo; aquí, con el botón."
+	simulation="bucket"
+>
+	<div aria-hidden="true" class="flex gap-cell">
+		{
+			Array.from({ length: CAPACITY }, () => (
+				<span data-token class="size-8 bg-signal data-spent:bg-dust-far" />
+			))
+		}
+	</div>
+	<div class="flex flex-wrap gap-8">
+		<button type="button" data-action="request" class={buttonClass}>enviar petición</button>
+		<button type="button" data-action="refill" class={buttonClass}>reponer un token</button>
+	</div>
+	<div role="status">
+		<p class="font-pixel text-label" data-text="tokens">5 tokens</p>
+		<p class="mt-2" data-outcome="accepted" hidden><State kind="success" label="aceptada" /></p>
+		<p class="mt-2" data-outcome="rejected" hidden><State kind="failure" label="429" /></p>
+	</div>
+</Scene>
+
+<script>
+	import { getSimulation } from '../../lib/simulation';
+
+	const { root, setText } = getSimulation('bucket');
+	const cells = [...root.querySelectorAll('[data-token]')];
+	let tokens = cells.length;
+
+	function show(outcome?: 'accepted' | 'rejected') {
+		cells.forEach((cell, index) => cell.toggleAttribute('data-spent', index >= tokens));
+		setText('tokens', tokens === 1 ? '1 token' : `${tokens} tokens`);
+
+		for (const element of root.querySelectorAll<HTMLElement>('[data-outcome]')) {
+			element.hidden = element.dataset.outcome !== outcome;
+		}
+	}
+
+	root.querySelector('[data-action="request"]')?.addEventListener('click', () => {
+		const isAccepted = tokens > 0;
+
+		if (isAccepted) {
+			tokens -= 1;
+		}
+
+		show(isAccepted ? 'accepted' : 'rejected');
+	});
+
+	root.querySelector('[data-action="refill"]')?.addEventListener('click', () => {
+		tokens = Math.min(cells.length, tokens + 1);
+		show();
+	});
+</script>

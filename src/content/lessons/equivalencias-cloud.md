@@ -1,0 +1,54 @@
+---
+title: Equivalencias cloud y bibliografía
+part: referencia
+order: 3
+pages: 32-33
+summary: El mismo servicio en Google Cloud, AWS y Azure, y qué leer después.
+---
+
+## Google Cloud, AWS y Azure
+
+| Necesidad | Google Cloud | AWS | Azure |
+| --- | --- | --- | --- |
+| VM | Compute Engine | EC2 | Azure VM |
+| Contenedores | Cloud Run | ECS/Fargate | Container Apps |
+| Kubernetes | GKE | EKS | AKS |
+| SQL gestionado | Cloud SQL | RDS | Azure SQL |
+| NoSQL documental | Firestore | DynamoDB | Cosmos DB |
+| Caché | Memorystore | ElastiCache | Azure Managed Redis |
+| Object Storage | Cloud Storage | S3 | Blob Storage |
+| Mensajería | Pub/Sub | SNS/SQS | Service Bus |
+| Streaming | Managed Kafka | MSK/Kinesis | Event Hubs |
+| Data Warehouse | BigQuery | Redshift | Synapse Analytics |
+| Procesamiento | Dataflow | Glue | Data Factory |
+| Secretos | Secret Manager | Secrets Manager | Key Vault |
+| Claves | Cloud KMS | AWS KMS | Key Vault |
+| Observabilidad | Cloud Operations | CloudWatch | Azure Monitor |
+| CDN | Cloud CDN | CloudFront | Azure Front Door |
+
+Son equivalencias funcionales orientativas, no idénticas. Los servicios pueden tener garantías y evolución distintas.
+
+## Libros
+
+- *Designing Data-Intensive Applications*, Martin Kleppmann: almacenamiento, replicación y datos distribuidos.
+- *System Design Interview – An Insider’s Guide*, Alex Xu (volúmenes 1 y 2): casos de diseño prácticos.
+- *Fundamentals of Software Architecture*, Mark Richards y Neal Ford: criterios arquitectónicos y trade-offs.
+- *Building Microservices*, Sam Newman: límites, comunicación, datos y despliegues.
+
+## Recursos gratuitos
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer)
+- [Google Cloud Architecture Center](https://cloud.google.com/architecture)
+- [Libros de SRE de Google](https://sre.google/books/)
+- [Amazon Builders’ Library](https://aws.amazon.com/builders-library/)
+- [Azure Architecture Center](https://learn.microsoft.com/azure/architecture/)
+- [Patrones de microservices.io](https://microservices.io/patterns/index.html)
+- [Arquitectura en martinfowler.com](https://martinfowler.com/architecture/)
+
+## Qué estudiar primero
+
+| Prioridad para Pablo | Temas |
+| --- | --- |
+| Muy alta | Consistencia y sistemas distribuidos, eventos, bases de datos, observabilidad/resiliencia y DDD |
+| Alta | Redes, cloud/IaC, seguridad y Kubernetes |
+| Media | Consenso, CRDT y relojes lógicos |

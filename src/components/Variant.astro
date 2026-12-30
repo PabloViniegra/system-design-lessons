@@ -1,0 +1,14 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="min-w-0">
+	<h3 class="mb-8 font-pixel text-label text-bone">{title}</h3>
+	<div class="flex flex-col gap-8">
+		<slot />
+	</div>
+</div>

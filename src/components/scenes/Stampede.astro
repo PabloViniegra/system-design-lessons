@@ -1,0 +1,42 @@
+---
+import Compare from '../Compare.astro';
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+import State from '../State.astro';
+import Variant from '../Variant.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Cuando la clave expira"
+		legend="Cada punto es una petición. La cantidad no está a escala."
+		caption="Sin coordinación, todas las peticiones que llegan tras expirar la clave consultan SQL a la vez. Con Singleflight, una reconstruye la caché y las demás esperan ese resultado."
+	>
+		<Compare>
+			<Variant title="sin coordinar">
+				<Measure label="consultan SQL" value="todas" rows={8} segments={[{ count: 240, plane: 'signal' }]} traffic />
+				<p><State kind="failure" label="stampede" /></p>
+			</Variant>
+			<Variant title="Singleflight">
+				<Measure
+					label="consulta SQL"
+					value="una"
+					rows={8}
+					segments={[{ count: 1, plane: 'signal' }, { count: 239, plane: 'mid' }]}
+					traffic
+				/>
+				<p><State kind="wait" label="el resto espera" /></p>
+			</Variant>
+		</Compare>
+	</Scene>
+
+	<Scene
+		title="Stale-While-Revalidate"
+		legend="1 punto = 1 segundo desde que se guardó el dato. Ventanas de ejemplo."
+		caption="Durante los primeros 60 segundos el dato es fresco y se sirve de caché. Entre 60 y 120 se sirve el anterior y se refresca una vez. Pasados 120, hay que esperar la actualización, salvo que la política de error diga otra cosa."
+	>
+		<Measure label="fresh" value="0–60 s" segments={[{ start: 0, count: 60 }]} />
+		<Measure label="stale" value="60–120 s" segments={[{ start: 60, count: 60, plane: 'signal' }]} />
+		<Measure label="expired" value="más de 120 s" segments={[{ start: 120, count: 45, plane: 'mid' }]} />
+	</Scene>
+</div>

@@ -1,0 +1,84 @@
+---
+import Analytics from './scenes/Analytics.astro';
+import AsyncOutbox from './scenes/AsyncOutbox.astro';
+import Backoff from './scenes/Backoff.astro';
+import Canary from './scenes/Canary.astro';
+import ChatRouting from './scenes/ChatRouting.astro';
+import ClockSkew from './scenes/ClockSkew.astro';
+import ConsumerLag from './scenes/ConsumerLag.astro';
+import DoubleBooking from './scenes/DoubleBooking.astro';
+import DualWrite from './scenes/DualWrite.astro';
+import ExpandContract from './scenes/ExpandContract.astro';
+import Fundamentals from './scenes/Fundamentals.astro';
+import HotShard from './scenes/HotShard.astro';
+import Idempotency from './scenes/Idempotency.astro';
+import Kubernetes from './scenes/Kubernetes.astro';
+import LittlesLaw from './scenes/LittlesLaw.astro';
+import Monoliths from './scenes/Monoliths.astro';
+import Pagination from './scenes/Pagination.astro';
+import ParallelCalls from './scenes/ParallelCalls.astro';
+import Partition from './scenes/Partition.astro';
+import Quorum from './scenes/Quorum.astro';
+import Recovery from './scenes/Recovery.astro';
+import ReferenceSystems from './scenes/ReferenceSystems.astro';
+import ReplicaLag from './scenes/ReplicaLag.astro';
+import RequestPath from './scenes/RequestPath.astro';
+import Saga from './scenes/Saga.astro';
+import SearchIndex from './scenes/SearchIndex.astro';
+import SignedUpload from './scenes/SignedUpload.astro';
+import SqlAndCache from './scenes/SqlAndCache.astro';
+import Stampede from './scenes/Stampede.astro';
+import StorageTrees from './scenes/StorageTrees.astro';
+import TokenBucket from './scenes/TokenBucket.astro';
+import Trace from './scenes/Trace.astro';
+
+interface Props {
+	id: string;
+}
+
+// Las páginas de catálogo no tienen diagrama.
+const scenes = new Map([
+	['fundamentos', Fundamentals],
+	['cuellos-de-botella', SqlAndCache],
+	['consistencia-e-invalidacion', DualWrite],
+	['concurrencia-y-reservas', DoubleBooking],
+	['asincronia-y-outbox', AsyncOutbox],
+	['idempotencia', Idempotency],
+	['resiliencia', Backoff],
+	['replicacion', ReplicaLag],
+	['cap-y-pacelc', Partition],
+	['sharding', HotShard],
+	['cache-stampede', Stampede],
+	['comunicacion-entre-servicios', ParallelCalls],
+	['saga', Saga],
+	['observabilidad', Trace],
+	['despliegues-seguros', Canary],
+	['expand-and-contract', ExpandContract],
+	['cqrs-y-cdc', SearchIndex],
+	['batch-y-backpressure', ConsumerLag],
+	['websockets', ChatRouting],
+	['ordenacion-y-relojes', ClockSkew],
+	['monolitos-y-ddd', Monoliths],
+	['redes', RequestPath],
+	['apis', Pagination],
+	['bases-de-datos', StorageTrees],
+	['consenso', Quorum],
+	['seguridad', TokenBucket],
+	['almacenamiento', SignedUpload],
+	['disaster-recovery', Recovery],
+	['cloud-y-contenedores', Kubernetes],
+	['datos-y-analitica', Analytics],
+	['capacidad-y-costes', LittlesLaw],
+	['metodologia', ReferenceSystems],
+]);
+
+const LessonDiagram = scenes.get(Astro.props.id);
+---
+
+{
+	LessonDiagram && (
+		<div class="mt-16">
+			<LessonDiagram />
+		</div>
+	)
+}

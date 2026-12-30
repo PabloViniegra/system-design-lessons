@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	label: string;
+	lessons: CollectionEntry<'lessons'>[];
+	current: string;
+}
+
+const { label, lessons, current } = Astro.props;
+---
+
+<nav aria-label={label} class="sticky bottom-0 flex bg-void font-pixel text-label">
+	<a href="/" class="shrink-0 py-4 pr-8 pl-6 -outline-offset-4 hover:text-bone md:pl-16">índice</a>
+	<ol class="flex min-w-0 grow gap-8 overflow-x-auto pr-8" data-lesson-list>
+		{
+			lessons.map(({ id, data }) => (
+				<li class="shrink-0">
+					<a
+						href={`/${id}/`}
+						aria-current={id === current ? 'page' : undefined}
+						class="block py-4 text-ash -outline-offset-4 hover:text-ivory aria-[current=page]:text-signal"
+					>
+						{data.order} {data.title}
+					</a>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<script>
+	const list = document.querySelector<HTMLElement>('[data-lesson-list]');
+	const current = list?.querySelector<HTMLElement>('[aria-current]');
+
+	if (list && current) {
+		// Los anchos cambian al cargar la fuente pixel.
+		document.fonts.ready.then(() => {
+			list.scrollLeft = current.offsetLeft - list.offsetLeft;
+		});
+	}
+
+	// El navegador no desplaza la lista si el enlace enfocado ya asoma en parte.
+	list?.addEventListener('focusin', ({ target }) => {
+		if (target instanceof HTMLElement && target.matches(':focus-visible')) {
+			list.scrollLeft = target.offsetLeft - list.offsetLeft;
+		}
+	});
+</script>

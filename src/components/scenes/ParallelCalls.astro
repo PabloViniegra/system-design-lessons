@@ -1,0 +1,68 @@
+---
+import Compare from '../Compare.astro';
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+
+const calls = [
+	{ label: 'Product', ms: 80 },
+	{ label: 'Inventory', ms: 120 },
+	{ label: 'Reviews', ms: 200 },
+	{ label: 'Recommendations', ms: 300 },
+];
+
+const MS_PER_DOT = 5;
+let elapsed = 0;
+
+const sequential = calls.map((call) => {
+	const start = elapsed;
+
+	elapsed += call.ms;
+
+	return { ...call, start };
+});
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="En fila o a la vez"
+		legend="1 punto = 5 ms. En ámbar, la llamada más lenta. Escenario ilustrativo."
+		caption="En secuencia, cada servicio espera al anterior y la página tarda 700 ms. En paralelo tarda lo que la llamada más lenta: 300 ms."
+	>
+		<Compare>
+			<Variant title="secuencial, 700 ms">
+				{
+					sequential.map(({ label, ms, start }) => (
+						<Measure
+							label={label}
+							value={`${ms} ms`}
+							segments={[{ start: start / MS_PER_DOT, count: ms / MS_PER_DOT, plane: ms === 300 ? 'signal' : 'front' }]}
+						/>
+					))
+				}
+			</Variant>
+			<Variant title="paralelo, 300 ms">
+				{
+					calls.map(({ label, ms }) => (
+						<Measure
+							label={label}
+							value={`${ms} ms`}
+							segments={[{ count: ms / MS_PER_DOT, plane: ms === 300 ? 'signal' : 'front' }]}
+						/>
+					))
+				}
+			</Variant>
+		</Compare>
+	</Scene>
+
+	<Scene
+		title="Cambiar el protocolo o cambiar el flujo"
+		legend="1 punto = 5 ms. Supone que gRPC mejora un 20 %."
+		caption="Pasar a gRPC sin tocar la secuencia deja la página en 560 ms. Mantener REST y llamar en paralelo la deja en 300 ms. Con ambos cambios, 240 ms."
+	>
+		<Measure label="REST secuencial" value="700 ms" segments={[{ count: 140 }]} />
+		<Measure label="gRPC secuencial" value="560 ms" segments={[{ count: 112 }]} />
+		<Measure label="REST paralelo" value="300 ms" segments={[{ count: 60, plane: 'signal' }]} />
+		<Measure label="gRPC paralelo" value="240 ms" segments={[{ count: 48 }]} />
+	</Scene>
+</div>

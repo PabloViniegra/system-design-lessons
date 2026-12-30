@@ -1,0 +1,18 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="La tabla customers, paso a paso"
+	caption="Primero se añaden first_name y last_name sin quitar full_name. Después se sincronizan las escrituras, se rellenan los datos históricos por lotes y se validan. full_name se elimina al final, cuando nadie depende de ella y se ha cerrado la ventana de rollback."
+>
+	<Flow
+		steps={[
+			{ kind: 'database', label: '1 expandir', note: 'full_name, first_name y last_name', state: { kind: 'success', label: 'v1 sigue igual' } },
+			{ kind: 'database', label: '2 sincronizar', note: 'Cada escritura cubre ambos formatos', state: { kind: 'success', label: 'v1 y v2' } },
+			{ kind: 'database', label: '3 backfill', note: 'Datos históricos, por lotes', state: { kind: 'success', label: 'v1 y v2' } },
+			{ kind: 'database', label: '4 contraer', note: 'Solo first_name y last_name', focus: true, state: { kind: 'failure', label: 'v1 ya no sirve' } },
+		]}
+	/>
+</Scene>

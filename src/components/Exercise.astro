@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import State from './State.astro';
+
+interface Props {
+	exercise: NonNullable<CollectionEntry<'lessons'>['data']['exercise']>;
+}
+
+const { exercise } = Astro.props;
+---
+
+<section class="max-w-reading">
+	<h2 class="font-pixel text-label-lg">El ejercicio</h2>
+	<p class="mt-4">{exercise.statement}</p>
+	<ol class="mt-8 flex flex-col gap-4">
+		{
+			exercise.options.map(({ id, text, verdict, chosen }) => (
+				<li class="flex gap-4">
+					<span class="w-6 shrink-0 font-pixel text-label">{id}</span>
+					<div>
+						<p class:list={[!verdict && 'text-bone']}>{text}</p>
+						{verdict && <State kind="success" label={verdict} />}
+						{chosen && <p class="font-medium">Respuesta de Pablo</p>}
+					</div>
+				</li>
+			))
+		}
+	</ol>
+	<h3 class="mt-8 font-pixel text-label text-bone">Lo que respondió Pablo</h3>
+	<blockquote class="mt-2">«{exercise.answer}»</blockquote>
+</section>

@@ -1,0 +1,40 @@
+---
+import Flow from '../Flow.astro';
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Cada reintento espera más"
+		legend="1 punto = 1 segundo de espera. En ámbar, el momento de cada intento."
+		caption="El primer reintento llega tras 1 segundo y los siguientes tras 2, 4, 8 y 16. El dibujo no incluye jitter: con él, cada worker esperaría un tiempo aleatorio dentro de ese margen para no coincidir con los demás."
+	>
+		<Measure
+			label="exponential backoff"
+			value="1, 2, 4, 8, 16 s"
+			rows={1}
+			segments={[
+				{ start: 0, count: 32, plane: 'mid' },
+				{ start: 0, count: 2, plane: 'signal' },
+				{ start: 3, count: 1, plane: 'signal' },
+				{ start: 7, count: 1, plane: 'signal' },
+				{ start: 15, count: 1, plane: 'signal' },
+				{ start: 31, count: 1, plane: 'signal' },
+			]}
+		/>
+	</Scene>
+
+	<Scene
+		title="Circuit Breaker"
+		caption="Cerrado, deja pasar las peticiones y cuenta errores. Abierto, las bloquea durante un tiempo. Semiabierto, permite unas pocas de prueba: si la dependencia se ha recuperado, vuelve a cerrarse."
+	>
+		<Flow
+			steps={[
+				{ kind: 'service', label: 'closed', note: 'Cuenta errores', state: { kind: 'success', label: 'pasan' } },
+				{ kind: 'service', label: 'open', note: 'La dependencia descansa', focus: true, state: { kind: 'failure', label: 'bloqueadas' } },
+				{ kind: 'service', label: 'half-open', note: 'Peticiones limitadas', state: { kind: 'wait', label: 'a prueba' } },
+			]}
+		/>
+	</Scene>
+</div>

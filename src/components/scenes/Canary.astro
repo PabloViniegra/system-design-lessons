@@ -1,0 +1,32 @@
+---
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+
+const FAILURE_RATE = 0.2;
+const stages = [5, 25, 50, 100];
+---
+
+<Scene
+	title="Cuántos ven el fallo"
+	legend="1 punto = 1 % del tráfico. En ámbar, las peticiones que fallan; en marfil, el resto de las que van a v2; en gris, las que siguen en v1."
+	caption="v2 falla en el 20 % de sus peticiones. Con un 5 % del tráfico en v2, falla el 1 % del total, siempre que v1 no falle. Con el 100 %, falla el 20 %. Por eso se sube por etapas y se vuelve a v1 si las métricas empeoran."
+>
+	{
+		stages.map((share) => {
+			const failing = share * FAILURE_RATE;
+
+			return (
+				<Measure
+					label={`${share} % en v2`}
+					value={`falla el ${failing} % del total`}
+					segments={[
+						{ count: failing, plane: 'signal' },
+						{ count: share - failing },
+						{ count: 100 - share, plane: 'mid' },
+					]}
+					traffic
+				/>
+			);
+		})
+	}
+</Scene>

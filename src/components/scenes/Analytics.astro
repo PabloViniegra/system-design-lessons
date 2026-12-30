@@ -1,0 +1,19 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="Del pedido al dashboard"
+	caption="PostgreSQL atiende las transacciones. CDC o ETL sacan los cambios, Kafka o Pub/Sub los transportan y BigQuery los agrega para los dashboards. Así los informes no compiten con los pedidos."
+>
+	<Flow
+		steps={[
+			{ kind: 'database', label: 'PostgreSQL', note: 'OLTP: pedidos, usuarios, pagos' },
+			{ kind: 'service', label: 'CDC / ETL' },
+			{ kind: 'queue', label: 'Kafka / Pub/Sub' },
+			{ kind: 'database', label: 'BigQuery', note: 'OLAP: agregaciones y tendencias', focus: true },
+			{ kind: 'client', label: 'dashboards' },
+		]}
+	/>
+</Scene>

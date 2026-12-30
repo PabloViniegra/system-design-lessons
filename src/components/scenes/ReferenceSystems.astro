@@ -1,0 +1,68 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Sistema de reservas (Nerenails)"
+		caption="El frontend llama a Cloud Run, que guarda la reserva y el evento en Cloud SQL y los archivos en Cloud Storage. Un relay publica el evento en Pub/Sub y un worker envía el correo. Aplica unicidad de slot, transacciones, Outbox e idempotencia."
+	>
+		<Flow
+			steps={[
+				{ kind: 'client', label: 'Vue / React' },
+				{ kind: 'service', label: 'Cloud Run', note: 'Los archivos van a Cloud Storage' },
+				{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true },
+				{ kind: 'service', label: 'relay' },
+				{ kind: 'queue', label: 'Pub/Sub' },
+				{ kind: 'service', label: 'email worker' },
+			]}
+		/>
+	</Scene>
+	<Scene
+		title="Comercio electrónico"
+		caption="El frontend, detrás de una CDN, entra por un API Gateway o BFF. Catálogo, pedidos, pagos e inventario tienen cada uno su base de datos, y un broker lleva los eventos a buscador, correo y analítica. Aplica Saga, CQRS, caché, API Gateway, eventos y persistencia políglota. Para una tienda pequeña, el PDF propone un monolito modular."
+	>
+		<Flow
+			steps={[
+				{ kind: 'client', label: 'frontend + CDN' },
+				{ kind: 'service', label: 'gateway / BFF' },
+				{ kind: 'service', label: 'servicios', note: 'Catálogo, pedidos, pagos e inventario', focus: true },
+				{ kind: 'database', label: 'una DB por servicio' },
+				{ kind: 'queue', label: 'event broker', note: 'Buscador, email y analítica' },
+			]}
+		/>
+	</Scene>
+	<Scene
+		title="Streaming de vídeo"
+		caption="El vídeo se sube a Object Storage y entra en una cola. Los workers lo transcodifican, guardan el resultado y la CDN lo sirve con HLS o DASH. Los workers se escalan aparte."
+	>
+		<Flow
+			steps={[
+				{ kind: 'client', label: 'subida' },
+				{ kind: 'storage', label: 'object storage' },
+				{ kind: 'queue', label: 'cola' },
+				{ kind: 'service', label: 'transcoding', note: 'Workers escalables', focus: true },
+				{ kind: 'storage', label: 'storage de salida' },
+				{ kind: 'external', label: 'CDN' },
+				{ kind: 'client', label: 'usuarios' },
+			]}
+		/>
+	</Scene>
+	<Scene
+		title="Editor colaborativo"
+		caption="Los editores se conectan por WebSocket al servicio de colaboración, que guarda la presencia en Redis, los metadatos en PostgreSQL y los snapshots en Storage. Los cambios concurrentes se resuelven con CRDT u OT."
+	>
+		<Flow
+			steps={[
+				{ kind: 'client', label: 'editores A, B y C' },
+				{ kind: 'service', label: 'collaboration', note: 'WebSockets, con CRDT u OT', focus: true },
+				[
+					{ kind: 'cache', label: 'Redis', note: 'Presencia' },
+					{ kind: 'database', label: 'PostgreSQL', note: 'Metadatos' },
+					{ kind: 'storage', label: 'Storage', note: 'Snapshots' },
+				],
+			]}
+		/>
+	</Scene>
+</div>

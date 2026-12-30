@@ -1,0 +1,23 @@
+---
+interface Props {
+	label: string;
+	min: number;
+	max: number;
+	step: number;
+	value: number;
+}
+
+const { label, min, max, step, value } = Astro.props;
+---
+
+<label class="block max-w-3xl">
+	<span class="font-pixel text-label">{label}</span>
+	<input
+		type="range"
+		min={min}
+		max={max}
+		step={step}
+		value={value}
+		class="mt-2 block h-8 w-full cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-signal [&::-moz-range-track]:h-cell [&::-moz-range-track]:bg-dust-mid [&::-webkit-slider-runnable-track]:h-cell [&::-webkit-slider-runnable-track]:bg-dust-mid [&::-webkit-slider-thumb]:-mt-2 [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-signal"
+	/>
+</label>

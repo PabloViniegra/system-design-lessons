@@ -1,0 +1,21 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="De la URL a la respuesta"
+	caption="El nombre se resuelve por DNS y se abre una conexión protegida con TLS. La petición puede pasar por CDN y WAF, balanceador y API Gateway antes de llegar al backend y a la base de datos. No todos los sistemas necesitan todas las capas."
+>
+	<Flow
+		steps={[
+			{ kind: 'client', label: 'cliente' },
+			{ kind: 'external', label: 'DNS', note: 'Resuelve el nombre' },
+			{ kind: 'external', label: 'CDN / WAF', note: 'Entrega lo cacheado y filtra tráfico' },
+			{ kind: 'service', label: 'load balancer', note: 'Distribuye' },
+			{ kind: 'service', label: 'API gateway', note: 'Enruta y aplica políticas' },
+			{ kind: 'service', label: 'backend', note: 'Procesa el negocio' },
+			{ kind: 'database', label: 'base de datos', note: 'Almacena' },
+		]}
+	/>
+</Scene>

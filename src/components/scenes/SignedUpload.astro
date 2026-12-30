@@ -1,0 +1,46 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="El archivo no pasa por el backend"
+	caption="El frontend pide permiso y el backend responde con una URL firmada y limitada. Con ella, el frontend sube el archivo directamente al Object Storage. Después, el backend verifica la subida y guarda los metadatos. El cliente lo descarga por CDN o con acceso autorizado."
+>
+	<Compare>
+		<Variant title="1 pedir permiso">
+			<Flow
+				steps={[
+					{ kind: 'client', label: 'frontend' },
+					{ kind: 'service', label: 'backend', note: 'Devuelve una URL firmada' },
+				]}
+			/>
+		</Variant>
+		<Variant title="2 subir directo">
+			<Flow
+				steps={[
+					{ kind: 'client', label: 'frontend' },
+					{ kind: 'storage', label: 'object storage', note: 'Recibe el archivo', focus: true },
+				]}
+			/>
+		</Variant>
+		<Variant title="3 verificar y guardar">
+			<Flow
+				steps={[
+					{ kind: 'service', label: 'backend', note: 'Verifica la subida' },
+					{ kind: 'database', label: 'base de datos', note: 'Guarda los metadatos' },
+				]}
+			/>
+		</Variant>
+		<Variant title="4 descargar">
+			<Flow
+				steps={[
+					{ kind: 'external', label: 'CDN', note: 'O acceso autorizado' },
+					{ kind: 'client', label: 'cliente' },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

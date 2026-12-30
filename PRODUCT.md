@@ -33,7 +33,7 @@ Parte de los ejercicios que Pablo resolvió: enunciado, opciones, su respuesta, 
 
 ## Capabilities and Constraints
 
-- Estado actual: layout base y una portada con título y descripción. Las lecciones visuales no están construidas.
+- Estado actual: portada con índice y una ruta por entrada (`/[id]/`): fundamentos, 19 lecciones, arquitectura y referencia.
 - Salida estática con Astro, Tailwind CSS y TypeScript, sin framework de UI.
 - Interfaz en español. Se mantienen en inglés los términos técnicos que el PDF deja en inglés (Cache-Aside, Outbox, Singleflight).
 - El contenido se puede condensar, pero no se inventan cifras, ejemplos ni conclusiones. Se conservan los matices ("suele", "si procede").
@@ -41,8 +41,6 @@ Parte de los ejercicios que Pablo resolvió: enunciado, opciones, su respuesta, 
 
 Decisiones abiertas:
 
-- Una sola página o una ruta por lección.
-- Qué lecciones se construyen primero.
 - Si hace falta búsqueda, seguimiento del progreso o autoevaluación.
 
 ## Brand Commitments

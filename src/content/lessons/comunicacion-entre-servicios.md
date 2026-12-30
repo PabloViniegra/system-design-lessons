@@ -1,0 +1,62 @@
+---
+title: Comunicación entre servicios y latencia
+part: lecciones
+order: 11
+pages: 14-15
+summary: Cuatro servicios independientes se llaman en fila, y si falla el último cae toda la página.
+exercise:
+  statement: 'Página de producto: Product Service 80 ms, Inventory 120 ms, Reviews 200 ms, Recommendations 300 ms. Todos son independientes. Total secuencial 700 ms y, si falla recomendaciones, error 500 de toda la página.'
+  options:
+    - { id: A, text: Sustituir REST por gRPC., chosen: true }
+    - { id: B, text: Ejecutar llamadas en paralelo., verdict: prioritaria }
+    - { id: C, text: Timeouts y respuestas parciales para servicios no críticos., verdict: prioritaria }
+    - { id: D, text: Kafka para todas las comunicaciones. }
+    - { id: E, text: Backend For Frontend (BFF)., verdict: centraliza la composición }
+    - { id: F, text: Fusionar microservicios. }
+  answer: Yo iria por la A, usar gRPC
+keyLesson: Optimizar el protocolo no sustituye a optimizar el flujo de comunicación.
+---
+
+## La solución
+
+A puede optimizar la serialización y la red con HTTP/2 y Protobuf, pero las llamadas siguen en fila y los fallos se siguen propagando. Primero van B y C.
+
+```python
+import asyncio
+
+async def optional_call(operation, timeout=0.25):
+    try:
+        return await asyncio.wait_for(operation, timeout)
+    except (TimeoutError, ConnectionError):
+        return None
+
+async def get_product_page(product_id):
+    product, stock, reviews, recommendations = (
+        await asyncio.gather(
+            product_service.get(product_id),
+            inventory_service.get(product_id),
+            optional_call(reviews_service.get(product_id)),
+            optional_call(recommendations_service.get(product_id))
+        )
+    )
+    return {"product": product, "stock": stock,
+            "reviews": reviews,
+            "recommendations": recommendations}
+```
+
+Si fallan las reseñas o las recomendaciones, la página sale sin ellas. En producción también hacen falta timeouts en los servicios críticos, excepciones específicas y trazas.
+
+Con un BFF, Vue habla REST/JSON con el BFF y este llama por gRPC en paralelo a los servicios internos.
+
+## Qué usar para cada comunicación
+
+| Tecnología | Uso |
+| --- | --- |
+| REST | APIs públicas web |
+| gRPC | RPC y streaming interno |
+| WebSocket | Bidireccional persistente |
+| SSE | Eventos servidor → cliente |
+| Webhook | Callback HTTP |
+| RabbitMQ | Tareas y mensajes |
+| Kafka | Event streaming persistente |
+| Pub/Sub | Distribución de eventos |

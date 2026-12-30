@@ -1,0 +1,32 @@
+---
+interface Props {
+	/** Una cadena por fila: `#` marfil, `o` señal, `-` ceniza; el resto, vacío. */
+	rows: string[];
+}
+
+const { rows } = Astro.props;
+const width = Math.max(...rows.map((row) => row.length));
+
+const inks = [
+	{ mark: '#', fill: 'fill-ivory' },
+	{ mark: 'o', fill: 'fill-signal' },
+	{ mark: '-', fill: 'fill-dust-mid' },
+];
+
+function cells(mark: string) {
+	return rows
+		.flatMap((row, y) => [...row].map((cell, x) => (cell === mark ? `M${x} ${y}h1v1h-1z` : '')))
+		.join('');
+}
+---
+
+<svg
+	aria-hidden="true"
+	viewBox={`0 0 ${width} ${rows.length}`}
+	width={width * 8}
+	height={rows.length * 8}
+	shape-rendering="crispEdges"
+	class="block h-auto max-w-full"
+>
+	{inks.map(({ mark, fill }) => <path d={cells(mark)} class={fill} />)}
+</svg>

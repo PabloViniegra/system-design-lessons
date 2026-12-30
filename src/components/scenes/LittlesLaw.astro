@@ -1,0 +1,31 @@
+---
+import Measure from '../Measure.astro';
+import Range from '../Range.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="Más lento es más gente dentro"
+	legend="1 punto = 2 peticiones simultáneas de media, con 1.000 peticiones por segundo en régimen estable."
+	caption="Según la Ley de Little, L = λ × W. Con 1.000 peticiones por segundo y 0,2 segundos de tiempo medio, hay 200 peticiones simultáneas de media. Mueve el control: si el tiempo se duplica, también la concurrencia, aunque llegue el mismo tráfico."
+	simulation="little"
+>
+	<Range label="tiempo medio (ms)" min={50} max={600} step={50} value={200} />
+	<output class="font-pixel text-label" data-text="time">200 ms</output>
+	<Measure label="peticiones simultáneas" value="200" name="inside" rows={10} segments={[{ count: 100, plane: 'signal', name: 'inside' }]} traffic />
+</Scene>
+
+<script>
+	import { formatNumber, getSimulation } from '../../lib/simulation';
+
+	const REQUESTS_PER_SECOND = 1000;
+	const simulation = getSimulation('little');
+
+	simulation.onRange((milliseconds) => {
+		const inside = (REQUESTS_PER_SECOND * milliseconds) / 1000;
+
+		simulation.setText('time', `${milliseconds} ms`);
+		simulation.setText('inside', formatNumber(inside));
+		simulation.setDots('inside', 0, inside / 2, 10, true);
+	});
+</script>

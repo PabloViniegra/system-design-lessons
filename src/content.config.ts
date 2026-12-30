@@ -1,0 +1,31 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const lessons = defineCollection({
+	loader: glob({ base: './src/content/lessons', pattern: '*.md' }),
+	schema: z.object({
+		title: z.string(),
+		part: z.enum(['lecciones', 'arquitectura', 'referencia']),
+		order: z.number().int(),
+		pages: z.string(),
+		summary: z.string(),
+		exercise: z
+			.object({
+				statement: z.string(),
+				options: z.array(
+					z.object({
+						id: z.string(),
+						text: z.string(),
+						verdict: z.string().optional(),
+						chosen: z.boolean().default(false),
+					}),
+				),
+				answer: z.string(),
+			})
+			.optional(),
+		keyLesson: z.string().optional(),
+	}),
+});
+
+export const collections = { lessons };

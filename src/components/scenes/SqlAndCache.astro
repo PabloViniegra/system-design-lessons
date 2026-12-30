@@ -1,0 +1,47 @@
+---
+import Measure from '../Measure.astro';
+import Range from '../Range.astro';
+import Scene from '../Scene.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Primero, la consulta"
+		legend="1 punto = 2 ms. En ámbar, el tiempo de SQL. Escenario ilustrativo."
+		caption="De los 200 ms de la petición, 150 son SQL. Si la consulta baja a 30 ms, la petición se queda en 80 ms sin tocar la infraestructura."
+	>
+		<Measure label="antes" value="200 ms" segments={[{ count: 25 }, { count: 75, plane: 'signal' }]} />
+		<Measure label="después" value="80 ms" segments={[{ count: 25 }, { count: 15, plane: 'signal' }]} />
+	</Scene>
+
+	<Scene
+		title="Después, la caché"
+		legend="1 punto = 10 operaciones por segundo, de un total de 1.000 RPS con un 90 % de lecturas."
+		caption="Con un 80 % de aciertos, Redis resuelve 720 lecturas por segundo y a SQL llegan 280 operaciones: 180 lecturas falladas y 100 escrituras. Mueve el control para ver que las escrituras siguen llegando a SQL aunque todas las lecturas acierten."
+		simulation="cache"
+	>
+		<Range label="aciertos de caché (%)" min={0} max={100} step={10} value={80} />
+		<output class="font-pixel text-label" data-text="hits">80 % de aciertos</output>
+		<Measure label="llegan a SQL" value="280/s" name="sql" segments={[{ count: 28, plane: 'signal', name: 'sql' }]} traffic />
+		<Measure label="resuelve Redis" value="720/s" name="redis" segments={[{ count: 72, plane: 'mid', name: 'redis' }]} traffic />
+	</Scene>
+</div>
+
+<script>
+	import { formatNumber, getSimulation } from '../../lib/simulation';
+
+	const READS = 900;
+	const WRITES = 100;
+	const simulation = getSimulation('cache');
+
+	simulation.onRange((hitRate) => {
+		const cached = (READS * hitRate) / 100;
+		const sql = READS - cached + WRITES;
+
+		simulation.setText('hits', `${hitRate} % de aciertos`);
+		simulation.setText('sql', `${formatNumber(sql)}/s`);
+		simulation.setText('redis', `${formatNumber(cached)}/s`);
+		simulation.setDots('sql', 0, Math.round(sql / 10), 5, true);
+		simulation.setDots('redis', 0, Math.round(cached / 10), 5, true);
+	});
+</script>

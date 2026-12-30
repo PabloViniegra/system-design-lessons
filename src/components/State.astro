@@ -1,0 +1,25 @@
+---
+export type StateKind = 'success' | 'wait' | 'failure';
+
+interface Props {
+	kind: StateKind;
+	label: string;
+}
+
+const { kind, label } = Astro.props;
+---
+
+{
+	kind === 'failure' ? (
+		<span class="inline-block bg-ivory px-cell font-pixel text-label text-void">{label}</span>
+	) : (
+		<span class="inline-flex items-baseline gap-2 font-pixel text-label">
+			<span aria-hidden="true" class:list={['flex shrink-0', kind === 'wait' && 'gap-cell']}>
+				<span class="size-cell bg-ivory" />
+				<span class="size-cell bg-ivory" />
+				<span class="size-cell bg-ivory" />
+			</span>
+			{label}
+		</span>
+	)
+}

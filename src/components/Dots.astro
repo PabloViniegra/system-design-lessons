@@ -1,0 +1,64 @@
+---
+import { dotPath, PITCH } from '../lib/dots';
+
+type Plane = 'signal' | 'front' | 'mid' | 'far';
+
+export interface Segment {
+	count: number;
+	/** Posición del primer punto. Por defecto, a continuación del tramo anterior. */
+	start?: number;
+	plane?: Plane;
+	/** Nombre con el que una simulación actualiza este tramo. */
+	name?: string;
+}
+
+interface Props {
+	segments: Segment[];
+	rows?: number;
+	/** Tráfico: puntos dispersos y planos traseros con deriva. */
+	traffic?: boolean;
+}
+
+const COLUMNS = 33;
+const { segments, rows = 5, traffic = false } = Astro.props;
+
+const planes: Record<Plane, string> = {
+	signal: 'stroke-signal stroke-dot-front',
+	front: 'stroke-ivory stroke-dot-front',
+	mid: 'stroke-dust-mid stroke-dot-mid',
+	far: 'stroke-dust-far stroke-dot-far',
+};
+
+const drifts: Record<Plane, string> = {
+	signal: '',
+	front: '',
+	mid: 'motion-safe:in-data-[drift=on]:animate-drift-mid group-focus-within:paused',
+	far: 'motion-safe:in-data-[drift=on]:animate-drift-far group-focus-within:paused',
+};
+
+let next = 0;
+
+const paths = segments.map(({ count, start = next, plane = 'front', name }) => {
+	next = start + count;
+
+	return { d: dotPath(start, count, rows, traffic), plane, name };
+});
+---
+
+<svg
+	aria-hidden="true"
+	viewBox={`0 0 ${COLUMNS * PITCH} ${rows * PITCH}`}
+	class="block h-auto w-full max-w-3xl overflow-visible fill-none"
+	stroke-linecap="round"
+>
+	{
+		paths.map(({ d, plane, name }) => (
+			<path
+				d={d}
+				data-dots={name}
+				data-drifts={traffic && drifts[plane] !== '' ? '' : undefined}
+				class:list={[planes[plane], traffic && drifts[plane]]}
+			/>
+		))
+	}
+</svg>

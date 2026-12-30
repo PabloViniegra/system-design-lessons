@@ -5,9 +5,9 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-14151A?logo=bun&logoColor=white)
 
-A static landing page for teaching system design visually. It is based on study notes covering topics such as caching, consistency, concurrency, resilience, sharding and observability. The site and the notes are in Spanish.
+A static site for teaching system design visually. It is based on study notes covering topics such as caching, consistency, concurrency, resilience, sharding and observability. The site and the notes are in Spanish.
 
-**Status:** early development. The project setup and base layout are in place; the visual lessons are not built yet.
+**Status:** the fundamentals, all 19 lessons and the architecture and reference sections each have their own page. Most pages open with a diagram, and some diagrams are interactive.
 
 ## Lessons
 
@@ -39,18 +39,23 @@ The development server runs at `http://localhost:4321`.
 | `bun run build` | Build the static site into `dist/` |
 | `bun run preview` | Preview the production build locally |
 | `bun run lint` | Lint with Oxlint and the vendored anti-slop rules |
+| `bun run check` | Type-check with `astro check` |
 
 Use `bun run build`, not `bun build`, which runs Bun's own bundler.
 
 ## Project structure
 
 ```text
-docs/lessons/   Source study notes (PDF)
-public/         Files served as they are
-src/layouts/    Base layout, which loads the global styles
-src/pages/      Routes
-src/styles/     Tailwind CSS entry point
-tools/oxlint/   Vendored lint rules
+docs/lessons/           Source study notes (PDF)
+public/                 Files served as they are
+src/components/         Shared visual primitives
+src/components/scenes/  One diagram per lesson
+src/content/lessons/    Lesson text (Markdown); the schema is in src/content.config.ts
+src/layouts/            Base layout, which loads the global styles
+src/lib/                Dot drawing, simulations and lesson ordering
+src/pages/              Home page and lesson route
+src/styles/             Tailwind CSS entry point
+tools/oxlint/           Vendored lint rules
 ```
 
 <!-- graphify:start -->

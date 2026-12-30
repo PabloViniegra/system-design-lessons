@@ -1,0 +1,36 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="Una cita, dos clientes"
+	caption="Si cada instancia comprueba y luego inserta, las dos pueden ver libre la cita de las 17:00 y crear dos reservas. Con UNIQUE sobre slot_id, PostgreSQL acepta una sola inserción; la otra petición recibe un 409."
+>
+	<Compare>
+		<Variant title="comprobar y después insertar">
+			<Flow
+				steps={[
+					[
+						{ kind: 'service', label: 'instancia 1', note: 'Ve libre las 17:00' },
+						{ kind: 'service', label: 'instancia 2', note: 'También, a la vez' },
+					],
+					{ kind: 'database', label: 'PostgreSQL', focus: true, state: { kind: 'failure', label: 'dos reservas' } },
+				]}
+			/>
+		</Variant>
+		<Variant title="UNIQUE (slot_id)">
+			<Flow
+				steps={[
+					[
+						{ kind: 'service', label: 'instancia 1', note: 'Inserta', state: { kind: 'success', label: 'reservada' } },
+						{ kind: 'service', label: 'instancia 2', note: 'Inserta', state: { kind: 'failure', label: '409 Conflict' } },
+					],
+					{ kind: 'database', label: 'PostgreSQL', focus: true, state: { kind: 'success', label: 'una reserva' } },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

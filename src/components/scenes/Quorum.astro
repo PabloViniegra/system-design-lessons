@@ -1,0 +1,71 @@
+---
+import Range from '../Range.astro';
+import Scene from '../Scene.astro';
+import State from '../State.astro';
+
+const clusters = [
+	{ size: 3, quorum: 2 },
+	{ size: 5, quorum: 3 },
+	{ size: 7, quorum: 4 },
+];
+---
+
+<Scene
+	title="Cuántos nodos pueden caer"
+	legend="Cada celda es un nodo: llena si responde, hueca si ha caído."
+	caption="El quorum es la mitad del clúster, redondeada hacia abajo, más uno. Con 3 nodos hacen falta 2 y se tolera una caída; con 5 hacen falta 3 y se toleran dos; con 7 hacen falta 4 y se toleran tres. Los nodos que quedan tienen que poder comunicarse."
+	simulation="quorum"
+>
+	<Range label="nodos caídos" min={0} max={3} step={1} value={1} />
+	<output class="font-pixel text-label" data-text="down">1 caído</output>
+	<ul class="flex flex-col gap-8">
+		{
+			clusters.map(({ size, quorum }) => (
+				<li data-quorum={quorum}>
+					<p class="font-pixel text-label">
+						{size} nodos <span class="text-bone">quorum {quorum}</span>
+					</p>
+					<div aria-hidden="true" class="mt-4 flex gap-cell">
+						{Array.from({ length: size }, (_, index) => (
+							<span
+								data-node
+								data-down={index === size - 1 ? '' : undefined}
+								class="flex size-6 items-center justify-center bg-ivory data-down:bg-dust-far"
+							>
+								<span class="hidden size-4 bg-void in-data-down:block" />
+							</span>
+						))}
+					</div>
+					<p class="mt-4" data-outcome="quorum">
+						<State kind="success" label="hay quorum" />
+					</p>
+					<p class="mt-4" data-outcome="lost" hidden>
+						<State kind="failure" label="sin quorum" />
+					</p>
+				</li>
+			))
+		}
+	</ul>
+</Scene>
+
+<script>
+	import { getSimulation } from '../../lib/simulation';
+
+	const simulation = getSimulation('quorum');
+
+	simulation.onRange((down) => {
+		simulation.setText('down', down === 1 ? '1 caído' : `${down} caídos`);
+
+		for (const cluster of simulation.root.querySelectorAll<HTMLElement>('[data-quorum]')) {
+			const nodes = [...cluster.querySelectorAll<HTMLElement>('[data-node]')];
+			const alive = nodes.length - down;
+			const hasQuorum = alive >= Number(cluster.dataset.quorum);
+
+			nodes.forEach((node, index) => node.toggleAttribute('data-down', index >= alive));
+
+			for (const outcome of cluster.querySelectorAll<HTMLElement>('[data-outcome]')) {
+				outcome.hidden = (outcome.dataset.outcome === 'quorum') !== hasQuorum;
+			}
+		}
+	});
+</script>

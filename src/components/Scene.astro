@@ -1,0 +1,21 @@
+---
+interface Props {
+	title: string;
+	/** Qué representa cada punto o celda. */
+	legend?: string;
+	/** Equivalente en texto de lo que muestra el diagrama. */
+	caption: string;
+	simulation?: string;
+}
+
+const { title, legend, caption, simulation } = Astro.props;
+---
+
+<figure aria-label={title} class="group" data-simulation={simulation}>
+	<h2 class="font-pixel text-label-lg">{title}</h2>
+	{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
+	<div class="mt-8 flex flex-col gap-8">
+		<slot />
+	</div>
+	<figcaption class="mt-8 max-w-reading">{caption}</figcaption>
+</figure>

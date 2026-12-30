@@ -1,0 +1,65 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+
+const documents = [
+	{ id: 1, name: 'Portátil gaming ASUS' },
+	{ id: 2, name: 'Portátil profesional Lenovo' },
+	{ id: 3, name: 'Monitor gaming Samsung' },
+];
+
+const terms = [
+	{ term: 'portátil', matches: [1, 2] },
+	{ term: 'gaming', matches: [1, 3] },
+	{ term: 'monitor', matches: [3] },
+	{ term: 'asus', matches: [1] },
+];
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Del término al documento"
+		legend="Cada número es un documento que contiene el término."
+		caption="Un índice invertido guarda, para cada término, los documentos donde aparece. Buscar «gaming» lleva a los documentos 1 y 3 sin recorrer las descripciones de todos los productos."
+	>
+		<div class="grid gap-16 md:grid-cols-2">
+			<dl class="flex flex-col gap-4 font-pixel text-label">
+				{
+					terms.map(({ term, matches }) => (
+						<div class="flex gap-8">
+							<dt class:list={['w-32', term === 'gaming' && 'text-signal']}>{term}</dt>
+							{matches.map((id) => (
+								<dd class="bg-ivory px-cell text-void">{id}</dd>
+							))}
+						</div>
+					))
+				}
+			</dl>
+			<ol class="flex flex-col gap-4">
+				{
+					documents.map(({ id, name }) => (
+						<li class="flex gap-4">
+							<span class="font-pixel text-label">{id}</span>
+							{name}
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</Scene>
+
+	<Scene
+		title="PostgreSQL manda, el índice sigue"
+		caption="Los productos se escriben en PostgreSQL. CDC u Outbox llevan cada cambio al broker y un consumidor actualiza Elasticsearch, que atiende las búsquedas. Si el índice se pierde, se reconstruye desde la fuente de verdad."
+	>
+		<Flow
+			steps={[
+				{ kind: 'database', label: 'PostgreSQL', note: 'Fuente de verdad', focus: true },
+				{ kind: 'service', label: 'CDC / Outbox', note: 'Detecta el cambio' },
+				{ kind: 'queue', label: 'broker' },
+				{ kind: 'database', label: 'Elasticsearch', note: 'Índice reconstruible' },
+				{ kind: 'client', label: 'búsqueda' },
+			]}
+		/>
+	</Scene>
+</div>

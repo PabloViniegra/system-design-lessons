@@ -1,0 +1,30 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="Dos escrituras, dos verdades"
+	caption="Al escribir en los dos sitios, PostgreSQL puede confirmar 150 € y Redis fallar: los clientes siguen viendo 100 €. Si se borra la clave después de confirmar en SQL, la siguiente lectura no encuentra nada en Redis y recupera los 150 €. El borrado también puede fallar."
+>
+	<Compare>
+		<Variant title="actualizar ambos">
+			<Flow
+				steps={[
+					{ kind: 'database', label: 'PostgreSQL', note: '150 €', state: { kind: 'success', label: 'confirma' } },
+					{ kind: 'cache', label: 'Redis', note: 'Sigue en 100 €', focus: true, broken: true, state: { kind: 'failure', label: 'no se entera' } },
+				]}
+			/>
+		</Variant>
+		<Variant title="borrar la clave">
+			<Flow
+				steps={[
+					{ kind: 'database', label: 'PostgreSQL', note: '150 €', state: { kind: 'success', label: 'confirma' } },
+					{ kind: 'cache', label: 'Redis', note: 'La próxima lectura trae 150 € desde SQL', focus: true, state: { kind: 'wait', label: 'clave vacía' } },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

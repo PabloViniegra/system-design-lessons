@@ -1,0 +1,33 @@
+<button
+	type="button"
+	hidden
+	data-drift-toggle
+	class="cursor-pointer font-pixel text-label text-ash hover:text-ivory motion-reduce:hidden"
+>
+	parar movimiento
+</button>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-drift-toggle]');
+
+	function setDrift(isOn: boolean) {
+		document.documentElement.dataset.drift = isOn ? 'on' : 'off';
+
+		if (button) {
+			button.textContent = isOn ? 'parar movimiento' : 'reanudar movimiento';
+		}
+	}
+
+	// Sin puntos con deriva no hay nada que parar.
+	if (button && document.querySelector('[data-drifts]')) {
+		button.hidden = false;
+		setDrift(localStorage.getItem('drift') !== 'off');
+
+		button.addEventListener('click', () => {
+			const isOn = document.documentElement.dataset.drift !== 'on';
+
+			localStorage.setItem('drift', isOn ? 'on' : 'off');
+			setDrift(isOn);
+		});
+	}
+</script>

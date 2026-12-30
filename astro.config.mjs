@@ -27,6 +27,9 @@ export default defineConfig({
       fallbacks: ['monospace']
     }
   ],
+  markdown: {
+    shikiConfig: { theme: 'css-variables' }
+  },
   vite: {
     plugins: [tailwindcss()]
   }

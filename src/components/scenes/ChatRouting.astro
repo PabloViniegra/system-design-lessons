@@ -1,0 +1,20 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="El socket está en otra instancia"
+	caption="A está conectado al backend 1 y B al 4. El backend 1 guarda el mensaje en PostgreSQL y publica en el canal de B. El backend 4, suscrito a ese canal, lo entrega por su WebSocket. Si B estaba desconectado, Redis no guarda nada: al volver, recupera el historial de PostgreSQL."
+>
+	<Flow
+		steps={[
+			{ kind: 'client', label: 'usuario A' },
+			{ kind: 'service', label: 'backend 1', note: 'No tiene el socket de B' },
+			{ kind: 'database', label: 'PostgreSQL', note: 'Mensaje e historial', state: { kind: 'success', label: 'persistido' } },
+			{ kind: 'queue', label: 'Redis Pub/Sub', note: 'Canal de B, sin persistencia', focus: true },
+			{ kind: 'service', label: 'backend 4', note: 'Tiene el socket de B' },
+			{ kind: 'client', label: 'usuario B', state: { kind: 'success', label: 'recibido' } },
+		]}
+	/>
+</Scene>

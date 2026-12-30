@@ -1,0 +1,18 @@
+---
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="Una petición dentro de Kubernetes"
+	caption="El tráfico entra por Ingress o Gateway y llega a un Service, que da un acceso estable aunque cambien los Pods. El Deployment declara las réplicas y su rollout; el HPA ajusta cuántas hay."
+>
+	<Flow
+		steps={[
+			{ kind: 'client', label: 'cliente' },
+			{ kind: 'service', label: 'Ingress / Gateway', note: 'Tráfico entrante' },
+			{ kind: 'service', label: 'Service', note: 'Acceso estable' },
+			{ kind: 'service', label: 'Pods', note: 'Réplicas del Deployment, escaladas por el HPA', focus: true },
+		]}
+	/>
+</Scene>

@@ -1,0 +1,39 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Pixels from '../Pixels.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="Dos formas de guardar en disco"
+	legend="En el árbol, cada grupo de celdas es un nodo. En ámbar, el camino de una búsqueda."
+	caption="Un B-Tree se mantiene equilibrado y llega a cualquier clave bajando unos pocos niveles; también sirve para rangos. Un LSM Tree acumula escrituras en memoria (MemTable), las vuelca a SSTables y las compacta por niveles, lo que favorece cargas con muchas escrituras."
+>
+	<Compare>
+		<Variant title="B-Tree">
+			<Pixels
+				rows={[
+					'............ooo............',
+					'............ooo............',
+					'...........................',
+					'...###......ooo......###...',
+					'...###......ooo......###...',
+					'...........................',
+					'###...###.###.ooo.###...###',
+					'###...###.###.ooo.###...###',
+				]}
+			/>
+		</Variant>
+		<Variant title="LSM Tree">
+			<Flow
+				steps={[
+					{ kind: 'cache', label: 'MemTable', note: 'Escrituras en memoria' },
+					{ kind: 'storage', label: 'SSTables', note: 'Ficheros por niveles' },
+					{ kind: 'storage', label: 'compactación', note: 'Fusiona niveles' },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

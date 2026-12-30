@@ -1,0 +1,60 @@
+---
+import Glyph, { type GlyphKind } from './Glyph.astro';
+import State, { type StateKind } from './State.astro';
+
+interface Step {
+	kind: GlyphKind;
+	label: string;
+	note?: string;
+	state?: { kind: StateKind; label: string };
+	focus?: boolean;
+	/** El tramo que llega hasta este paso está cortado. */
+	broken?: boolean;
+}
+
+interface Props {
+	/** Un grupo reúne pasos en paralelo: comparten la flecha de entrada y la de salida. */
+	steps: (Step | Step[])[];
+}
+
+const { steps } = Astro.props;
+const stages = steps.map((step) => (Array.isArray(step) ? step : [step]));
+const centered = steps.some(Array.isArray) && 'md:items-center';
+---
+
+<ol class:list={['flex flex-col md:flex-row md:flex-wrap md:gap-y-8', centered]}>
+	{
+		stages.map((stage, index) => (
+			<li class:list={['flex flex-col md:flex-row', centered]}>
+				{index > 0 && (
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 48 16"
+						class="my-6 h-4 w-12 shrink-0 rotate-90 overflow-visible fill-none md:mx-4 md:rotate-0"
+						stroke-linecap="round"
+					>
+						<path d="M4 8h0" class="stroke-dust-mid stroke-dot-far" />
+						<path d="M12 8h0" class="stroke-dust-mid stroke-dot-mid" />
+						{!stage[0].broken && <path d="M20 8h0M28 8h0" class="stroke-bone stroke-dot-front" />}
+						{!stage[0].broken && <path d="M36 4h0M36 12h0" class="stroke-ivory stroke-dot-front" />}
+						{!stage[0].broken && <path d="M44 8h0" class="stroke-ivory stroke-dot-front" />}
+					</svg>
+				)}
+				<div class="flex flex-wrap gap-8 md:flex-col">
+					{stage.map(({ kind, label, note, state, focus }) => (
+						<div class="max-w-64">
+							<Glyph kind={kind} focus={focus} />
+							<p class="mt-2 font-pixel text-label">{label}</p>
+							{state && (
+								<p class="mt-2">
+									<State kind={state.kind} label={state.label} />
+								</p>
+							)}
+							{note && <p class="mt-2 text-bone">{note}</p>}
+						</div>
+					))}
+				</div>
+			</li>
+		))
+	}
+</ol>

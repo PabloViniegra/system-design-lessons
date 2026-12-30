@@ -1,0 +1,13 @@
+---
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+---
+
+<Scene
+	title="Offset salta, cursor continúa"
+	legend="En gris, el desplazamiento: 1 punto = 1.000 filas. En ámbar, la página de 20 filas que se devuelve, como un solo punto."
+	caption="Con offset=100000, la base de datos tiene que dejar atrás cien mil filas para devolver veinte, y eso puede resultar costoso. Con un cursor, busca directamente después de la última clave conocida."
+>
+	<Measure label="offset=100000" value="100.000 filas atrás" segments={[{ count: 100, plane: 'mid' }, { count: 1, plane: 'signal' }]} />
+	<Measure label="cursor" value="tras la clave conocida" segments={[{ count: 1, plane: 'signal' }]} />
+</Scene>

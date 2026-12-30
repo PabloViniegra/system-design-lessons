@@ -1,0 +1,30 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="Queda una unidad y se corta la red"
+	caption="Si Madrid y Fráncfort siguen vendiendo sin comunicarse, venden dos veces la misma unidad. Con una sola autoridad de escritura, aquí Madrid como ejemplo, la otra región rechaza la compra mientras dure el corte y sigue mostrando el catálogo."
+>
+	<Compare>
+		<Variant title="ambas venden">
+			<Flow
+				steps={[
+					{ kind: 'service', label: 'Madrid', note: 'Cree tener stock', state: { kind: 'success', label: 'vendida' } },
+					{ kind: 'service', label: 'Fráncfort', note: 'Una unidad, dos ventas', broken: true, focus: true, state: { kind: 'failure', label: 'vendida otra vez' } },
+				]}
+			/>
+		</Variant>
+		<Variant title="una autoridad">
+			<Flow
+				steps={[
+					{ kind: 'service', label: 'Madrid', note: 'Autoridad del inventario', state: { kind: 'success', label: 'vendida' } },
+					{ kind: 'service', label: 'Fráncfort', note: 'El catálogo sigue disponible', broken: true, focus: true, state: { kind: 'failure', label: 'compra rechazada' } },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

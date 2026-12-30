@@ -1,0 +1,39 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="La respuesta queda antes que la pregunta"
+		legend="1 punto = 10 ms desde las 12:00:00.000. En ámbar, el instante de cada mensaje."
+		caption="A pregunta a los 100 ms y B responde a los 200. El reloj de A va 200 ms adelantado y marca .300. Ordenados por timestamp, la respuesta de B, con .200, queda delante de la pregunta."
+	>
+		<Compare>
+			<Variant title="lo que pasó">
+				<Measure label="A: ¿Vamos al cine?" value=".100" rows={1} segments={[{ start: 0, count: 10, plane: 'far' }, { count: 1, plane: 'signal' }]} />
+				<Measure label="B: ¡Claro que sí!" value=".200" rows={1} segments={[{ start: 0, count: 20, plane: 'far' }, { count: 1, plane: 'signal' }]} />
+			</Variant>
+			<Variant title="lo que marcan los relojes">
+				<Measure label="B: ¡Claro que sí!" value=".200" rows={1} segments={[{ start: 0, count: 20, plane: 'far' }, { count: 1, plane: 'signal' }]} />
+				<Measure label="A: ¿Vamos al cine?" value=".300" rows={1} segments={[{ start: 0, count: 30, plane: 'far' }, { count: 1, plane: 'signal' }]} />
+			</Variant>
+		</Compare>
+	</Scene>
+
+	<Scene
+		title="Una secuencia por conversación"
+		caption="Una única autoridad asigna el número al guardar cada mensaje. El orden sale de ese número y deja de depender del reloj de cada backend."
+	>
+		<Flow
+			steps={[
+				{ kind: 'client', label: '104', note: 'A: ¿Vamos al cine?' },
+				{ kind: 'client', label: '105', note: 'B: ¡Claro que sí!' },
+				{ kind: 'client', label: '106', note: 'A: ¿A las ocho?' },
+			]}
+		/>
+	</Scene>
+</div>

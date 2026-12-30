@@ -1,0 +1,23 @@
+---
+import Dots, { type Segment } from './Dots.astro';
+
+interface Props {
+	label: string;
+	value: string;
+	segments: Segment[];
+	rows?: number;
+	traffic?: boolean;
+	/** Nombre con el que una simulación actualiza el valor. */
+	name?: string;
+}
+
+const { label, value, segments, rows, traffic, name } = Astro.props;
+---
+
+<div>
+	<p class="mb-2 flex max-w-3xl flex-wrap justify-between gap-x-4 font-pixel text-label">
+		<span>{label}</span>
+		<span class="text-bone" data-text={name}>{value}</span>
+	</p>
+	<Dots segments={segments} rows={rows} traffic={traffic} />
+</div>

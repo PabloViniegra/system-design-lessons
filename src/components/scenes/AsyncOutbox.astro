@@ -1,0 +1,35 @@
+---
+import Flow from '../Flow.astro';
+import Measure from '../Measure.astro';
+import Scene from '../Scene.astro';
+---
+
+<div class="flex flex-col gap-24">
+	<Scene
+		title="Lo que espera el usuario"
+		legend="1 punto = 10 ms. En ámbar, guardar la reserva. Escenario ilustrativo."
+		caption="En secuencia, el usuario espera 1.300 ms: 50 de la reserva, 800 del correo, 300 del aviso al salón y 150 de la analítica. Si solo se guarda la reserva y se publica un evento, espera unos 70 ms. El resto del trabajo sigue existiendo, pero en segundo plano."
+	>
+		<Measure
+			label="todo en secuencia"
+			value="1.300 ms"
+			segments={[{ count: 5, plane: 'signal' }, { count: 80 }, { count: 30, plane: 'mid' }, { count: 15 }]}
+		/>
+		<Measure label="reserva y evento" value="70 ms" segments={[{ count: 5, plane: 'signal' }, { count: 2 }]} />
+	</Scene>
+
+	<Scene
+		title="Outbox: el evento viaja con la reserva"
+		caption="La reserva y el evento se guardan en la misma transacción. Un relay lee los pendientes y los publica en el broker, que los reparte a correo, notificación y analítica. Si el broker cae, el evento espera en la tabla."
+	>
+		<Flow
+			steps={[
+				{ kind: 'service', label: 'backend', note: 'Una transacción' },
+				{ kind: 'database', label: 'PostgreSQL', note: 'Reserva + evento pendiente', focus: true, state: { kind: 'success', label: 'commit' } },
+				{ kind: 'service', label: 'relay', note: 'Publica los pendientes' },
+				{ kind: 'queue', label: 'broker' },
+				{ kind: 'service', label: 'consumidores', note: 'Email, notificación y analítica' },
+			]}
+		/>
+	</Scene>
+</div>

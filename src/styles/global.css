@@ -26,7 +26,7 @@
 
 	/* Con menos interlineado, las tildes chocan con la línea anterior.
 	   La pendiente deja caber "observabilidad" en una línea desde 320px. */
-	--text-display: clamp(3rem, 0.5rem + 14vw, 18.75rem);
+	--text-display: clamp(2.75rem, 0.25rem + 13vw, 18.75rem);
 	--text-display--line-height: 0.82;
 	--text-display--letter-spacing: -0.01em;
 	/* Los interlineados son múltiplos de 0.5rem para compartir línea de base. */
@@ -69,6 +69,26 @@
 }
 
 @layer base {
+	/* Código sin colores de sintaxis: solo los comentarios se atenúan. */
+	:root {
+		--astro-code-foreground: var(--color-ivory);
+		--astro-code-background: transparent;
+		--astro-code-token-constant: var(--color-ivory);
+		--astro-code-token-string: var(--color-ivory);
+		--astro-code-token-comment: var(--color-bone);
+		--astro-code-token-keyword: var(--color-ivory);
+		--astro-code-token-parameter: var(--color-ivory);
+		--astro-code-token-function: var(--color-ivory);
+		--astro-code-token-string-expression: var(--color-ivory);
+		--astro-code-token-punctuation: var(--color-ivory);
+		--astro-code-token-link: var(--color-ivory);
+	}
+
+	/* La barra de lecciones es fija abajo: sin este margen tapa el control enfocado. */
+	:root:has([data-lesson-list]) {
+		scroll-padding-bottom: 6rem;
+	}
+
 	:focus-visible {
 		outline: 3px solid var(--color-signal);
 		outline-offset: 4px;

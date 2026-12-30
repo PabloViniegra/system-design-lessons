@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import DriftToggle from '../components/DriftToggle.astro';
+import Exercise from '../components/Exercise.astro';
+import LessonNav from '../components/LessonNav.astro';
+import LessonScene from '../components/LessonScene.astro';
+import Prose from '../components/Prose.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getParts } from '../lib/lessons';
+
+export async function getStaticPaths() {
+	const parts = await getParts();
+	const sequence = parts.flatMap((part) => part.lessons);
+
+	return parts.flatMap((part) =>
+		part.lessons.map((lesson) => {
+			const index = sequence.indexOf(lesson);
+
+			return {
+				params: { id: lesson.id },
+				props: { part, lesson, previous: sequence[index - 1], next: sequence[index + 1] },
+			};
+		}),
+	);
+}
+
+const { part, lesson, previous, next } = Astro.props;
+const { title, order, pages, summary, exercise, keyLesson } = lesson.data;
+const { Content } = await render(lesson);
+---
+
+<BaseLayout title={`${title} · System Design Lessons`} description={summary}>
+	<main class="overflow-x-clip px-6 py-16 md:px-16">
+		<h1 class="font-pixel text-display lowercase">{title}</h1>
+		<div class="mt-8 flex flex-wrap justify-between gap-x-8">
+			<p class="font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
+			<DriftToggle />
+		</div>
+		<p class="mt-4 max-w-reading">{summary}</p>
+
+		<LessonScene id={lesson.id} />
+
+		<div class:list={['mt-24 grid gap-16', exercise && 'xl:grid-cols-2']}>
+			{exercise && <Exercise exercise={exercise} />}
+			<div class="min-w-0">
+				<Prose><Content /></Prose>
+				{
+					keyLesson && (
+						<section class="mt-16 max-w-reading">
+							<h2 class="font-pixel text-label-lg">Lección clave</h2>
+							<p class="mt-4 font-medium">{keyLesson}</p>
+						</section>
+					)
+				}
+			</div>
+		</div>
+
+		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:justify-between">
+			{
+				previous && (
+					<a href={`/${previous.id}/`} class="hover:text-bone">
+						<span class="block text-bone">anterior</span>
+						{previous.data.title}
+					</a>
+				)
+			}
+			{
+				next && (
+					<a href={`/${next.id}/`} class="hover:text-bone md:ml-auto md:text-right">
+						<span class="block text-bone">siguiente</span>
+						{next.data.title}
+					</a>
+				)
+			}
+		</div>
+	</main>
+	<LessonNav label={part.title} lessons={part.lessons} current={lesson.id} />
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="Deshacer sin rollback global"
+	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro falla. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas. El pedido cancelado se conserva en el historial."
+>
+	<Compare>
+		<Variant title="ida">
+			<Flow
+				steps={[
+					{ kind: 'service', label: 'crear pedido', state: { kind: 'success', label: 'commit' } },
+					{ kind: 'service', label: 'reservar stock', state: { kind: 'success', label: 'commit' } },
+					{ kind: 'service', label: 'cobrar', focus: true, state: { kind: 'failure', label: 'error' } },
+				]}
+			/>
+		</Variant>
+		<Variant title="compensación">
+			<Flow
+				steps={[
+					{ kind: 'service', label: 'liberar stock', state: { kind: 'success', label: 'compensado' } },
+					{ kind: 'service', label: 'cancelar pedido', note: 'No se elimina', state: { kind: 'success', label: 'compensado' } },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

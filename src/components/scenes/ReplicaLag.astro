@@ -1,0 +1,31 @@
+---
+import Compare from '../Compare.astro';
+import Flow from '../Flow.astro';
+import Scene from '../Scene.astro';
+import Variant from '../Variant.astro';
+---
+
+<Scene
+	title="La cita que no aparece"
+	caption="La reserva se escribe en la primaria y la réplica va dos segundos por detrás. Si «Mis reservas» lee de la réplica en ese intervalo, la cita no está. Si lee de la primaria después de escribir, aparece."
+>
+	<Compare>
+		<Variant title="leer de la réplica">
+			<Flow
+				steps={[
+					{ kind: 'database', label: 'primaria', state: { kind: 'success', label: 'cita guardada' } },
+					{ kind: 'database', label: 'réplica', note: 'Retraso de 2 s', focus: true, state: { kind: 'wait', label: 'por llegar' } },
+					{ kind: 'client', label: 'mis reservas', state: { kind: 'failure', label: 'sin cita' } },
+				]}
+			/>
+		</Variant>
+		<Variant title="leer de la primaria">
+			<Flow
+				steps={[
+					{ kind: 'database', label: 'primaria', focus: true, state: { kind: 'success', label: 'cita guardada' } },
+					{ kind: 'client', label: 'mis reservas', state: { kind: 'success', label: 'cita visible' } },
+				]}
+			/>
+		</Variant>
+	</Compare>
+</Scene>

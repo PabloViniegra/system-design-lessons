@@ -1,13 +1,49 @@
 ---
+import DriftToggle from '../components/DriftToggle.astro';
+import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getParts } from '../lib/lessons';
+
+const parts = await getParts();
 ---
 
 <BaseLayout
 	title="System Design Lessons"
-	description="Lecciones visuales de diseño de sistemas de software."
+	description="Apuntes de Pablo sobre diseño de sistemas, con un diagrama para cada flujo, fallo o trade-off."
 >
-	<main class="px-6 py-16 md:px-16">
+	<main class="overflow-x-clip px-6 py-16 md:px-16">
 		<h1 class="font-pixel text-display lowercase">System Design Lessons</h1>
-		<p class="mt-16 max-w-reading text-bone">Lecciones visuales de diseño de sistemas de software.</p>
+		<div class="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+			<p class="max-w-reading">
+				Diecinueve ejercicios de diseño de sistemas con lo que respondió Pablo y la solución comentada. Después, un
+				manual de arquitectura y referencia.
+			</p>
+			<DriftToggle />
+		</div>
+
+		<div class="mt-16"><Bottleneck /></div>
+
+		{
+			parts.map((part) => (
+				<section aria-labelledby={part.id} class="mt-24">
+					<h2 id={part.id} class="font-pixel text-label-lg">
+						{part.title}
+					</h2>
+					<ol class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
+						{part.lessons.map(({ id, data }) => (
+							<li>
+								<a href={`/${id}/`} class="group flex gap-4">
+									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
+									<span>
+										<span class="block font-pixel text-label group-hover:underline">{data.title}</span>
+										<span class="mt-2 block max-w-reading text-bone">{data.summary}</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ol>
+				</section>
+			))
+		}
 	</main>
 </BaseLayout>
