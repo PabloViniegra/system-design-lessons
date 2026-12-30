@@ -8,10 +8,10 @@ exercise:
   statement: 'Tabla customers (id, full_name NOT NULL). v2 sustituye full_name por first_name y last_name. Durante Canary conviven ambas versiones: eliminar full_name rompe v1 y dificulta rollback.'
   options:
     - { id: A, text: 'Parar servicios, migrar y desplegar.' }
-    - { id: B, text: Añadir columnas sin eliminar la antigua., verdict: paso 1 }
-    - { id: C, text: Backfill de datos históricos., verdict: paso 3 }
-    - { id: D, text: Mantener ambos formatos sincronizados., verdict: paso 2, chosen: true }
-    - { id: E, text: Eliminar columna antigua cuando nadie dependa de ella y se cierre ventana de rollback., verdict: paso 4, chosen: true }
+    - { id: B, text: Añadir columnas sin eliminar la antigua., verdict: paso 1, main: true }
+    - { id: C, text: Backfill de datos históricos., verdict: paso 3, main: true }
+    - { id: D, text: Mantener ambos formatos sincronizados., verdict: paso 2, chosen: true, main: true }
+    - { id: E, text: Eliminar columna antigua cuando nadie dependa de ella y se cierre ventana de rollback., verdict: paso 4, chosen: true, main: true }
     - { id: F, text: Base de datos por cada versión. }
   answer: D y luego E
 concepts:

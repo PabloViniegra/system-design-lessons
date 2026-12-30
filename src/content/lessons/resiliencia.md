@@ -8,7 +8,7 @@ exercise:
   statement: El proveedor de correo deja de responder. Llegan 100 correos/s, cada petición tarda 30 segundos en fallar y hay tres reintentos inmediatos, cuatro intentos en total. Aparece un Retry Storm.
   options:
     - { id: A, text: Más reintentos. }
-    - { id: B, text: Exponential Backoff con Jitter., verdict: fundamental, chosen: true }
+    - { id: B, text: Exponential Backoff con Jitter., verdict: fundamental, chosen: true, main: true }
     - { id: C, text: Circuit Breaker., verdict: combinar con B }
     - { id: D, text: Reducir timeout., verdict: combinar con B }
     - { id: E, text: Más workers. }

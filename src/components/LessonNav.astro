@@ -3,85 +3,109 @@ import type { CollectionEntry } from 'astro:content';
 import type { parts } from '../lib/lessons';
 
 interface Props {
-	part: Pick<(typeof parts)[number], 'id' | 'title'>;
+	part: Pick<(typeof parts)[number], 'id' | 'title' | 'entry'>;
 	lessons: CollectionEntry<'lessons'>[];
 	current: string;
+	previous?: CollectionEntry<'lessons'>;
+	next?: CollectionEntry<'lessons'>;
 }
 
-const { part, lessons, current } = Astro.props;
-const moreClass = 'mx-2 h-4 w-6 shrink-0 self-center fill-none stroke-bone data-idle:invisible';
+const { part, lessons, current, previous, next } = Astro.props;
+const order = lessons.find(({ id }) => id === current)?.data.order;
+const last = lessons.at(-1)?.data.order;
+const linkClass = 'block py-4 -outline-offset-4 hover:bg-signal hover:text-void';
 ---
 
-<nav aria-label={part.title} class="sticky bottom-0 flex bg-void font-pixel text-label">
-	<a
-		href={`/#${part.id}`}
-		class="shrink-0 py-4 pr-4 pl-6 lowercase -outline-offset-4 hover:bg-signal hover:text-void md:pr-8 md:pl-16"
+<nav
+	aria-label={part.title}
+	class="sticky bottom-0 flex justify-between gap-8 bg-void px-6 font-pixel text-label md:px-16"
+	data-lesson-nav
+>
+	<div class="flex gap-8 max-xl:hidden">
+		<a href={`/#${part.id}`} class:list={[linkClass, 'lowercase']}>índice: {part.title}</a>
+		<a href="/#buscar" class={linkClass}>buscar</a>
+	</div>
+	<div
+		class="group/steps flex justify-between gap-2 whitespace-nowrap max-xl:grow max-xl:has-[[open]]:justify-center xl:gap-8"
 	>
-		índice<span class="max-md:sr-only">: {part.title}</span>
-	</a>
-	<svg aria-hidden="true" viewBox="0 0 24 16" class={moreClass} stroke-linecap="round" data-more="before" data-idle>
-		<path d="M4 8h0" class="stroke-dot-far" />
-		<path d="M12 8h0" class="stroke-dot-mid" />
-		<path d="M20 8h0" class="stroke-dot-front" />
-	</svg>
-	<ol class="flex min-w-0 grow gap-8 overflow-x-auto" data-lesson-list>
 		{
-			lessons.map(({ id, data }) => (
-				<li class="shrink-0">
-					<a
-						href={`/${id}/`}
-						aria-current={id === current ? 'page' : undefined}
-						class="block py-4 text-ash -outline-offset-4 hover:text-ivory aria-[current=page]:text-signal"
-					>
-						{data.order} {data.title}
-					</a>
-				</li>
-			))
+			previous && (
+				<a href={`/${previous.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
+					anterior<span class="sr-only">: {previous.data.title}</span>
+				</a>
+			)
 		}
-	</ol>
-	<svg aria-hidden="true" viewBox="0 0 24 16" class={moreClass} stroke-linecap="round" data-more="after">
-		<path d="M4 8h0" class="stroke-dot-front" />
-		<path d="M12 8h0" class="stroke-dot-mid" />
-		<path d="M20 8h0" class="stroke-dot-far" />
-	</svg>
+		<details class="group" data-lesson-list>
+			<summary
+				class="cursor-pointer list-none py-4 text-signal lowercase underline underline-offset-4 -outline-offset-4 hover:bg-signal hover:text-void [&::-webkit-details-marker]:hidden"
+			>
+				<span class="group-open:hidden"><span class="max-xl:sr-only">{part.entry} </span>{order}<span class="max-xl:sr-only"> de </span><span class="xl:hidden" aria-hidden="true">/</span>{last}</span>
+				<span class="hidden group-open:inline">cerrar</span>
+			</summary>
+			<div
+				class="absolute inset-x-0 bottom-full h-[calc(100dvh-4rem)] scrollbar-thin scrollbar-thumb-dust-mid scrollbar-track-transparent overflow-y-auto overscroll-contain bg-void whitespace-normal px-6 py-8 md:px-16 md:py-16"
+			>
+				<div class="mb-8 flex gap-8 xl:hidden">
+					<a href={`/#${part.id}`} class={linkClass}>índice</a>
+					<a href="/#buscar" class={linkClass}>buscar</a>
+				</div>
+				<ol class="gap-x-16 md:columns-2 xl:columns-3">
+					{
+						lessons.map(({ id, data }) => (
+							<li class="break-inside-avoid">
+								<a
+									href={`/${id}/`}
+									aria-current={id === current ? 'page' : undefined}
+									class="flex gap-4 py-2 text-ash -outline-offset-4 hover:text-ivory aria-[current=page]:text-signal"
+								>
+									<span class="w-8 shrink-0">{data.order}</span>
+									{data.title}
+								</a>
+							</li>
+						))
+					}
+				</ol>
+			</div>
+		</details>
+		{
+			next && (
+				<a href={`/${next.id}/`} class:list={[linkClass, 'max-xl:group-has-[[open]]/steps:hidden']}>
+					siguiente<span class="sr-only">: {next.data.title}</span>
+				</a>
+			)
+		}
+	</div>
 </nav>
 
 <script>
-	/** Lo que asoma, como máximo, de la lección anterior. */
-	const PEEK = 80;
-	const list = document.querySelector<HTMLElement>('[data-lesson-list]');
+	const list = document.querySelector<HTMLDetailsElement>('[data-lesson-list]');
 
 	if (list) {
-		const current = list.querySelector<HTMLElement>('[aria-current]');
-
-		const reveal = (link: HTMLElement) => {
-			list.scrollLeft = link.offsetLeft - list.offsetLeft - Math.min(PEEK, list.clientWidth / 4);
+		const close = () => {
+			list.open = false;
 		};
 
-		const markMore = () => {
-			const end = list.scrollWidth - list.clientWidth;
-
-			document.querySelector('[data-more="before"]')?.toggleAttribute('data-idle', list.scrollLeft < 1);
-			document.querySelector('[data-more="after"]')?.toggleAttribute('data-idle', list.scrollLeft > end - 1);
-		};
-
-		// Los anchos cambian al cargar la fuente pixel.
-		document.fonts.ready.then(() => {
-			if (current) {
-				reveal(current);
-			}
-
-			markMore();
-		});
-
-		list.addEventListener('scroll', markMore, { passive: true });
-		window.addEventListener('resize', markMore);
-
-		// El navegador no desplaza la lista si el enlace enfocado ya asoma en parte.
-		list.addEventListener('focusin', ({ target }) => {
-			if (target instanceof HTMLElement && target.matches(':focus-visible')) {
-				reveal(target);
+		list.addEventListener('toggle', () => {
+			if (list.open) {
+				list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
 			}
 		});
+
+		list.addEventListener('keydown', ({ key }) => {
+			if (key === 'Escape' && list.open) {
+				close();
+				list.querySelector('summary')?.focus();
+			}
+		});
+
+		// La lista tapa la página: abierta, escondería el siguiente elemento enfocado.
+		list.addEventListener('focusout', ({ relatedTarget }) => {
+			if (relatedTarget instanceof Node && !list.contains(relatedTarget)) {
+				close();
+			}
+		});
+
+		// Si no, al volver atrás la página reaparece con la lista abierta.
+		window.addEventListener('pagehide', close);
 	}
 </script>

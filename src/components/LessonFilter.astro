@@ -1,45 +1,83 @@
 <search hidden data-filter class="max-w-reading">
-	<label class="block">
-		<span class="font-pixel text-label">buscar</span>
-		<input
-			type="search"
-			autocomplete="off"
-			spellcheck="false"
-			placeholder="caché, saga, quorum…"
-			class="mt-2 block w-full appearance-none bg-transparent py-2 caret-signal placeholder:text-ash"
-		/>
-		<span aria-hidden="true" class="block h-cell bg-dust-mid"></span>
-	</label>
+	<div class="flex flex-wrap justify-between gap-x-4 font-pixel text-label">
+		<label for="buscar">buscar</label>
+		<button
+			type="button"
+			hidden
+			data-search-key
+			class="tap-area cursor-pointer text-ash hover:text-ivory pointer-coarse:hidden"
+		>
+			desactivar tecla /
+		</button>
+	</div>
+	<input
+		id="buscar"
+		type="search"
+		autocomplete="off"
+		spellcheck="false"
+		placeholder="caché, saga, quorum…"
+		class="mt-2 block w-full appearance-none bg-transparent py-2 caret-signal placeholder:text-ash"
+	/>
+	<span aria-hidden="true" class="block h-cell bg-dust-mid"></span>
 	<p role="status" class="mt-2 min-h-8 text-bone" data-filter-status></p>
 </search>
 
 <script>
-	import { normalize } from '../lib/search';
+	import { hasSearchShortcut, normalize, setSearchShortcut } from '../lib/search';
 
 	const filter = document.querySelector<HTMLElement>('[data-filter]');
 	const input = filter?.querySelector('input');
 	const status = filter?.querySelector('[data-filter-status]');
+	const shortcut = filter?.querySelector<HTMLElement>('[data-search-key]');
 
-	if (filter && input && status) {
-		const sections = [...document.querySelectorAll<HTMLElement>('[data-filter-section]')];
+	/** Por el principio de palabra: «rpo» no debe encontrar «incorporando». */
+	const hasWord = (terms: string | undefined, word: string) => ` ${terms}`.includes(` ${word}`);
+
+	if (filter && input && status && shortcut) {
+		const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-section]'), (section) => ({
+			section,
+			entries: [...section.querySelectorAll<HTMLElement>('[data-search]')],
+		}));
+
 		const extras = document.querySelectorAll<HTMLElement>('[data-filter-extra]');
+
+		const describeEmpty = (words: string[]) => {
+			const missing = words.filter((word) =>
+				sections.every(({ entries }) => entries.every(({ dataset }) => !hasWord(dataset.search, word))),
+			);
+
+			if (missing.length === 0) {
+				return 'Ninguna página reúne todas esas palabras. Prueba con menos.';
+			}
+
+			return `Ninguna página contiene ${missing.map((word) => `«${word}»`).join(' ni ')}. Prueba con otra palabra.`;
+		};
 
 		const update = () => {
 			const words = normalize(input.value).split(' ').filter(Boolean);
 			let total = 0;
 
-			for (const section of sections) {
-				let matches = 0;
+			for (const { section, entries } of sections) {
+				const inTitle: HTMLElement[] = [];
+				const inText: HTMLElement[] = [];
 
-				for (const entry of section.querySelectorAll<HTMLElement>('[data-search]')) {
-					const isMatch = words.every((word) => entry.dataset.search?.includes(word));
+				for (const entry of entries) {
+					const isInTitle = words.every((word) => hasWord(entry.dataset.title, word));
 
-					entry.hidden = !isMatch;
-					matches += Number(isMatch);
+					entry.hidden = !words.every((word) => hasWord(entry.dataset.search, word));
+					(isInTitle ? inTitle : inText).push(entry);
+					total += Number(!entry.hidden);
 				}
 
-				section.hidden = matches === 0;
-				total += matches;
+				section.hidden = entries.every(({ hidden }) => hidden);
+
+				const list = entries[0]?.parentElement;
+				const order = [...inTitle, ...inText];
+
+				// Mover los nodos quita el foco y el desplazamiento que el navegador restaura al volver atrás.
+				if (list && order.some((entry, index) => entry !== list.children[index])) {
+					list.append(...order);
+				}
 			}
 
 			// Al buscar, los resultados quedan justo debajo del campo.
@@ -50,15 +88,60 @@
 			if (words.length === 0) {
 				status.textContent = '';
 			} else if (total === 0) {
-				status.textContent = `Nada coincide con «${input.value.trim()}». Prueba con menos palabras.`;
+				status.textContent = describeEmpty(words);
 			} else {
 				status.textContent = total === 1 ? '1 página' : `${total} páginas`;
 			}
 		};
 
+		/** La búsqueda queda en la dirección: se recupera al volver atrás y se puede guardar. */
+		const saveQuery = () => {
+			const url = new URL(location.href);
+
+			url.hash = '';
+
+			if (input.value.trim() === '') {
+				url.searchParams.delete('q');
+			} else {
+				url.searchParams.set('q', input.value.trim());
+			}
+
+			history.replaceState(history.state, '', url);
+		};
+
+		const focusOnHash = () => {
+			if (location.hash === '#buscar') {
+				input.focus();
+			}
+		};
+
 		filter.hidden = false;
-		input.addEventListener('input', update);
+		input.value = new URLSearchParams(location.search).get('q') ?? '';
+		update();
+		focusOnHash();
+
+		input.addEventListener('input', () => {
+			update();
+			saveQuery();
+		});
+		window.addEventListener('hashchange', focusOnHash);
 		// El navegador puede restaurar el texto al volver atrás.
 		window.addEventListener('pageshow', update);
+
+		const showShortcut = () => {
+			const isOn = hasSearchShortcut();
+
+			shortcut.textContent = isOn ? 'desactivar tecla /' : 'activar tecla /';
+			input.ariaKeyShortcuts = isOn ? '/' : null;
+		};
+
+		shortcut.addEventListener('click', () => {
+			setSearchShortcut(!hasSearchShortcut());
+			showShortcut();
+		});
+
+		// Al final: sin acceso a localStorage falla, y la búsqueda debe seguir funcionando.
+		showShortcut();
+		shortcut.hidden = false;
 	}
 </script>

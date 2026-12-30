@@ -10,7 +10,7 @@ exercise:
     - { id: A, text: Aumentar indefinidamente almacenamiento Kafka. }
     - { id: B, text: Escalar consumidores., verdict: si sigue el desequilibrio }
     - { id: C, text: Limitar producción según capacidad., verdict: si sigue el desequilibrio }
-    - { id: D, text: Lotes y Bulk API de Elasticsearch., verdict: primero, chosen: true }
+    - { id: D, text: Lotes y Bulk API de Elasticsearch., verdict: primero, chosen: true, main: true }
     - { id: E, text: Descartar eventos antiguos. }
     - { id: F, text: Monitorizar Consumer Lag para autoescalar., verdict: si sigue el desequilibrio }
   answer: D

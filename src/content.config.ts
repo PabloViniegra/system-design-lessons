@@ -19,6 +19,8 @@ const lessons = defineCollection({
 						id: z.string(),
 						text: z.string(),
 						verdict: z.string().optional(),
+						/** La que el PDF pone por delante cuando no hay una única solución. */
+						main: z.boolean().default(false),
 						chosen: z.boolean().default(false),
 					}),
 				),

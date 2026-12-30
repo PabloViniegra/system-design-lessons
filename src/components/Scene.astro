@@ -1,4 +1,6 @@
 ---
+import DriftToggle from './DriftToggle.astro';
+
 interface Props {
 	title: string;
 	/** Qué representa cada punto o celda. */
@@ -19,13 +21,16 @@ const { title, legend, caption, simulation, stacked, timed } = Astro.props;
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
-		<button
-			type="button"
-			data-play
-			class="invisible mt-2 hidden cursor-pointer font-pixel text-label text-ash hover:text-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
-		>
-			reproducir<span class="sr-only">: {title}</span>
-		</button>
+		<div class="mt-2 flex flex-wrap gap-x-8 gap-y-4">
+			<button
+				type="button"
+				data-play
+				class="tap-area invisible hidden cursor-pointer font-pixel text-label text-ash hover:text-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
+			>
+				reproducir<span class="sr-only">: {title}</span>
+			</button>
+			<DriftToggle />
+		</div>
 	</div>
 	<div data-diagram class:list={['col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8', !stacked && 'xl:group-not-has-[[data-wide]]:mt-0']}>
 		<slot />

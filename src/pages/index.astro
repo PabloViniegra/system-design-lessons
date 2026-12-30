@@ -1,5 +1,5 @@
 ---
-import DriftToggle from '../components/DriftToggle.astro';
+import { getEntries } from 'astro:content';
 import IndexSection from '../components/IndexSection.astro';
 import LessonFilter from '../components/LessonFilter.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
@@ -7,10 +7,35 @@ import TechnologyList from '../components/TechnologyList.astro';
 import Bottleneck from '../components/scenes/Bottleneck.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
-import { searchTerms } from '../lib/search';
+import { getSceneTitles } from '../lib/scenes';
+import { normalize, searchTerms } from '../lib/search';
 import { technologyIds } from '../lib/technologies';
 
-const parts = await getParts();
+const parts = await Promise.all(
+	(await getParts()).map(async (part) => ({
+		...part,
+		lessons: await Promise.all(
+			part.lessons.map(async ({ id, data, body = '' }) => {
+				const concepts = await getEntries(data.concepts ?? []);
+
+				return {
+					id,
+					data,
+					search: searchTerms(
+						data.title,
+						data.summary,
+						data.exercise?.statement ?? '',
+						data.keyLesson ?? '',
+						...(data.exercise?.options.map((option) => option.text) ?? []),
+						...concepts.map((concept) => concept.data.term),
+						...getSceneTitles(id),
+						body,
+					),
+				};
+			}),
+		),
+	})),
+);
 ---
 
 <BaseLayout
@@ -28,28 +53,33 @@ const parts = await getParts();
 					manual de arquitectura y referencia.
 				</p>
 				<LessonFilter />
-				<nav aria-label="Partes" data-filter-extra>
-					<ul class="flex flex-wrap gap-x-8 gap-y-2 font-pixel text-label">
-						{
-							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
-								<li>
-									<a href={`#${id}`} class="lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
-										{title}
-									</a>
-								</li>
-							))
-						}
-					</ul>
-				</nav>
+				<div class="flex flex-col gap-8" data-filter-extra>
+					<a hidden data-resume class="group font-pixel text-label">
+						<span class="block text-bone">seguir donde lo dejaste</span>
+						<span class="group-hover:bg-signal group-hover:text-void" data-resume-title></span>
+					</a>
+					<nav aria-label="Partes">
+						<ul class="flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
+							{
+								[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
+									<li>
+										<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-void">
+											{title}
+										</a>
+									</li>
+								))
+							}
+						</ul>
+					</nav>
+				</div>
 			</div>
 			<div data-filter-extra>
 				<Bottleneck stacked />
-				<div class="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-2">
-					<a href="/fundamentos/" class="font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
+				<p class="mt-8">
+					<a href="/fundamentos/" class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void">
 						seguir en Fundamentos
 					</a>
-					<DriftToggle />
-				</div>
+				</p>
 			</div>
 		</div>
 
@@ -58,23 +88,17 @@ const parts = await getParts();
 				<IndexSection id={part.id} title={part.title} data-filter-section>
 					{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
 					<ol class="gap-x-16 md:columns-2">
-						{part.lessons.map(({ id, data, body = '' }) => (
+						{part.lessons.map(({ id, data, search }) => (
 							<li
 								class="break-inside-avoid pb-8"
-								data-search={searchTerms(
-									data.title,
-									data.summary,
-									data.exercise?.statement ?? '',
-									data.keyLesson ?? '',
-									...(data.exercise?.options.map((option) => option.text) ?? []),
-									body,
-								)}
+								data-title={normalize(data.title)}
+								data-search={search}
 							>
 								<a href={`/${id}/`} class="group flex gap-4">
 									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
 									<span>
 										<span class="block font-pixel text-label">
-											<span class="group-hover:bg-signal group-hover:text-void">{data.title}</span>
+											<span class="group-hover:bg-signal group-hover:text-void" data-entry-title>{data.title}</span>
 										</span>
 										<span class="mt-2 block max-w-reading text-bone">{data.summary}</span>
 									</span>
@@ -91,3 +115,25 @@ const parts = await getParts();
 		</IndexSection>
 	</main>
 </BaseLayout>
+
+<script>
+	const resume = document.querySelector<HTMLAnchorElement>('[data-resume]');
+	const title = resume?.querySelector('[data-resume-title]');
+
+	const showLastVisit = () => {
+		const path = localStorage.getItem('last-visit');
+
+		const entry = [...document.querySelectorAll<HTMLAnchorElement>('[data-search] a')].find(
+			({ pathname }) => pathname === path,
+		);
+
+		if (resume && title && entry) {
+			resume.href = entry.href;
+			title.textContent = entry.querySelector('[data-entry-title]')?.textContent ?? '';
+			resume.hidden = false;
+		}
+	};
+
+	// También al volver atrás, cuando la página sale de la caché.
+	window.addEventListener('pageshow', showLastVisit);
+</script>

@@ -8,7 +8,7 @@ exercise:
   statement: Con 5.000 RPS se añaden dos réplicas de lectura asíncronas. Tienen un retraso de dos segundos. El usuario reserva y en Mis reservas no aparece su cita.
   options:
     - { id: A, text: Espera fija de dos segundos en frontend. }
-    - { id: B, text: Leer de la primaria después de escribir., verdict: punto de partida, chosen: true }
+    - { id: B, text: Leer de la primaria después de escribir., verdict: punto de partida, chosen: true, main: true }
     - { id: C, text: Eliminar réplicas. }
     - { id: D, text: Replicación síncrona con garantías de visibilidad., verdict: también correcta, chosen: true }
     - { id: E, text: Más réplicas. }

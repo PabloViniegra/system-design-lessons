@@ -32,3 +32,17 @@ const { title, description } = Astro.props;
 		<slot />
 	</body>
 </html>
+
+<script>
+	import { onSearchShortcut } from '../lib/search';
+
+	onSearchShortcut(() => {
+		const input = document.querySelector<HTMLInputElement>('#buscar');
+
+		if (input) {
+			input.focus();
+		} else {
+			location.assign('/#buscar');
+		}
+	});
+</script>

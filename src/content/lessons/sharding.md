@@ -8,7 +8,7 @@ exercise:
   statement: Red social de 30 millones de usuarios, seis shards por user_id, cada uno soporta 10.000 RPS. Una foto viral produce 16.000 RPS en el shard 4. Los restantes reciben 3.200, 4.100, 3.800, 3.900 y 2.900 RPS.
   options:
     - { id: A, text: Más shards. }
-    - { id: B, text: Redis para publicaciones populares., verdict: primero, chosen: true }
+    - { id: B, text: Redis para publicaciones populares., verdict: primero, chosen: true, main: true }
     - { id: C, text: Réplicas de lectura en shard saturado., verdict: complementaria }
     - { id: D, text: Cambiar clave para repartir publicaciones de un usuario., verdict: puede ayudar, chosen: true }
     - { id: E, text: Imágenes en Object Storage con CDN., verdict: complementaria }

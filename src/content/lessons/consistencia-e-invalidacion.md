@@ -8,7 +8,7 @@ exercise:
   statement: Un producto cuesta 100 € y está cacheado en Redis durante cinco minutos. Un administrador cambia el precio a 150 € en PostgreSQL, pero los clientes siguen viendo 100 €. ¿Qué harías?
   options:
     - { id: A, text: Reducir el TTL a 10 segundos. }
-    - { id: B, text: Eliminar la entrada al actualizar el producto., verdict: suele ser preferible }
+    - { id: B, text: Eliminar la entrada al actualizar el producto., verdict: suele ser preferible, main: true }
     - { id: C, text: Actualizar PostgreSQL y Redis en la misma operación lógica del backend., verdict: 'válida, sin atomicidad', chosen: true }
     - { id: D, text: Eliminar la caché. }
     - { id: E, text: Utilizar eventos para invalidar. }

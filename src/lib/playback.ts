@@ -106,11 +106,9 @@ export function setUpPlayback(scenes: HTMLElement[]) {
 			}
 		}
 
-		document.querySelector('[data-drift-toggle]')?.addEventListener(
-			'click',
-			() => timelines.forEach((timeline) => timeline.progress(1)),
-			{ signal },
-		);
+		for (const toggle of document.querySelectorAll('[data-drift-toggle]')) {
+			toggle.addEventListener('click', () => timelines.forEach((timeline) => timeline.progress(1)), { signal });
+		}
 
 		return () => {
 			observer.disconnect();

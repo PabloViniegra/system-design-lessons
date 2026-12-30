@@ -48,11 +48,12 @@
 	--text-body--line-height: 2rem;
 	--text-code: 1rem;
 	--text-code--line-height: 1.5rem;
-	/* El tope deja la línea de código más larga dentro del ancho de lectura. */
+	/* El tope deja la línea de código más larga dentro de su columna en las páginas sin ejercicio. */
 	--text-code-block: clamp(1rem, 0.5rem + 0.625vw, 1.125rem);
 	--text-code-block--line-height: 1.5rem;
 
-	--container-reading: 65ch;
+	/* `ch` mide el cero, más ancho que la letra media: son unos 75 caracteres reales. */
+	--container-reading: 56ch;
 	--spacing-cell: 0.5rem;
 
 	/* Diámetro del punto en cada plano, como grosor de trazo SVG. */
@@ -148,6 +149,17 @@
 	}
 }
 
+/* Un rótulo mide 32px de alto: amplía la zona táctil a 48px sin mover lo que lo rodea. */
+@utility tap-area {
+	position: relative;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -0.5rem 0;
+	}
+}
+
 @utility paused {
 	animation-play-state: paused;
 }
@@ -169,7 +181,7 @@
 	}
 
 	/* La barra de lecciones es fija abajo: sin este margen tapa el control enfocado. */
-	:root:has([data-lesson-list]) {
+	:root:has([data-lesson-nav]) {
 		scroll-padding-bottom: 6rem;
 	}
 

@@ -1,6 +1,5 @@
 ---
 import { render } from 'astro:content';
-import DriftToggle from '../components/DriftToggle.astro';
 import Exercise from '../components/Exercise.astro';
 import Glossary from '../components/Glossary.astro';
 import LessonNav from '../components/LessonNav.astro';
@@ -39,13 +38,6 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 			<div>
 				<h1 class="font-pixel text-title lowercase">{title}</h1>
 				<p class="mt-8 font-pixel text-label text-bone">{part.entry} {order} · PDF, p. {pages}</p>
-				{
-					technologies.length > 0 && (
-						<div class:list={['mt-8', solution]}>
-							<TechnologyList ids={technologies} label="Tecnologías de esta página" />
-						</div>
-					)
-				}
 			</div>
 			<div>
 				<p class="max-w-reading text-lead">{summary}</p>
@@ -57,25 +49,24 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 						</div>
 					)
 				}
-				<div class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+				<div class="mt-8 flex flex-wrap gap-x-8 gap-y-4">
 					{
 						concepts && (
-							<a href="#glosario" class:list={['font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void', solution]}>
+							<a href="#glosario" class:list={['tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-void', solution]}>
 								conceptos clave
 							</a>
 						)
 					}
 					{exercise && <ReviewToggle />}
-					<DriftToggle />
 				</div>
 			</div>
 		</div>
 
-		{!textFirst && <div class={solution}><LessonScene id={lesson.id} /></div>}
+		{!textFirst && <div data-lesson-scene class:list={['min-w-0 xl:col-span-2', solution]}><LessonScene id={lesson.id} /></div>}
 
-		<div class:list={['mt-24 grid gap-16', exercise && 'xl:grid-cols-2']}>
+		<div data-lesson-body class:list={['mt-24 grid gap-16', exercise && 'xl:grid-cols-2']}>
 			{exercise && <Exercise exercise={exercise} />}
-			<div class:list={['min-w-0', solution]}>
+			<div class:list={['min-w-0', exercise && 'xl:col-start-2', solution]}>
 				<Prose split={!exercise}><Content /></Prose>
 			</div>
 		</div>
@@ -83,6 +74,17 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 		{textFirst && <LessonScene id={lesson.id} />}
 
 		{concepts && <div class:list={['mt-24', solution]}><Glossary concepts={concepts} /></div>}
+
+		{
+			technologies.length > 0 && (
+				<section aria-labelledby="tecnologias" class:list={['mt-24', solution]}>
+					<h2 id="tecnologias" class="font-pixel text-label-lg">Tecnologías</h2>
+					<div class="mt-8">
+						<TechnologyList ids={technologies} label="Tecnologías de esta página" />
+					</div>
+				</section>
+			)
+		}
 
 		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:items-end md:justify-between">
 			{
@@ -103,5 +105,12 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 			}
 		</div>
 	</main>
-	<LessonNav part={part} lessons={part.lessons} current={lesson.id} />
+	<LessonNav part={part} lessons={part.lessons} current={lesson.id} previous={previous} next={next} />
 </BaseLayout>
+
+<script>
+	// La portada ofrece volver aquí. También al volver atrás, cuando la página sale de la caché.
+	window.addEventListener('pageshow', () => {
+		localStorage.setItem('last-visit', location.pathname);
+	});
+</script>

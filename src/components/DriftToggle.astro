@@ -2,26 +2,30 @@
 	type="button"
 	hidden
 	data-drift-toggle
-	class="cursor-pointer font-pixel text-label text-ash hover:text-ivory motion-reduce:hidden"
+	class="tap-area cursor-pointer font-pixel text-label text-ash hover:text-ivory motion-reduce:hidden"
 >
 	parar movimiento
 </button>
 
 <script>
-	const button = document.querySelector<HTMLButtonElement>('[data-drift-toggle]');
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-drift-toggle]');
 
+	/** El movimiento es de toda la página: todos los botones dicen lo mismo. */
 	function setDrift(isOn: boolean) {
 		document.documentElement.dataset.drift = isOn ? 'on' : 'off';
 
-		if (button) {
+		for (const button of buttons) {
 			button.textContent = isOn ? 'parar movimiento' : 'reanudar movimiento';
 		}
 	}
 
-	// Sin deriva ni diagramas que se reproduzcan no hay nada que parar.
-	if (button && document.querySelector('[data-drifts], [data-timed], [data-flow]')) {
-		button.hidden = false;
+	if (buttons.length > 0) {
 		setDrift(localStorage.getItem('drift') !== 'off');
+	}
+
+	for (const button of buttons) {
+		// Sin deriva ni nada que se reproduzca, en ese diagrama no hay nada que parar.
+		button.hidden = !button.closest('[data-scene]:is([data-timed], :has([data-drifts], [data-flow]))');
 
 		button.addEventListener('click', () => {
 			const isOn = document.documentElement.dataset.drift !== 'on';

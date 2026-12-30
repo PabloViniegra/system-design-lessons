@@ -94,7 +94,7 @@ El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lec
 Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
 
 - **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
-- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
+- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución (o la principal, si el PDF no da una sola) y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios, y palabras clave, operadores y comentarios de código.
@@ -115,11 +115,12 @@ La fuente de píxeles da la voz y la grotesca, la lectura.
 
 - La unidad vertical es la línea de `body`. Los espacios verticales usan los pasos `2`, `4`, `8`, `16` y `24` de Tailwind.
 - El título abre arriba a la izquierda; el diagrama ocupa el espacio libre y puede salirse por los bordes. El texto de lectura tiene su propia zona sin puntos.
-- La navegación entre lecciones es una línea de base en la parte inferior. Puede continuar más allá del borde, pero todas las lecciones deben ser alcanzables con teclado y táctil, y debe quedar claro que hay más.
+- La navegación entre lecciones es una línea de base fija en la parte inferior: índice, buscar, anterior, posición («lección 12 de 19») y siguiente. La posición abre la lista completa de la parte, que ocupa la pantalla y se cierra con Escape. Por debajo de `xl` la posición se abrevia («12/19»), e índice y buscar pasan a la lista.
 - Los márgenes laterales son `px-6` en móvil y `md:px-16` desde `md`.
 - Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl`, el texto de la escena va a la izquierda y el diagrama a la derecha (un tercio y dos tercios), salvo los flujos y comparativas (`data-wide`), que ocupan todo el ancho. Las páginas sin ejercicio usan el mismo eje: títulos a la izquierda y contenido a la derecha, con las tablas a todo el ancho de su columna.
 - En la portada, cada parte lleva su título fijo a la izquierda y las entradas en dos columnas que se leen de arriba abajo.
 - Un flujo va en fila solo si su contenedor tiene sitio para todos los pasos (`flow-row` en `@src/styles/global.css`); si no, va en vertical. Nunca se parte en dos filas. Si hay pasos en paralelo, los iconos de los pasos sueltos y las flechas se alinean con el centro de los iconos del grupo.
+- Por debajo de `md`, las tablas de tres o más columnas se apilan: cada fila es un grupo y cada valor lleva al lado el rótulo de su columna, en `bone`. Las de dos columnas siguen siendo tablas.
 - La página nunca tiene scroll horizontal.
 
 ## Elevation & Depth
@@ -143,7 +144,7 @@ La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres 
 - Al ver una solución, la selección ámbar recorre la opción correcta una vez, por pasos. No se repite al cargar la página.
 - Al copiar un bloque de código, la selección ámbar recorre sus líneas de arriba abajo y se retira a los dos segundos.
 - El foco del teclado detiene con `paused` el plano en el que está.
-- Toda página con deriva o reproducciones incluye un botón visible para detenerlas.
+- Todo diagrama con deriva o reproducción lleva junto a su título un botón visible para detenerlas. Actúa sobre toda la página.
 - Con `prefers-reduced-motion`, todo queda quieto en una composición que ya explica el concepto. La deriva se acompaña siempre de `motion-reduce:animate-none`.
 
 ## Components
@@ -156,13 +157,17 @@ Los estados se distinguen por la forma y un rótulo siempre visible, no solo por
 
 En un flujo, un tramo cortado termina en un aspa de celdas en lugar de la punta de flecha.
 
-En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro.
+En los ejercicios, la barra de éxito marca solo la solución; el resto de veredictos lleva un rótulo neutro. Si el PDF no da una solución única, las opciones principales (`main`) llevan la selección ámbar, sin la barra.
 
 El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él.
 
-Las soluciones se ven por defecto. El modo repaso las oculta, junto con el glosario, en todas las lecciones hasta que se pide ver una.
+Las soluciones se ven por defecto. El modo repaso las oculta en todas las lecciones, junto con el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. En ese modo el diagrama va después del ejercicio, para no adelantar la respuesta.
 
-Los iconos de tecnología (`TechIcon`) son versiones en píxeles de cada producto, en `@src/lib/technologies.ts`: rejilla de 12 × 12, solo marfil, celda de 3 px junto a un rótulo y de 4 px en `/tecnologias/`. Van siempre con su nombre. En un flujo acompañan al rótulo y no sustituyen al icono del papel (cliente, servicio, caché, base de datos, cola). Solo hay icono para lo que nombran las lecciones. `/tecnologias/` es un índice de consulta: enlaza las lecciones aunque las soluciones estén ocultas.
+La búsqueda de la portada se abre con `/` desde cualquier página; un botón junto al campo desactiva esa tecla en todo el sitio. Busca por principio de palabra en textos, glosario y títulos de diagramas, pone primero las coincidencias en el título y, si no hay resultados, dice qué palabra falta.
+
+Los botones y enlaces de texto amplían su zona de pulsación con `tap-area`, sin cambiar su aspecto.
+
+Los iconos de tecnología (`TechIcon`) son versiones en píxeles de cada producto, en `@src/lib/technologies.ts`: rejilla de 12 × 12, solo marfil, celda de 3 px junto a un rótulo y de 4 px en `/tecnologias/`. Van siempre con su nombre. Las tecnologías de una lección se listan al final de la página. En un flujo acompañan al rótulo y no sustituyen al icono del papel (cliente, servicio, caché, base de datos, cola). Solo hay icono para lo que nombran las lecciones. `/tecnologias/` es un índice de consulta: enlaza las lecciones aunque las soluciones estén ocultas.
 
 Los bloques de código llevan encima el nombre del lenguaje y el botón de copiar, en `label`; un árbol de carpetas no lleva ninguno de los dos. La línea clave se indica en el Markdown (```` ```python {2} ````) y es la que explica la solución; el código que ilustra un fallo no se marca. En móvil, el código llega hasta los bordes de la pantalla.
 

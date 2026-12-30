@@ -59,7 +59,7 @@ function createHeader(language: string): Element {
 					hidden: true,
 					dataCopy: '',
 					ariaLive: 'polite',
-					class: 'cursor-pointer text-ash hover:text-ivory',
+					class: 'tap-area cursor-pointer text-ash hover:text-ivory',
 				},
 				children: [{ type: 'text', value: 'copiar código' }],
 			},
