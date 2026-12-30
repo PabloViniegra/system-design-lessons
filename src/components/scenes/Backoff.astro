@@ -17,7 +17,6 @@ const withJitter = [
 
 const SECONDS = 32;
 
-/** Una fila por worker y una columna por segundo. */
 function toSegments(workers: number[][]): Segment[] {
 	return [
 		{ start: 0, count: SECONDS * workers.length, plane: 'mid' },

@@ -1,5 +1,4 @@
 ---
-import Range from '../Range.astro';
 import Scene from '../Scene.astro';
 import State from '../State.astro';
 
@@ -12,11 +11,10 @@ const clusters = [
 
 <Scene
 	title="Cuántos nodos pueden caer"
-	legend="Cada celda es un nodo: llena si responde, hueca si ha caído."
+	legend="Cada celda es un nodo: llena si responde, hueca si ha caído. Pulsa un nodo para apagarlo o encenderlo."
 	caption="El quorum es la mitad del clúster, redondeada hacia abajo, más uno. Con 3 nodos hacen falta 2 y se tolera una caída; con 5 hacen falta 3 y se toleran dos; con 7 hacen falta 4 y se toleran tres. Los nodos que quedan tienen que poder comunicarse."
 	simulation="quorum"
 >
-	<Range label="nodos caídos" min={0} max={3} step={1} value={1} name="down" text="1 caído" />
 	<ul class="flex flex-col gap-8">
 		{
 			clusters.map(({ size, quorum }) => (
@@ -24,23 +22,29 @@ const clusters = [
 					<p class="font-pixel text-label">
 						{size} nodos <span class="text-bone">quorum {quorum}</span>
 					</p>
-					<div aria-hidden="true" class="mt-4 flex gap-cell">
+					<div role="group" aria-label={`Clúster de ${size} nodos`} class="mt-4 flex flex-wrap gap-cell">
 						{Array.from({ length: size }, (_, index) => (
-							<span
-								data-node
-								data-down={index === size - 1 ? '' : undefined}
-								class="flex size-6 items-center justify-center bg-ivory data-down:bg-dust-mid"
+							<button
+								type="button"
+								aria-label={`nodo ${index + 1} caído`}
+								aria-pressed={index === size - 1 ? 'true' : 'false'}
+								class="group/node flex size-9 cursor-pointer items-center justify-center bg-ivory hover:bg-signal aria-pressed:bg-dust-mid aria-pressed:hover:bg-signal forced-colors:forced-color-adjust-none"
 							>
-								<span class="hidden size-4 bg-void in-data-down:block" />
-							</span>
+								<span class="hidden size-5 bg-void group-aria-pressed/node:block" />
+							</button>
 						))}
 					</div>
-					<p class="mt-4" data-outcome="quorum">
-						<State kind="success" label="hay quorum" />
-					</p>
-					<p class="mt-4" data-outcome="lost" hidden>
-						<State kind="failure" label="sin quorum" />
-					</p>
+					<div role="status" class="mt-4 flex flex-wrap gap-x-4">
+						<p data-outcome="quorum">
+							<State kind="success" label="hay quorum" />
+						</p>
+						<p data-outcome="lost" hidden>
+							<State kind="failure" label="sin quorum" />
+						</p>
+						<p class="font-pixel text-label text-bone" data-alive>
+							responden {size - 1} de {size}
+						</p>
+					</div>
 				</li>
 			))
 		}
@@ -50,21 +54,30 @@ const clusters = [
 <script>
 	import { getSimulation } from '../../lib/simulation';
 
-	const simulation = getSimulation('quorum');
+	const { root } = getSimulation('quorum');
 
-	simulation.onRange((down) => {
-		simulation.setText('down', down === 1 ? '1 caído' : `${down} caídos`);
+	for (const cluster of root.querySelectorAll<HTMLElement>('[data-quorum]')) {
+		const nodes = cluster.querySelectorAll('button');
+		const count = cluster.querySelector('[data-alive]');
 
-		for (const cluster of simulation.root.querySelectorAll<HTMLElement>('[data-quorum]')) {
-			const nodes = [...cluster.querySelectorAll<HTMLElement>('[data-node]')];
-			const alive = nodes.length - down;
+		const update = () => {
+			const alive = cluster.querySelectorAll('[aria-pressed="false"]').length;
 			const hasQuorum = alive >= Number(cluster.dataset.quorum);
-
-			nodes.forEach((node, index) => node.toggleAttribute('data-down', index >= alive));
 
 			for (const outcome of cluster.querySelectorAll<HTMLElement>('[data-outcome]')) {
 				outcome.hidden = (outcome.dataset.outcome === 'quorum') !== hasQuorum;
 			}
+
+			if (count) {
+				count.textContent = `responden ${alive} de ${nodes.length}`;
+			}
+		};
+
+		for (const node of nodes) {
+			node.addEventListener('click', () => {
+				node.setAttribute('aria-pressed', String(node.getAttribute('aria-pressed') !== 'true'));
+				update();
+			});
 		}
-	});
+	}
 </script>

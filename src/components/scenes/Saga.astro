@@ -1,60 +1,93 @@
 ---
 import Arrow from '../Arrow.astro';
+import Choice from '../Choice.astro';
 import Scene from '../Scene.astro';
 import Step from '../Step.astro';
+import View from '../View.astro';
+
+const steps = [
+	{ label: 'crear pedido', undo: 'cancelar pedido', note: 'No se elimina', column: 'flow-row:col-start-1' },
+	{
+		label: 'reservar stock',
+		undo: 'liberar stock',
+		column: 'flow-row:col-start-3',
+		arrow: 'flow-row:col-start-2',
+	},
+	{ label: 'cobrar', column: 'flow-row:col-start-5', arrow: 'flow-row:col-start-4' },
+];
+
+const failures = [
+	{
+		value: 'cobrar',
+		state: 'rechazado',
+		caption:
+			'El pedido se crea y el stock se reserva, cada uno con su commit. El cobro se rechaza. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial.',
+	},
+	{
+		value: 'reservar stock',
+		state: 'falla',
+		caption:
+			'El pedido ya tiene su commit cuando falla la reserva. Solo hay un paso anterior que compensar: se cancela el pedido, que se conserva en el historial. No se llega a cobrar.',
+	},
+	{
+		value: 'crear pedido',
+		state: 'falla',
+		caption: 'Falla el primer paso. No hay ningún paso anterior confirmado, así que no hay nada que compensar.',
+	},
+].map((failure) => {
+	const failed = steps.findIndex(({ label }) => label === failure.value);
+
+	return { ...failure, failed, done: steps.slice(0, failed + 1), undone: steps.slice(0, failed).reverse() };
+});
 ---
 
-<Scene
-	title="Deshacer sin rollback global"
-	caption="El pedido se crea y el stock se reserva, cada uno con su commit. El cobro se rechaza. Como no hay un rollback común, la saga libera el stock y cancela el pedido con dos operaciones nuevas, en orden inverso. El pedido cancelado se conserva en el historial."
->
-	<div data-wide class="@container">
-	<ol data-flow="medium" class="flex flex-col flow-row:grid flow-row:grid-cols-[repeat(5,auto)] flow-row:justify-start">
-		<li class="flow-row:col-start-1 flow-row:row-start-1">
-			<Step kind="service" label="crear pedido" state={{ kind: 'success', label: 'commit' }} />
-		</li>
-		<li class="flow-row:contents">
-			<Arrow class="flow-row:col-start-2 flow-row:row-start-1" />
-			<Step
-				kind="service"
-				label="reservar stock"
-				state={{ kind: 'success', label: 'commit' }}
-				class="flow-row:col-start-3 flow-row:row-start-1"
-			/>
-		</li>
-		<li class="flow-row:contents">
-			<Arrow class="flow-row:col-start-4 flow-row:row-start-1" />
-			<Step
-				kind="service"
-				label="cobrar"
-				focus
-				state={{ kind: 'failure', label: 'rechazado' }}
-				class="flow-row:col-start-5 flow-row:row-start-1"
-			/>
-		</li>
-		<li class="flow-row:contents">
-			<Arrow direction="down" class="flow-row:col-start-5 flow-row:row-start-2" />
-			<p class="font-pixel text-label text-bone flow-row:col-start-5 flow-row:row-start-3 flow-row:py-4">compensación</p>
-		</li>
-		<li class="flow-row:contents">
-			<Arrow direction="left" class="flow-row:col-start-4 flow-row:row-start-3" />
-			<Step
-				kind="service"
-				label="liberar stock"
-				state={{ kind: 'success', label: 'compensado' }}
-				class="flow-row:col-start-3 flow-row:row-start-3"
-			/>
-		</li>
-		<li class="flow-row:contents">
-			<Arrow direction="left" class="flow-row:col-start-2 flow-row:row-start-3" />
-			<Step
-				kind="service"
-				label="cancelar pedido"
-				note="No se elimina"
-				state={{ kind: 'success', label: 'compensado' }}
-				class="flow-row:col-start-1 flow-row:row-start-3"
-			/>
-		</li>
-	</ol>
+<Scene title="Deshacer sin rollback global">
+	<Choice
+		name="paso-que-falla"
+		legend="Elige qué paso falla"
+		options={failures.map(({ value }) => ({ value, label: value }))}
+	/>
+	<div data-wide class="grid gap-16">
+		{
+			failures.map(({ value, state, caption, failed, done, undone }, position) => (
+				<View of="paso-que-falla" value={value} initial={position === 0} class="@container">
+					<ol data-flow="medium" class="flex flex-col flow-row:grid flow-row:grid-cols-[repeat(5,auto)] flow-row:justify-start">
+						{done.map(({ label, column, arrow }, index) => (
+							<li class="flow-row:contents">
+								{arrow && <Arrow class={`${arrow} flow-row:row-start-1`} />}
+								<Step
+									kind="service"
+									label={label}
+									focus={index === failed}
+									state={index === failed ? { kind: 'failure', label: state } : { kind: 'success', label: 'commit' }}
+									class={`${column} flow-row:row-start-1`}
+								/>
+							</li>
+						))}
+						{undone.length > 0 && (
+							<li class="flow-row:contents">
+								<Arrow direction="down" class={`${steps[failed]?.column} flow-row:row-start-2`} />
+								<p class:list={['font-pixel text-label text-bone flow-row:row-start-3 flow-row:py-4', steps[failed]?.column]}>
+									compensación
+								</p>
+							</li>
+						)}
+						{undone.map(({ undo = '', note, column }, index) => (
+							<li class="flow-row:contents">
+								<Arrow direction="left" class={`${steps[failed - index]?.arrow} flow-row:row-start-3`} />
+								<Step
+									kind="service"
+									label={undo}
+									note={note}
+									state={{ kind: 'success', label: 'compensado' }}
+									class={`${column} flow-row:row-start-3`}
+								/>
+							</li>
+						))}
+					</ol>
+					<p class="mt-8 max-w-reading">{caption}</p>
+				</View>
+			))
+		}
 	</div>
 </Scene>

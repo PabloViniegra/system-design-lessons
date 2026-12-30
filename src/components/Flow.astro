@@ -3,12 +3,10 @@ import Arrow from './Arrow.astro';
 import StepView, { type Props as StepProps } from './Step.astro';
 
 interface Step extends StepProps {
-	/** El tramo que llega hasta este paso está cortado. */
 	broken?: boolean;
 }
 
 interface Props {
-	/** Un grupo reúne pasos en paralelo: comparten la flecha de entrada y la de salida. */
 	steps: (Step | Step[])[];
 }
 
@@ -22,7 +20,6 @@ const parallel = Math.max(...stages.map((stage) => stage.length));
  */
 const axis = `calc((100% + 2rem) * ${(parallel - 1) / (2 * parallel)})`;
 
-/** Ancho que necesita la fila, según los pasos; con menos, el flujo va en vertical y no se parte. */
 function rowSize(count: number) {
 	if (count <= 3) {
 		return 'short';

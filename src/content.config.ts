@@ -18,19 +18,15 @@ const lessons = defineCollection({
 						id: z.string(),
 						text: z.string(),
 						verdict: z.string().optional(),
-						/** Por qué se elige, por qué no o qué le falta. */
 						why: z.string(),
-						/** La que va por delante cuando no hay una única solución. */
 						main: z.boolean().default(false),
 					}),
 				),
 			})
 			.optional(),
-		/** El texto va antes que los diagramas. */
 		textFirst: z.boolean().default(false),
 		keyLesson: z.string().optional(),
 		concepts: z.array(reference('concepts')).optional(),
-		/** Las que nombra la lección y tienen icono. */
 		technologies: z.array(z.enum(technologyIds)).default([]),
 	}),
 });
@@ -43,4 +39,43 @@ const concepts = defineCollection({
 	}),
 });
 
-export const collections = { lessons, concepts };
+const stop = z.object({
+	kind: z.enum(['client', 'service', 'cache', 'database', 'queue', 'storage', 'external']),
+	label: z.string(),
+	note: z.string().optional(),
+	state: z.object({ kind: z.enum(['success', 'wait', 'failure']), label: z.string() }).optional(),
+	focus: z.boolean().default(false),
+});
+
+const view = z.object({
+	caption: z.string(),
+	tracks: z.array(
+		z.object({
+			from: stop,
+			hops: z.array(
+				z.object({
+					count: z.number().int().positive(),
+					tone: z.enum(['front', 'mid', 'signal']).default('front'),
+					jam: z.number().int().max(72).default(0),
+					broken: z.boolean().default(false),
+					slow: z.boolean().default(false),
+					label: z.string().optional(),
+					to: stop,
+				}),
+			),
+		}),
+	),
+});
+
+/** El fallo de cada ejercicio, en marcha. El título y la vista del problema no adelantan la respuesta. */
+const incidents = defineCollection({
+	loader: file('src/content/incidents.yaml'),
+	schema: z.object({
+		title: z.string(),
+		legend: z.string(),
+		problem: view,
+		solution: view,
+	}),
+});
+
+export const collections = { lessons, concepts, incidents };

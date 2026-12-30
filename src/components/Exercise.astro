@@ -70,6 +70,7 @@ const { exercise } = Astro.props;
 </section>
 
 <script>
+	import { isCalm } from '../lib/motion';
 	import { setReview } from '../lib/review';
 
 	const { dataset } = document.documentElement;
@@ -83,8 +84,11 @@ const { exercise } = Astro.props;
 
 		setReview('revealed');
 
-		// El veredicto sale en las opciones, por encima del botón.
-		document.querySelector<HTMLElement>('[data-exercise-title]')?.focus();
+		// El veredicto sale en las opciones, por encima del botón, y la escena de antes del enunciado cambia.
+		document.querySelector<HTMLElement>('[data-exercise-title]')?.focus({ preventScroll: true });
+		document.querySelector('[data-incident]')?.closest('[data-scene]')?.scrollIntoView({
+			behavior: isCalm() ? 'instant' : 'smooth',
+		});
 	});
 
 	/** Un enlace al glosario o a las tecnologías no puede llevar a algo oculto. */

@@ -1,11 +1,14 @@
 ---
-import { render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import Exercise from '../components/Exercise.astro';
 import Glossary from '../components/Glossary.astro';
+import Incident from '../components/Incident.astro';
 import KeyLesson from '../components/KeyLesson.astro';
+import LessonIcon from '../components/LessonIcon.astro';
 import LessonNav from '../components/LessonNav.astro';
 import LessonScene from '../components/LessonScene.astro';
 import Prose from '../components/Prose.astro';
+import ReadingLine from '../components/ReadingLine.astro';
 import TechnologyList from '../components/TechnologyList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
@@ -29,19 +32,27 @@ export async function getStaticPaths() {
 const { part, lesson, previous, next } = Astro.props;
 const { title, order, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
 const { Content } = await render(lesson);
+const incident = exercise && (await getEntry('incidents', lesson.id));
 const solution = exercise && 'in-data-[review=on]:hidden';
+
+if (exercise && !incident) {
+	throw new Error(`Falta «${lesson.id}» en incidents.yaml.`);
+}
 ---
 
 <BaseLayout title={`${title} · System Design Lessons`} description={summary}>
+	<ReadingLine />
 	<main class="overflow-x-clip px-6 py-16 md:px-16" data-page={lesson.id}>
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<div>
-				<h1 id="titulo" class="font-pixel text-title lowercase">{title}</h1>
-				{order > 0 && <p class="mt-8 font-pixel text-label text-bone">{part.entry} {order}</p>}
+				<h1 id="titulo" data-morph="title" class="w-fit font-pixel text-title lowercase">{title}</h1>
+				<div class="mt-8 flex items-center gap-4">
+					<LessonIcon id={lesson.id} />
+					{order > 0 && <p class="font-pixel text-label text-bone">{part.entry} {order}</p>}
+				</div>
 			</div>
 			<div>
 				<p class="max-w-reading text-lead">{summary}</p>
-				{!exercise && keyLesson && <div class="mt-8"><KeyLesson text={keyLesson} /></div>}
 				{
 					concepts && (
 						<p class:list={['mt-8', solution]}>
@@ -54,9 +65,10 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 			</div>
 		</div>
 
-		{/* El enunciado va antes que la lección clave y el diagrama, que adelantan la respuesta. */}
-		{exercise && <div class="mt-16"><Exercise exercise={exercise} /></div>}
-		{exercise && keyLesson && <div class:list={['mt-16', solution]}><KeyLesson text={keyLesson} /></div>}
+		{/* El fallo en marcha y el enunciado van antes que la lección clave y el diagrama, que adelantan la respuesta. */}
+		{incident && <div class="mt-16"><Incident incident={incident.data} /></div>}
+		{exercise && <div class="mt-24"><Exercise exercise={exercise} /></div>}
+		{keyLesson && <div class:list={['mt-24', solution]}><KeyLesson text={keyLesson} /></div>}
 
 		{!textFirst && <div class:list={[solution]}><LessonScene id={lesson.id} /></div>}
 
@@ -90,7 +102,7 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 			}
 			{
 				next && (
-					<a href={`${import.meta.env.BASE_URL}${next.id}/`} class="group md:ml-auto md:text-right">
+					<a href={`${import.meta.env.BASE_URL}${next.id}/`} data-next={next.data.title} class="group md:ml-auto md:text-right">
 						<span class="block text-bone">siguiente</span>
 						<span class="text-label-lg group-hover:bg-signal group-hover:text-on-signal">{next.data.title}</span>
 					</a>
@@ -107,7 +119,6 @@ const solution = exercise && 'in-data-[review=on]:hidden';
 
 	const id = document.querySelector<HTMLElement>('[data-page]')?.dataset.page;
 
-	// La portada ofrece volver aquí. También al volver atrás, cuando la página sale de la caché.
 	window.addEventListener('pageshow', () => {
 		savePreference('last-visit', location.pathname);
 

@@ -5,9 +5,7 @@ interface Props {
 	max: number;
 	step: number;
 	value: number;
-	/** Nombre con el que la simulación actualiza el valor escrito. */
 	name: string;
-	/** Valor inicial con su unidad. */
 	text: string;
 }
 
@@ -17,7 +15,7 @@ const { label, min, max, step, value, name, text } = Astro.props;
 <div class="max-w-3xl xl:max-w-5xl">
 	<div class="flex flex-wrap justify-between gap-x-4 font-pixel text-label">
 		<label for={name}>{label}</label>
-		<output for={name} data-text={name}>{text}</output>
+		<output for={name} aria-live="off" data-text={name}>{text}</output>
 	</div>
 	<input
 		id={name}

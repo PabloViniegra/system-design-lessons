@@ -32,6 +32,9 @@ typography:
   lead:
     fontSize: clamp(1.3125rem, 1.125rem + 0.75vw, 1.5rem)
     lineHeight: 2rem
+  key:
+    fontSize: clamp(1.875rem, 1rem + 3vw, 3.5rem)
+    lineHeight: 1.25
   body:
     fontSize: 1.1875rem
     lineHeight: 2rem
@@ -50,6 +53,12 @@ motion:
   drift-mid:
     duration: 48000ms
     timingFunction: ease-in-out
+  stream:
+    duration: 5000ms
+    timingFunction: linear
+  page-transition:
+    duration: 320ms
+    timingFunction: cubic-bezier(0.77, 0, 0.175, 1)
   playback-travel:
     duration: 360ms
     timingFunction: cubic-bezier(0.77, 0, 0.175, 1)
@@ -69,6 +78,11 @@ components:
   dot-front:
     backgroundColor: "{colors.ivory}"
     size: 2.6px
+  reading-dot:
+    backgroundColor: "{colors.signal}"
+    size: 12px
+  lesson-icon:
+    size: 40px
   tech-icon:
     size: 36px
   tech-icon-catalog:
@@ -89,11 +103,13 @@ El polvo de puntos es el material de las explicaciones, no un fondo. Cada nube d
 
 El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lectura corrida se mantiene tranquila, en una tipografía de lectura y sin puntos detrás.
 
+Una petición recorre la página con quien lee: una línea de puntos une las secciones y un punto ámbar baja por ella al ritmo de la lectura.
+
 ## Colors
 
 Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
 
-- **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
+- **Ámbar de señal (`signal`):** el punto de lectura, el elemento examinado o el tráfico acumulado en un diagrama y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
 - **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución (o la principal, si no hay una sola) y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
@@ -107,18 +123,21 @@ La fuente de píxeles da la voz y la grotesca, la lectura.
 
 - **Display:** `pixel` en minúsculas, solo para el título de la página. En la portada llena el ancho de su contenedor: en dos líneas con `--text-display` y, desde `xl`, en una con `--text-display-line`. Las lecciones y la 404 usan `--text-title`, con un tope para que el ejercicio o el primer diagrama asome sin desplazarse. Todos son fluidos, para que las palabras largas quepan en móvil, y están en `@src/styles/global.css`; su interlineado evita que las tildes choquen con la línea anterior.
 - **Label:** `pixel` para navegación, acciones principales, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
-- **Lead:** `sans` para el resumen y la lección clave de cada página, que se leen antes que el resto.
+- **Lead:** `sans` para el resumen de cada página, que se lee antes que el resto.
+- **Key:** `sans` para la lección clave, la única frase a ese tamaño.
 - **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
 - **Code:** `mono`, solo para código y sin colores de sintaxis: los nombres y valores van en `ivory` y la gramática, en `bone`. Las líneas largas se desplazan dentro del bloque, nunca con la página.
 
 ## Layout
 
+- Cada página alterna tres intensidades. **Fuerte:** la escena del problema y los diagramas, a todo el ancho y con el tráfico en marcha. **Golpe:** la lección clave, una frase grande en ámbar con aire alrededor; solo existe si la lección la tiene. **Calma:** texto, código y tablas, sin nada que se mueva.
+- La línea de lectura (`ReadingLine`) va fija en el margen izquierdo de todas las páginas de contenido, con una parada por título visible y otra para la página siguiente. Las alcanzadas se rellenan y pulsarlas lleva a su sección. Con las soluciones ocultas se corta tras el ejercicio con un aspa, y el punto no pasa de ahí; al ver la solución se une y aparecen las demás paradas. Nunca bloquea el desplazamiento.
 - La unidad vertical es la línea de `body`. Los espacios verticales usan los pasos `2`, `4`, `8`, `16` y `24` de Tailwind.
 - El título abre arriba a la izquierda; el diagrama ocupa el espacio libre y puede salirse por los bordes. El texto de lectura tiene su propia zona sin puntos.
 - La navegación entre lecciones es una línea de base fija en la parte inferior: índice, buscar, anterior, posición («lección 12 de 19») y siguiente. La posición abre la lista completa de la parte, que ocupa la pantalla y se cierra con Escape. Por debajo de `xl` la posición se abrevia («12/19»), e índice y buscar pasan a la lista. Desde `xl`, anterior y siguiente llevan el título de la página, recortado si no cabe. Fundamentos no cuenta como lección: muestra su título.
 - Los márgenes laterales son `px-6` en móvil y `md:px-16` desde `md`.
 - Solo hay dos breakpoints, `md` y `xl`. Por debajo de `md`, el diagrama va en vertical con los planos frontal y medio y menos puntos, sin perder contraste. Desde `md` se añade el plano lejano y el diagrama puede ir en horizontal. Desde `xl`, el texto de la escena va a la izquierda y el diagrama a la derecha (un tercio y dos tercios), salvo los flujos y comparativas (`data-wide`), que ocupan todo el ancho. El texto de las lecciones usa el mismo eje: títulos a la izquierda y contenido a la derecha, con las tablas a todo el ancho de su columna. En el ejercicio, el enunciado va a la izquierda y las opciones a la derecha, a partes iguales.
-- En la portada, bajo la búsqueda, un enlace lleva al primer ejercicio o, si ya se ha visitado alguna página, a la última. Cada parte lleva su título fijo a la izquierda y las entradas en dos columnas que se leen de arriba abajo. Por debajo de `md`, el índice muestra solo los títulos. Las páginas ya abiertas llevan una `state-cell` tras el título, también en la lista de la navegación, y cada parte dice cuántas son.
+- En la portada, bajo la búsqueda, un enlace lleva al primer ejercicio o, si ya se ha visitado alguna página, a la última. Cada parte lleva su título fijo a la izquierda y las entradas en dos columnas que se leen de arriba abajo. Por debajo de `md`, el índice no muestra los resúmenes y el diagrama va justo después de la presentación. La línea recorre las entradas: las páginas ya abiertas tienen la parada rellena y la última lleva el punto ámbar. En la lista de la navegación, la marca es una `state-cell` tras el título. Cada parte dice cuántas se han abierto.
 - Un flujo va en fila solo si su contenedor tiene sitio para todos los pasos (`flow-row` en `@src/styles/global.css`); si no, va en vertical. Nunca se parte en dos filas. Si hay pasos en paralelo, los iconos de los pasos sueltos y las flechas se alinean con el centro de los iconos del grupo.
 - Por debajo de `md`, las tablas de tres o más columnas se apilan: cada fila es un grupo y cada valor lleva al lado el rótulo de su columna, en `bone`. Las de dos columnas siguen siendo tablas.
 - La página nunca tiene scroll horizontal.
@@ -135,12 +154,15 @@ La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres 
 ## Motion
 
 - Solo derivan los planos traseros, en un vaivén lento. Ambos recorren la misma distancia, y el medio va a la mitad de velocidad que el lejano.
-- El plano frontal no deriva: lo que se está leyendo permanece quieto.
+- El plano frontal solo se mueve si representa tráfico (`Stream`): avanza en un sentido, a velocidad constante, y se detiene con el mismo botón. Los textos y los iconos permanecen quietos.
+- El punto de lectura sigue el desplazamiento. Con movimiento reducido no hay punto: la parada actual se marca en ámbar.
+- Entre la portada y una lección, el título y el icono viajan de una página a la otra (View Transitions, sin JavaScript de navegación). El punto sale por abajo y entra por arriba en la siguiente. Con el movimiento parado no hay transición.
 - Un diagrama se reproduce una vez al llegar a él y, después, con su botón «reproducir». Lo pendiente se ve tenue, nunca oculto, y todo acaba en la composición estática. Los rótulos y las notas no se atenúan; los estados, sí.
 - En un flujo, un punto ámbar cruza cada flecha y, al llegar, se resuelven el icono y el estado del paso. En un tramo cortado se detiene antes del aspa. Las variantes de una comparativa van una detrás de otra.
 - Si el eje horizontal es tiempo (`timed` en `Scene`), todas las medidas avanzan a la vez, columna a columna. Las que muestran volumen no se reproducen.
 - Las reproducciones usan GSAP, solo con `transform` y `opacity`, en `@src/lib/playback.ts`. Lo que resuelve una transición CSS se queda en CSS.
-- No se animan los títulos, la entrada de contenido al desplazarse, la navegación, la búsqueda ni la respuesta de los controles deslizantes.
+- Los iconos de las lecciones alternan dos fotogramas solo al señalarlos o enfocarlos.
+- No se animan los títulos dentro de la página, la entrada de contenido al desplazarse, la navegación, la búsqueda ni la respuesta de los controles deslizantes.
 - Al ver una solución, la selección ámbar recorre la opción correcta una vez, por pasos. No se repite al cargar la página.
 - Al copiar un bloque de código, la selección ámbar recorre sus líneas de arriba abajo y se retira a los dos segundos.
 - El foco del teclado detiene con `paused` el plano en el que está.
@@ -167,7 +189,13 @@ El glosario cierra cada lección con las definiciones a la vista, sin tooltips n
 
 Las soluciones están ocultas por defecto en todas las lecciones, junto con la lección clave, el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. Otro, bajo el enunciado, las muestra siempre. Sin JavaScript se ve todo. Un enlace a una parte oculta, como `#glosario`, muestra la solución.
 
-El ejercicio va siempre justo después de la cabecera, antes que la lección clave y el diagrama, que adelantan la respuesta.
+Entre la cabecera y el ejercicio va siempre la escena del problema (`Incident`): el fallo en marcha, sin adelantar la respuesta. Al ver la solución, la misma escena cambia, y se puede alternar entre las dos. Sus datos están en `@src/content/incidents.yaml`. La lección clave y el diagrama van después del ejercicio.
+
+Un recorrido (`Track`) une paradas con tráfico: más puntos son más volumen, el tráfico detenido se acumula en ámbar ante la parada y un tramo cortado acaba en un aspa.
+
+Los diagramas con variantes usan `Choice` y `View`: las vistas ocupan la misma celda para que la página no se mueva al cambiar. Solo ofrecen casos que respalda la lección.
+
+Cada página tiene un icono de 8 × 8 con dos fotogramas (`@src/lib/lesson-icons.ts`): en reposo y con el fallo o la idea en ámbar. Acompaña siempre al título o al número.
 
 La búsqueda de la portada se abre con `/` desde cualquier página; un botón junto al campo desactiva esa tecla en todo el sitio. Busca por principio de palabra en textos, glosario y títulos de diagramas, admite plurales y palabras de la misma familia («idempotente», «idempotencia»), pone primero las coincidencias en el título y, si no hay resultados, dice qué palabra falta y sugiere la más parecida. Si ninguna página reúne todas las palabras, muestra las que más tienen.
 

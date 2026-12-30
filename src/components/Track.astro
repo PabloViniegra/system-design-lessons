@@ -1,0 +1,61 @@
+---
+import Glyph, { type GlyphKind } from './Glyph.astro';
+import State, { type StateKind } from './State.astro';
+import Stream, { type Props as StreamProps } from './Stream.astro';
+
+interface Stop {
+	kind: GlyphKind;
+	label: string;
+	note?: string;
+	state?: { kind: StateKind; label: string };
+	focus?: boolean;
+}
+
+interface Hop extends StreamProps {
+	label?: string;
+	to: Stop;
+}
+
+export interface Props {
+	from: Stop;
+	hops: Hop[];
+}
+
+const { from, hops } = Astro.props;
+const stops: { stop: Stop; hop?: Hop }[] = [{ stop: from }, ...hops.map((hop) => ({ stop: hop.to, hop }))];
+const hasLabels = hops.some(({ label }) => label);
+---
+
+<ol class:list={['flex flex-col track-row:flex-row track-row:pr-28', hasLabels && 'track-row:pt-10']}>
+	{
+		stops.map(({ stop, hop }) => (
+			<li class={hop ? 'track-row:flex track-row:min-w-0 track-row:grow track-row:basis-0' : ''}>
+				{hop && (
+					<div class="flex items-center gap-4 track-row:relative track-row:block track-row:min-w-0 track-row:grow">
+						<Stream
+							count={hop.count}
+							tone={hop.tone}
+							jam={hop.jam}
+							broken={hop.broken}
+							slow={hop.slow}
+							name={hop.name}
+						/>
+						{hop.label && (
+							<p class="text-bone track-row:absolute track-row:bottom-full track-row:left-2 track-row:pb-2 track-row:whitespace-nowrap">
+								{hop.label}
+							</p>
+						)}
+					</div>
+				)}
+				<div class="flex min-h-16 gap-4 track-row:block track-row:w-16 track-row:shrink-0">
+					<div class="shrink-0"><Glyph kind={stop.kind} focus={stop.focus} /></div>
+					<div class="track-row:mt-4 track-row:w-42">
+						<p class="font-pixel text-label">{stop.label}</p>
+						{stop.note && <p class="text-bone">{stop.note}</p>}
+						{stop.state && <p class="mt-2"><State kind={stop.state.kind} label={stop.state.label} /></p>}
+					</div>
+				</div>
+			</li>
+		))
+	}
+</ol>

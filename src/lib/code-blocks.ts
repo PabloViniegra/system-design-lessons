@@ -10,7 +10,6 @@ const languageNames = new Map([
 	['ts', 'TypeScript'],
 ]);
 
-/** Convierte `{2,5-7}` en los números de línea que marca. */
 function parseKeyLines(meta = '') {
 	const ranges = /\{([\d,-]+)\}/.exec(meta)?.[1]?.split(',') ?? [];
 
@@ -67,7 +66,6 @@ function createHeader(language: string): Element {
 	};
 }
 
-/** Rótulo del lenguaje, botón de copiar y líneas que hay que recordar, indicadas como ```` ```python {2} ````. */
 export const codeBlocks: ShikiTransformer = {
 	name: 'code-blocks',
 	line(line, number) {
@@ -96,7 +94,6 @@ export const codeBlocks: ShikiTransformer = {
 	root(root) {
 		const language = languageNames.get(this.options.lang);
 
-		// En móvil el código llega hasta los bordes de la pantalla; el margen de `md` deja sitio a la selección.
 		this.addClassToHast(
 			this.pre,
 			'-mx-6 mt-2 scrollbar-thin scrollbar-thumb-dust-mid scrollbar-track-transparent px-6 py-1 text-code-block focus-visible:-outline-offset-3 md:-mx-1 md:px-1',

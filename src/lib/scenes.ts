@@ -1,4 +1,3 @@
-/** Archivo de `src/components/scenes/` de cada página. Las de catálogo no tienen diagrama. */
 export const sceneNames = new Map([
 	['fundamentos', 'Fundamentals'],
 	['cuellos-de-botella', 'SqlAndCache'],
@@ -40,7 +39,6 @@ const sources = import.meta.glob<string>('../components/scenes/*.astro', {
 	eager: true,
 });
 
-/** Títulos de los diagramas y sus variantes, para la búsqueda. */
 export function getSceneTitles(lessonId: string) {
 	const name = sceneNames.get(lessonId);
 

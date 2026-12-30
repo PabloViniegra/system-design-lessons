@@ -1,6 +1,7 @@
 ---
-import Measure from '../Measure.astro';
+import Range from '../Range.astro';
 import Scene from '../Scene.astro';
+import Track from '../Track.astro';
 
 interface Props {
 	stacked?: boolean;
@@ -12,10 +13,53 @@ const { stacked } = Astro.props;
 <Scene
 	stacked={stacked}
 	title="El tramo estrecho manda"
-	legend="1 punto = 100 RPS que el tramo soporta. Escenario ilustrativo."
-	caption="El balanceador soporta 10.000 RPS y el backend 3.000, pero la base de datos se queda en 800. Una operación que necesite SQL no pasará de unas 800 RPS, por muchos servidores que se añadan delante."
+	legend="1 punto ámbar = 100 RPS que esperan. El resto del tráfico no está a escala. Escenario ilustrativo."
+	caption="El balanceador soporta 10.000 RPS y el backend 3.000, pero la base de datos se queda en 800. Una operación que necesite SQL no pasará de unas 800 RPS, por muchos servidores que se añadan delante."
+	simulation="bottleneck"
 >
-	<Measure label="balanceador" value="10.000 RPS" segments={[{ count: 100, plane: 'mid' }]} rows={3} columns={34} traffic />
-	<Measure label="backend" value="3.000 RPS" segments={[{ count: 30 }]} rows={3} columns={34} traffic />
-	<Measure label="base de datos" value="800 RPS" segments={[{ count: 8, plane: 'signal' }]} rows={3} columns={34} traffic />
+	<div data-wide class="@container flex flex-col gap-8">
+		<Range label="llegan" min={200} max={10000} step={200} value={5000} name="incoming" text="5.000 RPS" />
+		<Track
+			from={{ kind: 'client', label: 'clientes' }}
+			hops={[
+				{ count: 50, name: 'balancer', to: { kind: 'service', label: 'balanceador', note: 'hasta 10.000 RPS' } },
+				{ count: 50, jam: 20, name: 'backend', to: { kind: 'service', label: 'backend', note: 'hasta 3.000 RPS' } },
+				{
+					count: 30,
+					jam: 22,
+					name: 'database',
+					to: { kind: 'database', label: 'base de datos', note: 'hasta 800 RPS', focus: true },
+				},
+			]}
+		/>
+		<p role="status" class="font-pixel text-label" data-text="outcome">De 5.000 RPS, SQL atiende 800</p>
+	</div>
 </Scene>
+
+<script>
+	import { dotPath, streamPath } from '../../lib/dots';
+	import { formatNumber, getSimulation } from '../../lib/simulation';
+
+	const simulation = getSimulation('bottleneck');
+
+	const stages = [
+		{ name: 'balancer', capacity: 10_000 },
+		{ name: 'backend', capacity: 3000 },
+		{ name: 'database', capacity: 800 },
+	];
+
+	simulation.onRange((incoming) => {
+		let arriving = incoming;
+
+		for (const { name, capacity } of stages) {
+			const waiting = Math.max(0, arriving - capacity);
+
+			simulation.root.querySelector(`[data-stream="${name}"]`)?.setAttribute('d', streamPath(arriving / 100));
+			simulation.root.querySelector(`[data-jam="${name}"]`)?.setAttribute('d', dotPath(0, waiting / 100, 8));
+			arriving -= waiting;
+		}
+
+		simulation.setText('incoming', `${formatNumber(incoming)} RPS`);
+		simulation.setText('outcome', `De ${formatNumber(incoming)} RPS, SQL atiende ${formatNumber(arriving)}`);
+	});
+</script>

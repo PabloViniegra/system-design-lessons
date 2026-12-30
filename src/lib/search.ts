@@ -1,6 +1,5 @@
 import { readPreference, savePreference } from './storage';
 
-/** Minúsculas, sin tildes ni signos, para comparar lo que se escribe con lo que hay en la página. */
 export function normalize(text: string) {
 	return text
 		.normalize('NFD')
@@ -10,7 +9,6 @@ export function normalize(text: string) {
 		.trim();
 }
 
-/** Palabras sin repetir: la búsqueda va palabra por palabra y no necesita el texto completo. */
 export function searchTerms(...texts: string[]) {
 	return [...new Set(normalize(texts.join(' ')).split(' '))].join(' ');
 }
@@ -24,7 +22,6 @@ function toSingulars(word: string) {
 const FAMILY_ENDING =
 	/(?<=^.{4,})(?:abilidad|ibilidad|able|ible|encia|ente|ancia|ante|acion|ado|ada|ar|o|a|e)s?$/;
 
-/** «idempotente» e «idempotencia», «lento» y «lentas». */
 const toRoot = (word: string) => word.replace(FAMILY_ENDING, '');
 
 /**
@@ -42,7 +39,6 @@ export function hasWord(terms: string, word: string) {
 	);
 }
 
-/** Una letra de más, de menos, cambiada o en el sitio de la siguiente. */
 function isTypo(word: string, target: string) {
 	let start = 0;
 	let end = 0;
@@ -61,10 +57,8 @@ function isTypo(word: string, target: string) {
 	return (typed.length <= 1 && meant.length <= 1) || (typed.length === 2 && meant === `${typed[1]}${typed[0]}`);
 }
 
-/** Con menos letras, casi cualquier palabra se parece a otra. */
 const MIN_TYPO_LENGTH = 4;
 
-/** La palabra parecida que sale en más páginas. */
 export function suggestWord(word: string, pages: string[]) {
 	if (word.length < MIN_TYPO_LENGTH) {
 		return;
@@ -90,7 +84,6 @@ export function setSearchShortcut(isOn: boolean) {
 	savePreference('search-key', isOn ? 'on' : 'off');
 }
 
-/** «/» lleva a la búsqueda, salvo mientras se escribe o si está desactivado. */
 export function onSearchShortcut(focusSearch: () => void) {
 	document.addEventListener('keydown', (event) => {
 		const isTyping = event.target instanceof Element && event.target.matches('input:not([type="range"]), textarea');

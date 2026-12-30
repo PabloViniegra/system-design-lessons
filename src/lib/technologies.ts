@@ -4,7 +4,6 @@ interface Technology {
 	bitmap: string[];
 }
 
-/** En el orden del catálogo: datos, eventos, plataforma, observabilidad, interfaz y APIs. */
 export const technologyIds = [
 	'postgresql',
 	'mysql',

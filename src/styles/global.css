@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-	/* Sin la paleta por defecto: el ámbar es el único acento posible. */
 	--color-*: initial;
 	--color-signal: #ffab1a;
 	--color-void: #000000;
@@ -17,7 +16,6 @@
 	/* Texto sobre una celda invertida en alto contraste, donde `void` no sirve. */
 	--color-canvas: Canvas;
 
-	/* El sistema no usa esquinas redondeadas, sombras ni desenfoques. */
 	--radius-*: initial;
 	--shadow-*: initial;
 	--inset-shadow-*: initial;
@@ -42,13 +40,14 @@
 	--text-title: clamp(2.75rem, 0.25rem + 13vw, 6rem);
 	--text-title--line-height: 0.82;
 	--text-title--letter-spacing: -0.01em;
-	/* Los interlineados son múltiplos de 0.5rem para compartir línea de base. */
 	--text-label: 2.125rem;
 	--text-label--line-height: 2rem;
 	--text-label-lg: clamp(2.875rem, 2rem + 2vw, 3.5rem);
 	--text-label-lg--line-height: 3rem;
 	--text-lead: clamp(1.3125rem, 1.125rem + 0.75vw, 1.5rem);
 	--text-lead--line-height: 2rem;
+	--text-key: clamp(1.875rem, 1rem + 3vw, 3.5rem);
+	--text-key--line-height: 1.25;
 	--text-body: 1.1875rem;
 	--text-body--line-height: 2rem;
 	--text-code: 1rem;
@@ -61,20 +60,43 @@
 	--container-reading: 56ch;
 	--spacing-cell: 0.5rem;
 
-	/* Diámetro del punto en cada plano, como grosor de trazo SVG. */
 	--stroke-width-dot-far: 1.6px;
 	--stroke-width-dot-mid: 2px;
 	--stroke-width-dot-front: 2.6px;
 	--stroke-width-dot-arrow: 4px;
 	--stroke-width-packet: 6px;
+	--stroke-width-reader: 12px;
 
-	/* Mismo recorrido y doble duración: el plano medio va a la mitad de velocidad. */
 	--animate-drift-far: drift 24s ease-in-out infinite alternate;
 	--animate-drift-mid: drift 48s ease-in-out infinite alternate;
+
+	/* El desplazamiento es el ancho de la tesela de `Stream`: al repetirse no se nota el salto. */
+	--animate-stream: stream 5s linear infinite;
+	--animate-stream-slow: stream 20s linear infinite;
+	--animate-frame: frame 640ms linear infinite;
+	--animate-frame-back: frame 640ms linear infinite reverse;
 
 	@keyframes drift {
 		to {
 			transform: translateX(3rem);
+		}
+	}
+
+	@keyframes stream {
+		to {
+			transform: translateX(16rem);
+		}
+	}
+
+	@keyframes frame {
+		0%,
+		50% {
+			visibility: visible;
+		}
+
+		50.01%,
+		100% {
+			visibility: hidden;
 		}
 	}
 }
@@ -85,7 +107,6 @@
 	--font-mono: var(--font-spline-sans-mono);
 }
 
-/* Un flujo se pone en fila cuando su contenedor, no la ventana, tiene sitio para todos los pasos. */
 @custom-variant flow-row {
 	@container (width >= 28rem) {
 		&:where([data-flow="short"], [data-flow="short"] *) {
@@ -106,7 +127,12 @@
 	}
 }
 
-/* El cursor selecciona lo que hay que recordar. Al ver una solución, la selección la recorre celda a celda. */
+@custom-variant track-row {
+	@container (width >= 44rem) {
+		@slot;
+	}
+}
+
 @utility selected {
 	padding-inline: 0.25rem;
 	box-decoration-break: clone;
@@ -140,7 +166,6 @@
 	}
 }
 
-/* Al copiar un bloque, el cursor selecciona sus líneas de arriba abajo; `--line` es el número de línea. */
 @utility copy-sweep {
 	background: linear-gradient(var(--color-signal), var(--color-signal)) no-repeat 0 0 / 0 100%;
 
@@ -164,7 +189,6 @@
 	}
 }
 
-/* Un rótulo mide 32px de alto: amplía la zona táctil a 48px sin mover lo que lo rodea. */
 @utility tap-area {
 	position: relative;
 
@@ -193,7 +217,6 @@
 		}
 	}
 
-	/* Código sin colores de sintaxis: lo que nombra el sistema va delante; la gramática, detrás. */
 	:root {
 		--astro-code-foreground: var(--color-ivory);
 		--astro-code-background: transparent;
@@ -229,5 +252,41 @@
 	:focus-visible {
 		outline: 3px solid var(--color-signal);
 		outline-offset: 4px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-group(*) {
+		animation-duration: 320ms;
+		animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+	}
+
+	::view-transition-group(reading-dot) {
+		animation: none;
+	}
+
+	::view-transition-old(reading-dot) {
+		animation: reader-leave 200ms cubic-bezier(0.77, 0, 0.175, 1) both;
+	}
+
+	::view-transition-new(reading-dot) {
+		animation: reader-enter 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+	}
+
+	@keyframes reader-leave {
+		to {
+			transform: translateY(12rem);
+			opacity: 0;
+		}
+	}
+
+	@keyframes reader-enter {
+		from {
+			transform: translateY(-12rem);
+		}
 	}
 }

@@ -12,7 +12,6 @@
 
 	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-drift-toggle]');
 
-	/** El movimiento es de toda la página: todos los botones dicen lo mismo. */
 	function setDrift(isOn: boolean) {
 		document.documentElement.dataset.drift = isOn ? 'on' : 'off';
 
@@ -26,7 +25,6 @@
 	}
 
 	for (const button of buttons) {
-		// Sin deriva ni nada que se reproduzca, en ese diagrama no hay nada que parar.
 		button.hidden = !button.closest('[data-scene]:is([data-timed], :has([data-drifts], [data-flow]))');
 
 		button.addEventListener('click', () => {

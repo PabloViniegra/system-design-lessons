@@ -1,22 +1,20 @@
 import { gsap } from 'gsap';
 
-/** Segundos. */
 const RESOLVE = 0.16;
 const TRAVEL = 0.36;
 const COLUMN = 0.06;
 const PENDING_OPACITY = 0.25;
 
-/** Unidades del `viewBox` de la flecha; en un tramo cortado, la señal se detiene antes del aspa. */
 const ARROW_LENGTH = 40;
 const BROKEN_LENGTH = 20;
 
-/** La señal cruza cada flecha y, al llegar, se resuelve el paso. El orden es el del documento. */
 function playFlows(scene: HTMLElement) {
 	const timeline = gsap.timeline({ defaults: { duration: RESOLVE, ease: 'power4.out' } });
+	const flows = scene.querySelectorAll('[data-flow]:not([data-inactive] *)');
 
-	timeline.to(scene.querySelectorAll('[data-pending]'), { opacity: PENDING_OPACITY });
+	timeline.to(scene.querySelectorAll('[data-pending]:not([data-inactive] *)'), { opacity: PENDING_OPACITY });
 
-	for (const flow of scene.querySelectorAll('[data-flow]')) {
+	for (const flow of flows) {
 		let isParallel = false;
 
 		for (const part of flow.querySelectorAll<HTMLElement | SVGElement>('[data-step], [data-arrow]')) {
@@ -43,7 +41,6 @@ function playFlows(scene: HTMLElement) {
 	return timeline;
 }
 
-/** Todas las medidas comparten eje: descubrirlas a la vez reproduce lo que ocurre en fila o en paralelo. */
 function playTime(scene: HTMLElement) {
 	const timeline = gsap.timeline();
 
@@ -61,7 +58,6 @@ function playTime(scene: HTMLElement) {
 	return timeline;
 }
 
-/** Cada escena se reproduce una vez al llegar a ella y, después, con su botón. */
 export function setUpPlayback(scenes: HTMLElement[]) {
 	const isStopped = () => document.documentElement.dataset.drift === 'off';
 
@@ -100,6 +96,15 @@ export function setUpPlayback(scenes: HTMLElement[]) {
 
 			button?.toggleAttribute('data-ready', true);
 			button?.addEventListener('click', () => play(scene), { signal });
+			scene.addEventListener(
+				'viewchange',
+				() => {
+					if (!isStopped()) {
+						play(scene);
+					}
+				},
+				{ signal },
+			);
 
 			if (diagram) {
 				observer.observe(diagram);

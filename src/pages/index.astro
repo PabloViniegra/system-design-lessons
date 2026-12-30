@@ -1,7 +1,9 @@
 ---
-import { getEntries } from 'astro:content';
+import { getCollection, getEntries } from 'astro:content';
 import IndexSection from '../components/IndexSection.astro';
+import DottedLine from '../components/DottedLine.astro';
 import LessonFilter from '../components/LessonFilter.astro';
+import LessonIcon from '../components/LessonIcon.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
 import TechnologyList from '../components/TechnologyList.astro';
 import Visited from '../components/Visited.astro';
@@ -11,6 +13,8 @@ import { getParts } from '../lib/lessons';
 import { getSceneTitles } from '../lib/scenes';
 import { normalize, searchTerms } from '../lib/search';
 import { technologyIds } from '../lib/technologies';
+
+const incidentTitles = new Map((await getCollection('incidents')).map(({ id, data }) => [id, data.title]));
 
 const parts = await Promise.all(
 	(await getParts()).map(async (part) => ({
@@ -30,6 +34,7 @@ const parts = await Promise.all(
 						...(data.exercise?.options.flatMap(({ text, why }) => [text, why]) ?? []),
 						...concepts.map((concept) => concept.data.term),
 						...getSceneTitles(id),
+						incidentTitles.get(id) ?? '',
 						body,
 					),
 				};
@@ -53,12 +58,20 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 		<div class="@container">
 			<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">System Design Lessons</h1>
 		</div>
-		<div class="mt-8 grid gap-16 xl:grid-cols-[1fr_3fr]">
-			<div class="flex flex-col gap-8">
-				<p class="max-w-reading">
-					Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un
-					manual de arquitectura y referencia.
+		<div class="mt-8 grid gap-x-16 gap-y-8 xl:grid-cols-[1fr_3fr] xl:grid-rows-[auto_1fr]">
+			<p class="max-w-reading">
+				Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un
+				manual de arquitectura y referencia.
+			</p>
+			<div data-filter-extra class="max-xl:mb-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+				<Bottleneck stacked />
+				<p class="mt-8">
+					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+						seguir en Fundamentos
+					</a>
 				</p>
+			</div>
+			<div class="flex flex-col gap-8">
 				<LessonFilter />
 				<div class="flex flex-col gap-8" data-filter-extra>
 					{
@@ -91,7 +104,6 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 
 						showLastVisit();
 
-						// También al volver atrás, cuando la página sale de la caché.
 						window.addEventListener('pageshow', showLastVisit);
 					</script>
 					<nav aria-label="Partes">
@@ -109,14 +121,6 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 					</nav>
 				</div>
 			</div>
-			<div data-filter-extra>
-				<Bottleneck stacked />
-				<p class="mt-8">
-					<a href={`${import.meta.env.BASE_URL}fundamentos/`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
-						seguir en Fundamentos
-					</a>
-				</p>
-			</div>
 		</div>
 
 		{
@@ -130,18 +134,21 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 					<ol class="gap-x-16 md:columns-2">
 						{part.lessons.map(({ id, data, search }) => (
 							<li
-								class="break-inside-avoid pb-8"
+								class="group/item relative break-inside-avoid pb-8 pl-6"
 								data-title={normalize(data.title)}
 								data-search={search}
 							>
-								<a href={`${import.meta.env.BASE_URL}${id}/`} class="group flex gap-4">
-									<span class="w-8 shrink-0 font-pixel text-label text-bone">{data.order}</span>
+								<DottedLine class="absolute top-6 left-0 h-full stroke-dust-mid stroke-dot-mid group-[:not(:has(~_li:not([hidden])))]/item:hidden" />
+								<span aria-hidden="true" class="absolute top-4 left-0 size-cell border-2 border-dust-mid bg-void" />
+								<a href={`${import.meta.env.BASE_URL}${id}/`} class="group/entry flex gap-4">
+									<LessonIcon id={id} />
 									<span>
-										<span class="block font-pixel text-label">
-											<span class="group-hover:bg-signal group-hover:text-on-signal">{data.title}</span>
-											<Visited id={id} />
+										<span class="block py-1 font-pixel text-label">
+											<span class="text-bone">{data.order}</span>{' '}
+											<span data-morph="title" class="group-hover/entry:bg-signal group-hover/entry:text-on-signal">{data.title}</span>
+											<Visited id={id} stop />
 										</span>
-										<span class="mt-2 block max-w-reading max-md:hidden text-bone">{data.summary}</span>
+										<span class="mt-1 block max-w-reading max-md:hidden text-bone">{data.summary}</span>
 									</span>
 								</a>
 							</li>

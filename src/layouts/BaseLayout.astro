@@ -35,7 +35,6 @@ const image = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="System Design Lessons, con el diagrama «El tramo estrecho manda»" />
 		<meta name="twitter:card" content="summary_large_image" />
-		{/* Las dos se ven al abrir cualquier página: si llegan tarde, el texto se mueve. */}
 		<Font cssVariable="--font-jersey-10" preload />
 		<Font cssVariable="--font-schibsted-grotesk" preload />
 		<Font cssVariable="--font-spline-sans-mono" />
@@ -46,9 +45,60 @@ const image = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
 
 			try {
 				document.documentElement.dataset.review = localStorage.getItem('review') ?? 'on';
+
+				if (localStorage.getItem('drift') === 'off') {
+					document.documentElement.dataset.drift = 'off';
+				}
 			} catch {
 				// Con el almacenamiento bloqueado, cada solución se ve al pedirla.
 			}
+		</script>
+		{/* `pagereveal` ocurre antes del primer fotograma: un módulo llegaría tarde. */}
+		<script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
+			const markTravellers = (transition, url) => {
+				const { pathname } = new URL(url);
+				let selector;
+
+				if (location.pathname === base) {
+					selector = `a[href="${CSS.escape(pathname)}"] [data-morph]`;
+				} else if (pathname === base) {
+					selector = '[data-page] [data-morph]';
+				} else {
+					return;
+				}
+
+				const travellers = document.querySelectorAll(selector);
+
+				for (const traveller of travellers) {
+					traveller.style.viewTransitionName = `lesson-${traveller.dataset.morph}`;
+				}
+
+				transition.finished.finally(() => {
+					for (const traveller of travellers) {
+						traveller.style.viewTransitionName = '';
+					}
+				});
+			};
+
+			addEventListener('pageswap', ({ viewTransition, activation }) => {
+				if (!viewTransition) {
+					return;
+				}
+
+				if (document.documentElement.dataset.drift === 'off') {
+					viewTransition.skipTransition();
+				} else if (activation?.entry?.url) {
+					markTravellers(viewTransition, activation.entry.url);
+				}
+			});
+
+			addEventListener('pagereveal', ({ viewTransition }) => {
+				const from = globalThis.navigation?.activation?.from?.url;
+
+				if (viewTransition && from) {
+					markTravellers(viewTransition, from);
+				}
+			});
 		</script>
 	</head>
 	<body class="bg-void font-sans text-body text-ivory antialiased selection:bg-signal selection:text-on-signal">

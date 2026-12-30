@@ -64,7 +64,6 @@
 			const countMatches = ({ dataset }: HTMLElement) =>
 				words.filter((word) => hasWord(dataset.search ?? '', word)).length;
 
-			// Si ninguna página reúne todas las palabras, se muestran las que más tienen.
 			const best = Math.max(...sections.flatMap(({ entries }) => entries.map(countMatches)));
 			const isPartial = best > 0 && best < words.length;
 			let total = 0;
@@ -92,7 +91,6 @@
 				}
 			}
 
-			// Al buscar, los resultados quedan justo debajo del campo.
 			for (const extra of extras) {
 				extra.hidden = words.length > 0;
 			}
@@ -108,7 +106,6 @@
 			}
 		};
 
-		/** La búsqueda queda en la dirección: se recupera al volver atrás y se puede guardar. */
 		const saveQuery = () => {
 			const url = new URL(location.href);
 

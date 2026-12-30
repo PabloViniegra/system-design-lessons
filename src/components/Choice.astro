@@ -1,0 +1,46 @@
+---
+interface Props {
+	name: string;
+	legend: string;
+	options: { value: string; label: string }[];
+}
+
+const { name, legend, options } = Astro.props;
+---
+
+<fieldset data-choice={name} class="hidden flex-wrap gap-x-8 in-data-review:flex gap-y-4 font-pixel text-label">
+	<legend class="mb-2 font-sans text-body text-bone">{legend}</legend>
+	{
+		options.map(({ value, label }, index) => (
+			<label class="flex cursor-pointer items-center gap-2 py-2 hover:text-ivory">
+				<input
+					type="radio"
+					name={name}
+					value={value}
+					checked={index === 0}
+					autocomplete="off"
+					class="size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none"
+				/>
+				{label}
+			</label>
+		))
+	}
+</fieldset>
+
+<script>
+	for (const choice of document.querySelectorAll<HTMLElement>('[data-choice]')) {
+		const views = document.querySelectorAll<HTMLElement>(`[data-view-of="${choice.dataset.choice}"]`);
+
+		choice.addEventListener('change', ({ target }) => {
+			if (!(target instanceof HTMLInputElement) || views.length === 0) {
+				return;
+			}
+
+			for (const view of views) {
+				view.toggleAttribute('data-inactive', view.dataset.value !== target.value);
+			}
+
+			choice.closest('[data-scene]')?.dispatchEvent(new Event('viewchange'));
+		});
+	}
+</script>

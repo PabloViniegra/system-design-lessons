@@ -1,0 +1,20 @@
+---
+interface Props {
+	of: string;
+	value: string;
+	initial?: boolean;
+	class?: string;
+}
+
+const { of, value, initial, class: className } = Astro.props;
+---
+
+{/* Las vistas de una elección comparten celda del grid: al cambiar, el resto de la página no se mueve. Sin JavaScript se ven seguidas. */}
+<div
+	data-view-of={of}
+	data-value={value}
+	data-inactive={initial ? undefined : ''}
+	class:list={['min-w-0 in-data-review:[grid-area:1/1] in-data-review:data-inactive:invisible', className]}
+>
+	<slot />
+</div>

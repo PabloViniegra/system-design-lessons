@@ -6,7 +6,6 @@ export const parts = [
 	{ id: 'referencia', title: 'Referencia', entry: 'Referencia' },
 ] as const;
 
-/** Partes en orden, cada una con sus entradas ordenadas. */
 export async function getParts() {
 	const lessons = await getCollection('lessons');
 

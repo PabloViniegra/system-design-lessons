@@ -5,19 +5,15 @@ type Plane = 'signal' | 'front' | 'mid' | 'far';
 
 export interface Segment {
 	count: number;
-	/** Posición del primer punto. Por defecto, a continuación del tramo anterior. */
 	start?: number;
 	plane?: Plane;
-	/** Nombre con el que una simulación actualiza este tramo. */
 	name?: string;
 }
 
 interface Props {
 	segments: Segment[];
 	rows?: number;
-	/** Puntos que caben a lo ancho: con menos columnas, los puntos son más grandes. */
 	columns?: number;
-	/** Tráfico: puntos dispersos y planos traseros con deriva. */
 	traffic?: boolean;
 }
 

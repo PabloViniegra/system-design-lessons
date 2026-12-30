@@ -6,17 +6,13 @@ const roles = new Map([
 	['th', 'columnheader'],
 ]);
 
-/** A partir de este número de columnas, una tabla no cabe en móvil. */
 const MIN_COLUMNS = 3;
 
 function toLabel(html: string) {
 	return html.replaceAll(/<[^>]+>/g, '').replaceAll('"', '&quot;');
 }
 
-/**
- * Prepara las tablas anchas para apilarse en móvil: cada celda lleva el rótulo de su columna.
- * Los roles son explícitos porque el navegador deja de tratarla como tabla al cambiar su `display`.
- */
+/** Los roles son explícitos porque el navegador deja de tratarla como tabla al cambiar su `display`. */
 export function labelCells(html: string) {
 	return html.replaceAll(/<table>.*?<\/table>/gs, (table) => {
 		const labels = Array.from(table.matchAll(/<th\b[^>]*>(.*?)<\/th>/gs), ([, label = '']) => toLabel(label));
@@ -39,7 +35,6 @@ export function labelCells(html: string) {
 	});
 }
 
-/** Una tabla con desplazamiento recibe el foco y necesita nombre: el título que la precede o, si no hay, el de la página. */
 export function nameTables(html: string) {
 	let heading = 'titulo';
 

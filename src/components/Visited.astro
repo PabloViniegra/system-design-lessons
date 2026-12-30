@@ -1,26 +1,37 @@
 ---
 interface Props {
-	/** Página que se marca cuando ya se ha abierto en este navegador. */
 	id: string;
+	stop?: boolean;
 }
 
-const { id } = Astro.props;
+const { id, stop } = Astro.props;
 ---
 
-<span data-visited={id} hidden>
-	<span aria-hidden="true" class="ml-2 inline-block size-cell bg-ivory forced-colors:forced-color-adjust-none align-middle"></span>
+<span data-visited={id} hidden class="group/visited">
+	<span
+		aria-hidden="true"
+		class:list={[
+			'bg-ivory forced-colors:forced-color-adjust-none',
+			stop
+				? 'absolute top-4 left-0 size-cell group-data-last/visited:-top-px group-data-last/visited:mt-4 group-data-last/visited:-ml-0.5 group-data-last/visited:size-3 group-data-last/visited:rounded-full group-data-last/visited:bg-signal'
+				: 'ml-2 inline-block size-cell align-middle',
+		]}
+	></span>
 	<span class="sr-only">, visitada</span>
 </span>
 
 <script>
+	import { readPreference } from '../lib/storage';
 	import { getVisits } from '../lib/visits';
 
 	// En `pageshow`, para que al volver atrás salga la página de la que se viene.
 	window.addEventListener('pageshow', () => {
 		const visits = getVisits();
+		const last = readPreference('last-visit');
 
 		for (const mark of document.querySelectorAll<HTMLElement>('[data-visited]')) {
 			mark.hidden = !visits.has(mark.dataset.visited ?? '');
+			mark.toggleAttribute('data-last', last === `${import.meta.env.BASE_URL}${mark.dataset.visited}/`);
 		}
 
 		for (const count of document.querySelectorAll<HTMLElement>('[data-visit-count]')) {

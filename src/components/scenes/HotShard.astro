@@ -1,50 +1,76 @@
 ---
 import { formatNumber } from '../../lib/simulation';
+import Choice from '../Choice.astro';
 import Measure from '../Measure.astro';
 import Scene from '../Scene.astro';
 import State from '../State.astro';
-
-const shards = [
-	{ id: 1, load: 3200 },
-	{ id: 2, load: 4100 },
-	{ id: 3, load: 3800 },
-	{ id: 4, load: 16000 },
-	{ id: 5, load: 3900 },
-	{ id: 6, load: 2900 },
-];
+import View from '../View.astro';
 
 const CAPACITY = 10000;
+const VIRAL = 16000;
+const CACHED = 1600;
+
+const getShards = (hotLoad: number) =>
+	[3200, 4100, 3800, hotLoad, 3900, 2900].map((load, index) => ({ label: `shard ${index + 1}`, load }));
+
+const views = [
+	{
+		value: 'user_id',
+		label: 'clave user_id',
+		shards: getShards(VIRAL),
+		caption:
+			'El shard 4 recibe 16.000 RPS y solo soporta 10.000; los otros cinco reciben entre 2.900 y 4.100. La carga total, 33.900 RPS, cabría en los 60.000 teóricos si estuviera repartida.',
+	},
+	{
+		value: 'post_id',
+		label: 'clave post_id',
+		shards: [{ label: 'shard de la foto viral', load: VIRAL }],
+		caption:
+			'Las publicaciones de un mismo usuario quedan más repartidas, pero la foto viral es una sola publicación: todas sus lecturas siguen llegando a un único shard. A cambio, reunir las de un usuario puede obligar a preguntar a varios.',
+	},
+	{
+		value: 'cache',
+		label: 'user_id con caché',
+		shards: getShards(CACHED),
+		caption: 'Con un 90 % de aciertos en caché, al shard 4 llegarían 1.600 RPS en lugar de 16.000.',
+	},
+];
 ---
 
 <Scene
 	title="Una foto viral, un shard saturado"
-	legend="1 punto = 100 RPS. En ámbar, lo que supera los 10.000 RPS del shard. Escenario ilustrativo."
-	caption="El shard 4 recibe 16.000 RPS y solo soporta 10.000; los otros cinco reciben entre 2.900 y 4.100. La carga total, 33.900 RPS, cabría en los 60.000 teóricos si estuviera repartida. Con un 90 % de aciertos en caché, al shard 4 llegarían 1.600 RPS."
+	legend="1 punto = 100 RPS. En ámbar, lo que supera los 10.000 RPS del shard. Escenario ilustrativo."
 >
-	{
-		shards.map(({ id, load }) => {
-			const excess = Math.max(0, load - CAPACITY);
+	<Choice name="reparto" legend="Cambia el reparto" options={views.map(({ value, label }) => ({ value, label }))} />
+	<div class="grid gap-16">
+		{
+			views.map(({ value, label: choice, shards, caption }, index) => (
+				<View of="reparto" value={value} initial={index === 0}>
+					<p class="font-pixel text-label in-data-review:hidden">{choice}</p>
+					<p class="mb-8 max-w-reading">{caption}</p>
+					<div class="flex flex-col gap-8">
+						{shards.map(({ label, load }) => {
+							const excess = Math.max(0, load - CAPACITY);
 
-			return (
-				<div>
-					<Measure
-						label={`shard ${id}`}
-						value={`${formatNumber(load)} RPS`}
-						segments={[{ count: (load - excess) / 100 }, { count: excess / 100, plane: 'signal' }]}
-						traffic
-					/>
-					{excess > 0 && (
-						<p class="mt-4">
-							<State kind="failure" label="saturado" />
-						</p>
-					)}
-					{excess > 0 && (
-						<div class="mt-8">
-							<Measure label={`shard ${id} con caché`} value="1.600 RPS" segments={[{ count: 16 }]} traffic />
-						</div>
-					)}
-				</div>
-			);
-		})
-	}
+							return (
+								<div>
+									<Measure
+										label={label}
+										value={`${formatNumber(load)} RPS`}
+										segments={[{ count: (load - excess) / 100 }, { count: excess / 100, plane: 'signal' }]}
+										traffic
+									/>
+									{excess > 0 && (
+										<p class="mt-4">
+											<State kind="failure" label="saturado" />
+										</p>
+									)}
+								</div>
+							);
+						})}
+					</div>
+				</View>
+			))
+		}
+	</div>
 </Scene>
