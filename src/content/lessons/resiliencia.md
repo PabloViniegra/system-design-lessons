@@ -31,7 +31,7 @@ B es fundamental y se combina con C, D y F.
 
 **Backoff** separa los reintentos: 1, 2, 4, 8 y 16 segundos. **Jitter** aleatoriza esos intervalos para que miles de workers no coincidan.
 
-```python
+```python {5}
 import random
 
 def retry_delay(attempt, base=1, maximum=60):

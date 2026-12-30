@@ -35,7 +35,7 @@ Si SQL pasa de 150 a 30 ms, la petición baja de 200 a 80 ms. Es un 60 % meno
 
 El backend pregunta primero a Redis. Si hay cache hit, devuelve el valor. Si hay cache miss, consulta PostgreSQL, guarda el resultado con un TTL y responde. PostgreSQL sigue siendo la fuente de verdad.
 
-```python
+```python {7}
 def get_product(product_id):
     key = f"product:{product_id}"
     cached = redis.get(key)

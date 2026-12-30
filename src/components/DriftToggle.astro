@@ -18,8 +18,8 @@
 		}
 	}
 
-	// Sin puntos con deriva no hay nada que parar.
-	if (button && document.querySelector('[data-drifts]')) {
+	// Sin deriva ni diagramas que se reproduzcan no hay nada que parar.
+	if (button && document.querySelector('[data-drifts], [data-timed], [data-flow]')) {
 		button.hidden = false;
 		setDrift(localStorage.getItem('drift') !== 'off');
 

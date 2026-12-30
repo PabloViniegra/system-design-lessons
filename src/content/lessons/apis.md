@@ -23,7 +23,7 @@ Para Vue con FastAPI o Spring Boot, REST suele ser un buen punto de partida. gRP
 
 Con offset, `GET /products?limit=20&offset=100000` es sencillo, pero los desplazamientos grandes pueden resultar costosos. Con cursor, `GET /products?limit=20&cursor=...` busca después de una clave conocida.
 
-```sql
+```sql {2}
 SELECT * FROM products
 WHERE id > 42
 ORDER BY id LIMIT 20;

@@ -6,6 +6,7 @@ import Bottleneck from './Bottleneck.astro';
 
 <div class="flex flex-col gap-24">
 	<Scene
+		timed
 		title="En qué se van 180 ms"
 		legend="1 punto = 2 ms. Escenario ilustrativo."
 		caption="La petición gasta 40 ms en la red de ida, 50 ms en el backend, 70 ms en SQL y 20 ms en la red de vuelta. SQL es el tramo más largo."

@@ -46,20 +46,28 @@ const paths = segments.map(({ count, start = next, plane = 'front', name }) => {
 });
 ---
 
-<svg
-	aria-hidden="true"
-	viewBox={`0 0 ${columns * PITCH} ${rows * PITCH}`}
-	class="block h-auto w-full max-w-3xl xl:max-w-5xl overflow-visible fill-none"
-	stroke-linecap="round"
->
-	{
-		paths.map(({ d, plane, name }) => (
-			<path
-				d={d}
-				data-dots={name}
-				data-drifts={traffic && drifts[plane] !== '' ? '' : undefined}
-				class:list={[planes[plane], traffic && drifts[plane]]}
-			/>
-		))
-	}
-</svg>
+<div class="relative max-w-3xl xl:max-w-5xl">
+	<svg
+		aria-hidden="true"
+		viewBox={`0 0 ${columns * PITCH} ${rows * PITCH}`}
+		class="block h-auto w-full overflow-visible fill-none"
+		stroke-linecap="round"
+	>
+		{
+			paths.map(({ d, plane, name }) => (
+				<path
+					d={d}
+					data-dots={name}
+					data-drifts={traffic && drifts[plane] !== '' ? '' : undefined}
+					class:list={[planes[plane], traffic && drifts[plane]]}
+				/>
+			))
+		}
+	</svg>
+	{/* Atenúa lo que aún no ha ocurrido: encogerla no repinta los puntos. */}
+	<span
+		aria-hidden="true"
+		data-cover={columns}
+		class="pointer-events-none invisible absolute inset-0 hidden origin-right bg-void/75 group-data-timed:block"
+	></span>
+</div>

@@ -45,7 +45,7 @@ Cloud Run y App Engine tienen mecanismos para distribuir tráfico. Kubernetes pe
 
 Deploy es instalar una versión; release, activar una funcionalidad. Los Feature Flags permiten activarla por usuario, organización o región, y desactivarla sin otro despliegue.
 
-```ts
+```ts {1}
 if (featureFlags.newCheckout) {
   return newCheckout();
 }

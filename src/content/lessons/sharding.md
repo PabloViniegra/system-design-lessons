@@ -40,7 +40,7 @@ En la replicación, cada nodo guarda los mismos datos; sirve para lecturas y dis
 | Hash | Reparte claves; las consultas por rango y el reequilibrado son más difíciles. |
 | Geográfica | Menor latencia local; requisitos de residencia y distribución. |
 
-```python
+```python {1}
 shard_id = stable_hash(user_id) % number_of_shards
 ```
 

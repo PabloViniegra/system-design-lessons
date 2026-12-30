@@ -27,7 +27,7 @@ technologies: [postgresql]
 
 Las dos son correctas, y B es el punto de partida. Hay varias formas de aplicarla: dirigir temporalmente las lecturas del usuario a la primaria, usar la primaria en los endpoints críticos o comprobar que la réplica alcanzó la posición WAL requerida. Un plazo fijo es una heurística, no una garantía.
 
-```python
+```python {2}
 def get_my_appointments(user_id):
     return primary_db.get_appointments(user_id)
 

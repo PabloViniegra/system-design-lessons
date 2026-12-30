@@ -38,6 +38,9 @@ typography:
   code:
     fontSize: 1rem
     lineHeight: 1.5rem
+  code-block:
+    fontSize: clamp(1rem, 0.5rem + 0.625vw, 1.125rem)
+    lineHeight: 1.5rem
 spacing:
   cell: 0.5rem
 motion:
@@ -47,6 +50,15 @@ motion:
   drift-mid:
     duration: 48000ms
     timingFunction: ease-in-out
+  playback-travel:
+    duration: 360ms
+    timingFunction: cubic-bezier(0.77, 0, 0.175, 1)
+  playback-resolve:
+    duration: 160ms
+    timingFunction: cubic-bezier(0.23, 1, 0.32, 1)
+  playback-column:
+    duration: 60ms
+    timingFunction: steps
 components:
   dot-far:
     backgroundColor: "{colors.dust-far}"
@@ -82,10 +94,10 @@ El mundo visual ocupa el marco: títulos, navegación, fondo y diagramas. La lec
 Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailwind está desactivada en `@src/styles/global.css`.
 
 - **Ámbar de señal (`signal`):** el elemento examinado en un diagrama, la lección actual y el cursor, que incluye el foco del teclado y la selección de texto. Si en una vista señala dos cosas sin relación, una de las dos sobra.
-- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave y la opción solución. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
+- **Selección:** texto `void` sobre `signal`, como lo que marca el cursor. Fija (`selected`), señala lo que hay que recordar: la lección clave, la opción solución y la línea clave de un bloque de código. Al pasar el puntero, señala los enlaces y botones subrayados y los títulos enlazados; los controles en `ash` solo se aclaran a `ivory`.
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
-- **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios y comentarios de código.
+- **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios, y palabras clave, operadores y comentarios de código.
 - **Ceniza media (`ash`):** navegación inactiva. Es el gris más oscuro admitido para texto.
 - **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** puntos, contorno de una celda vacía y pista de los controles; nunca texto.
 
@@ -97,7 +109,7 @@ La fuente de píxeles da la voz y la grotesca, la lectura.
 - **Label:** `pixel` para navegación, rótulos de diagramas y cifras. No se usa por debajo de un tamaño en el que sus píxeles se distingan.
 - **Lead:** `sans` para el resumen y la lección clave de cada página, que se leen antes que el resto.
 - **Body:** `sans` para todo el texto corrido, limitado con `max-w-reading`. El énfasis usa `font-medium`, el único peso adicional cargado.
-- **Code:** `mono`, solo para código y sin colores de sintaxis. Las líneas largas se desplazan dentro del bloque, nunca con la página.
+- **Code:** `mono`, solo para código y sin colores de sintaxis: los nombres y valores van en `ivory` y la gramática, en `bone`. Las líneas largas se desplazan dentro del bloque, nunca con la página.
 
 ## Layout
 
@@ -122,10 +134,16 @@ La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres 
 ## Motion
 
 - Solo derivan los planos traseros, en un vaivén lento. Ambos recorren la misma distancia, y el medio va a la mitad de velocidad que el lejano.
-- El plano frontal no se mueve: lo que se está leyendo permanece quieto.
+- El plano frontal no deriva: lo que se está leyendo permanece quieto.
+- Un diagrama se reproduce una vez al llegar a él y, después, con su botón «reproducir». Lo pendiente se ve tenue, nunca oculto, y todo acaba en la composición estática. Los rótulos y las notas no se atenúan; los estados, sí.
+- En un flujo, un punto ámbar cruza cada flecha y, al llegar, se resuelven el icono y el estado del paso. En un tramo cortado se detiene antes del aspa. Las variantes de una comparativa van una detrás de otra.
+- Si el eje horizontal es tiempo (`timed` en `Scene`), todas las medidas avanzan a la vez, columna a columna. Las que muestran volumen no se reproducen.
+- Las reproducciones usan GSAP, solo con `transform` y `opacity`, en `@src/lib/playback.ts`. Lo que resuelve una transición CSS se queda en CSS.
+- No se animan los títulos, la entrada de contenido al desplazarse, la navegación, la búsqueda ni la respuesta de los controles deslizantes.
 - Al ver una solución, la selección ámbar recorre la opción correcta una vez, por pasos. No se repite al cargar la página.
+- Al copiar un bloque de código, la selección ámbar recorre sus líneas de arriba abajo y se retira a los dos segundos.
 - El foco del teclado detiene con `paused` el plano en el que está.
-- Toda página con deriva incluye un botón visible para detenerla.
+- Toda página con deriva o reproducciones incluye un botón visible para detenerlas.
 - Con `prefers-reduced-motion`, todo queda quieto en una composición que ya explica el concepto. La deriva se acompaña siempre de `motion-reduce:animate-none`.
 
 ## Components
@@ -145,6 +163,8 @@ El glosario cierra cada lección con las definiciones a la vista, sin tooltips n
 Las soluciones se ven por defecto. El modo repaso las oculta, junto con el glosario, en todas las lecciones hasta que se pide ver una.
 
 Los iconos de tecnología (`TechIcon`) son versiones en píxeles de cada producto, en `@src/lib/technologies.ts`: rejilla de 12 × 12, solo marfil, celda de 3 px junto a un rótulo y de 4 px en `/tecnologias/`. Van siempre con su nombre. En un flujo acompañan al rótulo y no sustituyen al icono del papel (cliente, servicio, caché, base de datos, cola). Solo hay icono para lo que nombran las lecciones. `/tecnologias/` es un índice de consulta: enlaza las lecciones aunque las soluciones estén ocultas.
+
+Los bloques de código llevan encima el nombre del lenguaje y el botón de copiar, en `label`; un árbol de carpetas no lleva ninguno de los dos. La línea clave se indica en el Markdown (```` ```python {2} ````) y es la que explica la solución; el código que ilustra un fallo no se marca. En móvil, el código llega hasta los bordes de la pantalla.
 
 Los diagramas son SVG inline hechos con código.
 

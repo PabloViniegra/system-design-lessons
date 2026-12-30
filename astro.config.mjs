@@ -3,6 +3,8 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
+import { codeBlocks } from './src/lib/code-blocks.ts';
+
 // https://astro.build/config
 export default defineConfig({
   fonts: [
@@ -28,7 +30,7 @@ export default defineConfig({
     }
   ],
   markdown: {
-    shikiConfig: { theme: 'css-variables' }
+    shikiConfig: { theme: 'css-variables', transformers: [codeBlocks] }
   },
   vite: {
     plugins: [tailwindcss()]

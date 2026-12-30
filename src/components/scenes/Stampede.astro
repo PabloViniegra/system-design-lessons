@@ -31,6 +31,7 @@ import Variant from '../Variant.astro';
 	</Scene>
 
 	<Scene
+		timed
 		title="Stale-While-Revalidate"
 		legend="1 punto = 1 segundo desde que se guardó el dato. Ventanas de ejemplo."
 		caption="Durante los primeros 60 segundos el dato es fresco y se sirve de caché. Entre 60 y 120 se sirve el anterior y se refresca una vez. Pasados 120, hay que esperar la actualización, salvo que la política de error diga otra cosa."

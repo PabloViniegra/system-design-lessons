@@ -16,6 +16,7 @@ import Scene from '../Scene.astro';
 	</Scene>
 
 	<Scene
+		timed
 		title="Mil documentos, uno a uno o en lotes"
 		legend="1 punto = 15 ms. Supone 5 ms por petición y 0,1 ms por documento, en secuencia."
 		caption="Enviar mil documentos de uno en uno cuesta mil peticiones y 5.100 ms. En lotes de cien son diez peticiones y 150 ms. En un único lote, 105 ms. Casi toda la mejora está en el primer salto."

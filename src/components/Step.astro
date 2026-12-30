@@ -18,8 +18,8 @@ export interface Props {
 const { kind, label, tech = [], note, state, focus, class: className } = Astro.props;
 ---
 
-<div class:list={['flex max-w-reading gap-4 flow-row:block flow-row:max-w-64', className]}>
-	<div class="shrink-0"><Glyph kind={kind} focus={focus} /></div>
+<div data-step class:list={['flex max-w-reading gap-4 flow-row:block flow-row:max-w-64', className]}>
+	<div class="shrink-0" data-pending><Glyph kind={kind} focus={focus} /></div>
 	<div class="min-w-0">
 		<p class="flex gap-2 font-pixel text-label flow-row:mt-4">
 			{tech.map((id) => <TechIcon id={id} />)}
@@ -27,7 +27,7 @@ const { kind, label, tech = [], note, state, focus, class: className } = Astro.p
 		</p>
 		{
 			state && (
-				<p class="mt-2">
+				<p class="mt-2" data-pending>
 					<State kind={state.kind} label={state.label} />
 				</p>
 			)

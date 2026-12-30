@@ -37,7 +37,7 @@ D es una buena optimización inicial: reparte entre muchos documentos el coste d
 
 El rendimiento real depende de la concurrencia, la memoria, la indexación y los documentos.
 
-```python
+```python {11}
 from elasticsearch.helpers import bulk
 
 def index_products(events):

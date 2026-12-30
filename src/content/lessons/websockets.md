@@ -28,7 +28,7 @@ technologies: [postgresql, redis, kafka, rabbitmq]
 
 Redis Pub/Sub distribuye los mensajes entre instancias, y el backend de destino mantiene el socket local. Sticky Sessions no da acceso a la conexión de otro usuario.
 
-```python
+```python {2,5}
 # Cada instancia se suscribe al canal del usuario local.
 await pubsub.subscribe(f"user:{user_id}")
 

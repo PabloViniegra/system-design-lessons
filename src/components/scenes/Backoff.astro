@@ -6,6 +6,7 @@ import Scene from '../Scene.astro';
 
 <div class="flex flex-col gap-24">
 	<Scene
+		timed
 		title="Cada reintento espera más"
 		legend="1 punto = 1 segundo de espera. En ámbar, el momento de cada intento."
 		caption="El primer reintento llega tras 1 segundo y los siguientes tras 2, 4, 8 y 16. El dibujo no incluye jitter: con él, cada worker esperaría un tiempo aleatorio dentro de ese margen para no coincidir con los demás."

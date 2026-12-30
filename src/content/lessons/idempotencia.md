@@ -31,7 +31,7 @@ Es el **Idempotent Consumer Pattern**. Una operación es idempotente si ejecutar
 
 El `event_id` se mantiene estable en los reenvíos y cada consumidor registra lo que ya ha procesado.
 
-```sql
+```sql {5}
 CREATE TABLE processed_events (
     event_id VARCHAR(100),
     consumer_name VARCHAR(100),
@@ -46,7 +46,7 @@ Si tres consumidores reciben el mismo evento, cada uno tiene su propio registro.
 
 Dos workers pueden competir, y un fallo después del envío provoca un duplicado. Si el efecto está en SQL, la deduplicación y la escritura van en la misma transacción. Si es externo, se usa una clave de idempotencia en el proveedor, cuando la ofrece.
 
-```python
+```python {4}
 email_provider.send(
     recipient=event.email,
     template="confirmation",

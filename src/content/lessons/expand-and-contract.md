@@ -27,7 +27,7 @@ technologies: [kafka, vue]
 
 B → D → C → E. Primero se expande, después se sincroniza desde todas las rutas de escritura relevantes, se migra por lotes, se valida y se retira lo antiguo.
 
-```sql
+```sql {2-3}
 ALTER TABLE customers
 ADD COLUMN first_name VARCHAR(100),
 ADD COLUMN last_name VARCHAR(100);

@@ -36,7 +36,7 @@ En GCP serían Cloud Run, Cloud SQL, Pub/Sub y consumidores en Cloud Run. Una co
 
 Si la reserva se confirma y la publicación falla, el evento se pierde. Es otra vez el Dual Write. Outbox lo resuelve guardando la reserva y el evento en la misma transacción SQL; un relay publica después los pendientes.
 
-```python
+```python {2}
 def create_appointment(data):
     with db.transaction():
         appointment = db.create_appointment(data)

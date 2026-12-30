@@ -6,6 +6,7 @@ import Scene from '../Scene.astro';
 
 <div class="flex flex-col gap-24">
 	<Scene
+		timed
 		title="Primero, la consulta"
 		legend="1 punto = 2 ms. En ámbar, el tiempo de SQL. Escenario ilustrativo."
 		caption="De los 200 ms de la petición, 150 son SQL. Si la consulta baja a 30 ms, la petición se queda en 80 ms sin tocar la infraestructura."

@@ -6,6 +6,7 @@ const ROWS = 8;
 ---
 
 <Scene
+	timed
 	title="La traza señala al culpable"
 	legend="1 punto = 10 ms. Las duraciones son las del ejemplo; el instante en que empieza cada span es esquemático."
 	caption="La petición tarda 2.500 ms y 2.180 se van en la API externa, dentro de Payment Service: cerca del 87 %. Auth, Redis y PostgreSQL suman 120 ms. Los spans están anidados, así que no se suman entre sí."

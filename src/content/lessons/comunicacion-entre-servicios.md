@@ -31,7 +31,7 @@ technologies: [kafka, rabbitmq, pubsub, vue, grpc]
 
 A puede optimizar la serialización y la red con HTTP/2 y Protobuf, pero las llamadas siguen en fila y los fallos se siguen propagando. Primero van B y C.
 
-```python
+```python {11}
 import asyncio
 
 async def optional_call(operation, timeout=0.25):

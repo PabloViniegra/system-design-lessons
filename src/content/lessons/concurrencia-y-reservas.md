@@ -41,7 +41,7 @@ Una cola FIFO con un consumidor secuencial es posible. A cambio trae infraestruc
 
 Para slots predefinidos, C es más sencilla y robusta: la base de datos protege la invariante.
 
-```sql
+```sql {2}
 ALTER TABLE appointments
 ADD CONSTRAINT unique_slot UNIQUE (slot_id);
 

@@ -48,6 +48,9 @@
 	--text-body--line-height: 2rem;
 	--text-code: 1rem;
 	--text-code--line-height: 1.5rem;
+	/* El tope deja la línea de código más larga dentro del ancho de lectura. */
+	--text-code-block: clamp(1rem, 0.5rem + 0.625vw, 1.125rem);
+	--text-code-block--line-height: 1.5rem;
 
 	--container-reading: 65ch;
 	--spacing-cell: 0.5rem;
@@ -56,6 +59,7 @@
 	--stroke-width-dot-far: 1.6px;
 	--stroke-width-dot-mid: 2px;
 	--stroke-width-dot-front: 2.6px;
+	--stroke-width-packet: 6px;
 
 	/* Mismo recorrido y doble duración: el plano medio va a la mitad de velocidad. */
 	--animate-drift-far: drift 24s ease-in-out infinite alternate;
@@ -122,19 +126,41 @@
 	}
 }
 
+/* Al copiar un bloque, el cursor selecciona sus líneas de arriba abajo; `--line` es el número de línea. */
+@utility copy-sweep {
+	background: linear-gradient(var(--color-signal), var(--color-signal)) no-repeat 0 0 / 0 100%;
+
+	:where([data-copied]) & {
+		background-size: 100% 100%;
+	}
+
+	:where([data-copied]) & > span {
+		/* Shiki escribe el color de cada token en su atributo `style`. */
+		color: var(--color-void) !important;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: background-size 240ms steps(8) calc(var(--line) * 20ms);
+
+		& > span {
+			transition: color 0s calc(var(--line) * 20ms + 120ms);
+		}
+	}
+}
+
 @utility paused {
 	animation-play-state: paused;
 }
 
 @layer base {
-	/* Código sin colores de sintaxis: solo los comentarios se atenúan. */
+	/* Código sin colores de sintaxis: lo que nombra el sistema va delante; la gramática, detrás. */
 	:root {
 		--astro-code-foreground: var(--color-ivory);
 		--astro-code-background: transparent;
 		--astro-code-token-constant: var(--color-ivory);
 		--astro-code-token-string: var(--color-ivory);
 		--astro-code-token-comment: var(--color-bone);
-		--astro-code-token-keyword: var(--color-ivory);
+		--astro-code-token-keyword: var(--color-bone);
 		--astro-code-token-parameter: var(--color-ivory);
 		--astro-code-token-function: var(--color-ivory);
 		--astro-code-token-string-expression: var(--color-ivory);

@@ -28,7 +28,7 @@ technologies: [redis]
 
 B evita el Cache Stampede, o Thundering Herd, mediante Request Coalescing, Singleflight o Cache Locking. Si el negocio tolera datos temporalmente antiguos, se combinan B, C y D.
 
-```python
+```python {8}
 def get_product(product_id):
     key = f"product:{product_id}"
     cached = redis.get(key)

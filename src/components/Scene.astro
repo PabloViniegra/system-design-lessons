@@ -8,18 +8,38 @@ interface Props {
 	simulation?: string;
 	/** Ya está en una columna: el texto no se separa del diagrama. */
 	stacked?: boolean;
+	/** El eje horizontal es tiempo: las medidas se reproducen a la vez, de izquierda a derecha. */
+	timed?: boolean;
 }
 
-const { title, legend, caption, simulation, stacked } = Astro.props;
+const { title, legend, caption, simulation, stacked, timed } = Astro.props;
 ---
 
-<figure aria-label={title} class:list={['group', !stacked && 'xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16']} data-simulation={simulation}>
+<figure data-scene data-timed={timed ? '' : undefined} aria-label={title} class:list={['group', !stacked && 'xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16']} data-simulation={simulation}>
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
+		<button
+			type="button"
+			data-play
+			class="invisible mt-2 hidden cursor-pointer font-pixel text-label text-ash hover:text-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
+		>
+			reproducir<span class="sr-only">: {title}</span>
+		</button>
 	</div>
-	<div class:list={['col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8', !stacked && 'xl:group-not-has-[[data-wide]]:mt-0']}>
+	<div data-diagram class:list={['col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8', !stacked && 'xl:group-not-has-[[data-wide]]:mt-0']}>
 		<slot />
 	</div>
 	<figcaption class="mt-8 max-w-reading">{caption}</figcaption>
 </figure>
+
+<script>
+	const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]:is([data-timed], :has([data-flow]))')];
+
+	// GSAP solo se descarga en las páginas con algo que reproducir.
+	if (scenes.length > 0) {
+		const { setUpPlayback } = await import('../lib/playback');
+
+		setUpPlayback(scenes);
+	}
+</script>

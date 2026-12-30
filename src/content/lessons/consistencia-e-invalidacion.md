@@ -36,7 +36,7 @@ def update_price(product_id, price):
 
 Con Cache-Aside suele ser preferible B: confirmar primero en SQL, eliminar la clave y dejar que la siguiente lectura la reconstruya.
 
-```python
+```python {3}
 def update_price(product_id, price):
     db.update_price(product_id, price)
     redis.delete(f"product:{product_id}:price")
