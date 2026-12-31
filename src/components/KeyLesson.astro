@@ -1,12 +1,19 @@
 ---
+import { getLessonIcon } from '../lib/lesson-icons';
+import Pixels from './Pixels.astro';
+
 interface Props {
+	id: string;
 	text: string;
 }
 
-const { text } = Astro.props;
+const { id, text } = Astro.props;
 ---
 
-<div class="-mr-6 flex min-h-[70svh] flex-col justify-center bg-signal px-6 py-16 text-on-signal selection:bg-ivory md:-mr-16 md:px-16 forced-colors:forced-color-adjust-none">
-	<h2 class="font-pixel text-label-lg">Lección clave</h2>
-	<p class="mt-8 max-w-7xl text-key font-medium text-balance">{text}</p>
+<div class="plate-signal -mr-6 flex min-h-[70svh] flex-col justify-center gap-16 px-6 py-16 selection:bg-ivory md:-mr-16 md:px-16 xl:flex-row xl:items-center xl:justify-between">
+	<div>
+		<h2 class="font-pixel text-label-lg">Lección clave</h2>
+		<p class="mt-8 max-w-7xl text-key font-medium text-balance">{text}</p>
+	</div>
+	<div class="w-32 shrink-0 xl:w-80"><Pixels rows={getLessonIcon(id).active} cell={40} /></div>
 </div>

@@ -1,0 +1,45 @@
+---
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+const patternId = `corte-${solved ? 'solucion' : 'problema'}`;
+---
+
+<div class="relative grid grid-cols-2">
+	<div class="plate flex min-w-0 flex-col justify-between gap-8 py-6 pr-10 pl-4 [--dx:1.5rem] md:pr-20 md:pl-8 playing:animate-scene-move">
+		<p class="font-pixel text-label-lg max-md:text-label">Madrid</p>
+		<p class="font-pixel text-figure">1</p>
+		<div>
+			<p class="font-pixel text-label">{solved ? 'vende la unidad' : 'cree tener 1'}</p>
+			<p>{solved ? 'Tiene autoridad sobre el inventario' : 'Recibe una compra'}</p>
+		</div>
+	</div>
+	<div
+		class:list={[
+			'relative flex min-w-0 flex-col justify-between gap-8 py-6 pr-2 pl-7 [--dx:-1.5rem] md:pl-20 playing:animate-scene-move',
+			!solved && 'plate',
+		]}
+	>
+		{solved && <div aria-hidden="true" class="plate opacity-0 absolute inset-0 [--at:700ms] playing:animate-scene-gone" />}
+		<p class="font-pixel text-label-lg max-md:text-label">Fráncfort</p>
+		<p class:list={['font-pixel text-figure', solved && 'text-dust-far']} aria-hidden={solved ? 'true' : undefined}>1</p>
+		<div>
+			<p class="font-pixel text-label">{solved ? 'rechaza la compra' : 'cree tener 1'}</p>
+			<p>{solved ? 'Sigue mostrando el catálogo' : 'Recibe otra compra'}</p>
+		</div>
+	</div>
+	<svg aria-hidden="true" class="absolute inset-y-0 left-1/2 h-full w-12 -translate-x-1/2 md:w-24" shape-rendering="crispEdges">
+		<defs>
+			<pattern id={patternId} width="100%" height="96" patternUnits="userSpaceOnUse">
+				<svg viewBox="0 0 6 6" width="100%" height="96" preserveAspectRatio="none">
+					<path class="fill-void" d="M0 0h3v1h1v1h1v1h1v1h-1v1h-1v1h-4v-1h1v-1h1v-1h-1v-1h-1z"></path>
+					<path class="fill-signal" d="M2 0h1v1h1v1h1v2h-1v1h-1v1h-1v-1h1v-1h1v-2h-1v-1h-1z"></path>
+				</svg>
+			</pattern>
+		</defs>
+		<rect width="100%" height="100%" fill={`url(#${patternId})`}></rect>
+	</svg>
+	<p class="sr-only">Sin comunicación entre las dos regiones.</p>
+</div>

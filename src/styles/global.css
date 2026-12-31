@@ -40,6 +40,11 @@
 	--text-title: clamp(2.75rem, 0.25rem + 13vw, 6rem);
 	--text-title--line-height: 0.82;
 	--text-title--letter-spacing: -0.01em;
+	/* La cifra que protagoniza una escena grande. */
+	--text-figure: clamp(6rem, 20vw, 18rem);
+	--text-figure--line-height: 0.8;
+	--text-figure-narrow: 10rem;
+	--text-figure-narrow--line-height: 0.8;
 	--text-label: 2.125rem;
 	--text-label--line-height: 2rem;
 	--text-label-lg: clamp(2.875rem, 2rem + 2vw, 3.5rem);
@@ -66,93 +71,101 @@
 	--stroke-width-dot-arrow: 4px;
 	--stroke-width-packet: 6px;
 	--stroke-width-reader: 12px;
-	--stroke-width-road: 8px;
 
 	--animate-drift-far: drift 24s ease-in-out infinite alternate;
 	--animate-drift-mid: drift 48s ease-in-out infinite alternate;
 
 	/* El desplazamiento es el ancho de la tesela de `Stream`: al repetirse no se nota el salto. */
 	--animate-stream: stream 5s linear infinite;
-	--animate-road: road 800ms linear infinite;
-	--animate-road-slow: road 3200ms linear infinite;
+	--animate-dots-right: dots-right 1.2s linear infinite;
+	--animate-dots-down: dots-down 1.2s linear infinite;
 	--animate-frame: frame 640ms linear infinite;
 	--animate-frame-back: frame 640ms linear infinite reverse;
 
-	@keyframes road {
-		from {
-			stroke-dashoffset: 24;
+	@keyframes dots-right {
+		to {
+			background-position-x: 1rem;
 		}
 	}
 
-	@keyframes stage-resolve {
-		from {
-			opacity: 0.2;
+	@keyframes dots-down {
+		to {
+			background-position-y: 1rem;
 		}
 	}
 
-	@keyframes stage-trail {
+	@keyframes scene-move {
 		from {
-			clip-path: var(--trail-from);
+			transform: translate(var(--dx, 0), var(--dy, 0));
+		}
+	}
+
+	@keyframes scene-wipe {
+		from {
+			clip-path: var(--wipe, inset(100% 0 0 0));
 		}
 
-		75%,
 		to {
 			clip-path: inset(0);
 		}
 	}
 
-	@keyframes stage-pass {
+	@keyframes scene-gone {
 		from {
-			opacity: 0;
-			transform: translate(var(--travel-x, 0), var(--travel-y, 0));
+			opacity: 1;
+			clip-path: inset(0);
 		}
 
-		1%,
-		99% {
+		to {
+			opacity: 1;
+			clip-path: var(--wipe, inset(100% 0 0 0));
+		}
+	}
+
+	@keyframes scene-show {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes scene-stamp {
+		from {
+			opacity: 0;
+			transform: scale(1.8);
+		}
+	}
+
+	@keyframes scene-tear {
+		from {
+			translate: none;
+		}
+	}
+
+	@keyframes scene-hammer {
+		50% {
+			transform: translate(var(--dx, 0), var(--dy, 0));
+		}
+	}
+
+	@keyframes scene-scan {
+		from {
+			left: 0;
+		}
+
+		to {
+			left: 100%;
+		}
+	}
+
+	@keyframes scene-probe {
+		0%,
+		8% {
 			opacity: 1;
 		}
 
-		75%,
-		to {
-			transform: none;
-		}
-	}
-
-	@keyframes stage-arrive {
-		from {
+		8.01%,
+		100% {
 			opacity: 0;
-			transform: translate(var(--travel-x, 0), var(--travel-y, 0));
-		}
-
-		1% {
-			opacity: 1;
-		}
-
-		75%,
-		to {
-			transform: none;
-		}
-	}
-
-	@keyframes stage-flood {
-		from {
-			clip-path: inset(100% 0 0 0);
-		}
-
-		to {
-			clip-path: inset(0);
-		}
-	}
-
-	@keyframes stage-drain {
-		from {
-			visibility: visible;
-			clip-path: inset(0);
-		}
-
-		to {
-			visibility: visible;
-			clip-path: inset(100% 0 0 0);
 		}
 	}
 
@@ -190,13 +203,33 @@
 	--animate-mural-active: frame 6s linear var(--delay) infinite;
 	--animate-mural-rest: frame 6s linear var(--delay) infinite reverse;
 
-	/* `--step` es el orden de la parada: cada salto dura 1,2 s y llega a los 0,9 s. */
-	--animate-stage-resolve: stage-resolve 200ms ease-out calc(var(--step) * 1.2s + 0.6s) backwards;
-	--animate-stage-trail: stage-trail 1.2s cubic-bezier(0.77, 0, 0.175, 1) calc(var(--step) * 1.2s - 0.3s) backwards;
-	--animate-stage-pass: stage-pass 1.2s cubic-bezier(0.77, 0, 0.175, 1) calc(var(--step) * 1.2s - 0.3s) backwards;
-	--animate-stage-arrive: stage-arrive 1.2s cubic-bezier(0.77, 0, 0.175, 1) calc(var(--step) * 1.2s - 0.3s) backwards;
-	--animate-stage-flood: stage-flood 720ms steps(12) calc(var(--step) * 1.2s + 0.6s) backwards;
-	--animate-stage-drain: stage-drain 720ms steps(12) 200ms backwards;
+	/* `--at` es el momento en que empieza cada pieza y `--time`, lo que dura. */
+	--animate-scene-move: scene-move var(--time, 900ms) cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) backwards;
+	--animate-scene-wipe: scene-wipe var(--time, 720ms) steps(24) var(--at, 0s) backwards;
+	--animate-scene-gone: scene-gone var(--time, 720ms) steps(24) var(--at, 0s) backwards;
+	--animate-scene-show: scene-show 160ms steps(2) var(--at, 0s) backwards;
+	--animate-scene-stamp: scene-stamp 240ms cubic-bezier(0.23, 1, 0.32, 1) var(--at, 0s) backwards;
+	--animate-scene-tear: scene-tear 900ms cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) backwards;
+	--animate-scene-hammer: scene-hammer var(--time, 640ms) cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) infinite;
+	--animate-scene-scan: scene-scan 8s linear infinite;
+	--animate-scene-probe: scene-probe 9.6s linear var(--at, 0s) infinite;
+}
+
+/* La reproducción de una escena grande. En calma no existe `data-playing`. */
+@custom-variant playing {
+	@media (prefers-reduced-motion: no-preference) {
+		[data-playing] & {
+			@slot;
+		}
+	}
+}
+
+@custom-variant drifting {
+	@media (prefers-reduced-motion: no-preference) {
+		[data-drift="on"] & {
+			@slot;
+		}
+	}
 }
 
 @custom-variant flow-row {
@@ -222,6 +255,43 @@
 @custom-variant track-row {
 	@container (width >= 44rem) {
 		@slot;
+	}
+}
+
+/* Campo de puntos del color del texto. `round` ajusta el paso para no cortar ninguno en los bordes. */
+@utility dots {
+	background: radial-gradient(circle, currentColor 0.25rem, transparent 0.28rem) 0 0 / 1rem 1rem var(--dots-repeat, round);
+}
+
+/* Para los campos que avanzan un paso exacto. */
+@utility dots-repeat {
+	--dots-repeat: repeat;
+}
+
+@utility plate {
+	background-color: var(--color-ivory);
+	color: var(--color-void);
+
+	& path {
+		fill: currentColor;
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		color: Canvas;
+	}
+}
+
+@utility plate-signal {
+	background-color: var(--color-signal);
+	color: var(--color-on-signal);
+
+	& path {
+		fill: currentColor;
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
 	}
 }
 

@@ -1,423 +1,134 @@
 # El fallo de cada ejercicio y cómo cambia con la solución. Las cifras salen de la lección del mismo nombre.
+# El dibujo de cada uno está en `src/components/stages/`.
 cuellos-de-botella:
-  title: La espera está en SQL
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: Cada petición tarda 200 ms, y 150 de ellos se van en SQL. Hay una sola instancia y se espera diez veces más tráfico.
-    tracks:
-    - from: {kind: client, label: clientes}
-      hops:
-      - {count: 20, label: 200 ms en total, to: {kind: service, label: FastAPI, note: una instancia}}
-      - {count: 20, jam: 48, label: 150 ms en SQL, to: {kind: database, label: Cloud SQL, focus: true}}
-  solution:
-    caption: Si las consultas optimizadas bajan de 150 a 30 ms, la petición pasa de 200 a 80 ms sin añadir infraestructura.
-    tracks:
-    - from: {kind: client, label: clientes}
-      hops:
-      - {count: 20, label: 80 ms en total, to: {kind: service, label: FastAPI, note: una instancia}}
-      - {count: 20, label: 30 ms en SQL, to: {kind: database, label: Cloud SQL}}
+  title: 'La espera está en SQL'
+  legend: 'El largo de cada bloque es tiempo, a escala.'
+  problem: 'Cada petición tarda 200 ms, y 150 de ellos se van en SQL. Hay una sola instancia y se espera diez veces más tráfico.'
+  solution: 'Si las consultas optimizadas bajan de 150 a 30 ms, la petición pasa de 200 a 80 ms sin añadir infraestructura.'
+  trail: ['########........']
 
 consistencia-e-invalidacion:
-  title: Dos precios para un producto
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: El precio ya es 150 € en PostgreSQL, pero los clientes leen de Redis, que conserva los 100 € durante cinco minutos.
-    sequential: true
-    tracks:
-    - from: {kind: client, label: administrador, note: cambia el precio}
-      hops:
-      - {count: 1, to: {kind: database, label: PostgreSQL, note: 150 €}}
-    - from: {kind: client, label: clientes, note: ven 100 €}
-      hops:
-      - {count: 24, tone: signal, to: {kind: cache, label: Redis, note: 100 €, state: {kind: failure, label: antiguo}, focus: true}}
-  solution:
-    caption: Tras confirmar el precio en SQL se borra la clave de Redis. La siguiente lectura no la encuentra y la reconstruye con el valor actual.
-    sequential: true
-    tracks:
-    - from: {kind: client, label: administrador, note: cambia el precio}
-      hops:
-      - {count: 1, to: {kind: database, label: PostgreSQL, note: 150 €}}
-      - {count: 1, to: {kind: cache, label: Redis, note: borra la clave}}
-    - from: {kind: client, label: clientes, note: ven 150 €}
-      hops:
-      - {count: 24, to: {kind: cache, label: Redis, note: se reconstruye}}
-      - {count: 1, to: {kind: database, label: PostgreSQL, note: 150 €}}
+  title: 'Dos precios para un producto'
+  legend: 'En ámbar, el precio que ya no vale.'
+  problem: 'El precio ya es 150 € en PostgreSQL, pero los clientes leen de Redis, que conserva los 100 € durante cinco minutos.'
+  solution: 'Tras confirmar el precio en SQL se borra la clave de Redis. La siguiente lectura no la encuentra y la reconstruye con el valor actual.'
+  trail: ['###.............', '#.#.............', '###.....###.....', '........#.#.....', '........###.....']
 
 concurrencia-y-reservas:
-  title: Dos clientes, la misma cita
-  legend: Cada punto es un intento de reserva.
-  problem:
-    caption: Los dos comprueban a la vez la cita de las 17:00, cada uno desde una instancia. Ambos la ven libre y ambos intentan reservarla.
-    tracks:
-    - from: {kind: client, label: cliente A}
-      hops:
-      - {count: 1, to: {kind: service, label: instancia 1, note: la ve libre}}
-      - {count: 1, tone: signal, to: {kind: database, label: 'cita 17:00', state: {kind: failure, label: reservada}, focus: true}}
-    - from: {kind: client, label: cliente B}
-      hops:
-      - {count: 1, to: {kind: service, label: instancia 2, note: la ve libre}}
-      - {count: 1, tone: signal, to: {kind: database, label: 'cita 17:00', state: {kind: failure, label: reservada}, focus: true}}
-  solution:
-    caption: Con UNIQUE sobre slot_id, la base de datos acepta una sola inserción aunque lleguen dos a la vez. La otra petición recibe un 409.
-    tracks:
-    - from: {kind: client, label: cliente A}
-      hops:
-      - {count: 1, to: {kind: service, label: instancia 1}}
-      - {count: 1, to: {kind: database, label: 'cita 17:00', state: {kind: success, label: reservada}}}
-    - from: {kind: client, label: cliente B, state: {kind: failure, label: '409'}}
-      hops:
-      - {count: 1, to: {kind: service, label: instancia 2}}
-      - {count: 1, broken: true, to: {kind: database, label: 'cita 17:00', note: ya tiene reserva}}
+  title: 'Dos clientes, la misma cita'
+  legend: 'El hueco es la cita. Cada bloque es una reserva.'
+  problem: 'Los dos comprueban a la vez la cita de las 17:00, cada uno desde una instancia. Ambos la ven libre y ambos intentan reservarla.'
+  solution: 'Con UNIQUE sobre slot_id, la base de datos acepta una sola inserción aunque lleguen dos a la vez. La otra petición recibe un 409.'
+  trail: ['#.#.', '#.#.', '###.', '....']
 
 asincronia-y-outbox:
-  title: Cuatro tareas antes de responder
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: Cada tarea empieza cuando acaba la anterior. Con los 150 ms de la analítica, el usuario espera 1.300 ms y, si falla el correo, recibe un error aunque su reserva exista.
-    tracks:
-    - from: {kind: client, label: reserva, note: espera 1.300 ms}
-      hops:
-      - {count: 12, to: {kind: database, label: SQL, note: 50 ms}}
-      - {count: 12, jam: 48, to: {kind: external, label: correo, note: 800 ms, focus: true}}
-      - {count: 4, slow: true, to: {kind: external, label: salón, note: '300 ms, y después la analítica'}}
-  solution:
-    caption: 'La petición solo guarda la reserva y publica un evento: la respuesta puede bajar a unos 70 ms. El correo, el aviso al salón y la analítica se hacen después, sin que el usuario los espere.'
-    tracks:
-    - from: {kind: client, label: reserva, note: puede bajar a unos 70 ms}
-      hops:
-      - {count: 12, to: {kind: database, label: SQL, note: 50 ms}}
-      - {count: 12, to: {kind: queue, label: evento, note: 20 ms}}
-      - {count: 4, tone: mid, slow: true, to: {kind: external, label: correo, note: 'y salón y analítica, en segundo plano'}}
+  title: 'Cuatro tareas antes de responder'
+  legend: 'El área de cada bloque es lo que tarda, a escala.'
+  problem: 'Cada tarea empieza cuando acaba la anterior. Con los 150 ms de la analítica, el usuario espera 1.300 ms y, si falla el correo, recibe un error aunque su reserva exista.'
+  solution: 'La petición solo guarda la reserva y publica un evento: la respuesta puede bajar a unos 70 ms. El correo, el aviso al salón y la analítica se hacen después, sin que el usuario los espere.'
+  trail: ['####....', '#..#.##.', '#..#.##.', '####....']
 
 idempotencia:
-  title: El mismo evento, dos veces
-  legend: Cada punto es el mismo evento.
-  problem:
-    caption: El relay publica AppointmentCreated y cae antes de marcarlo como publicado. Al reiniciarse lo publica otra vez, y el correo se envía dos veces.
-    tracks:
-    - from: {kind: service, label: relay, note: publica y cae}
-      hops:
-      - {count: 2, tone: signal, to: {kind: queue, label: evento, note: llega dos veces, focus: true}}
-      - {count: 2, tone: signal, to: {kind: external, label: correo, state: {kind: failure, label: enviado dos veces}}}
-  solution:
-    caption: 'El evento lleva un event_id que no cambia en los reenvíos. El consumidor registra los que ya ha procesado y descarta el repetido. Para el correo no basta: el consumidor puede caer después de enviarlo y antes de registrarlo. Esa deduplicación tiene que hacerla el proveedor, si admite una clave de idempotencia.'
-    tracks:
-    - from: {kind: service, label: relay, note: publica y repite}
-      hops:
-      - {count: 2, to: {kind: queue, label: evento, note: el mismo event_id}}
-      - {count: 2, to: {kind: service, label: consumidor, state: {kind: success, label: repetido descartado}}}
-      - {count: 1, to: {kind: external, label: correo, note: 'con clave de idempotencia, si la admite'}}
+  title: 'El mismo evento, dos veces'
+  legend: 'Cada sobre es una entrega del mismo evento.'
+  problem: 'El relay publica AppointmentCreated y cae antes de marcarlo como publicado. Al reiniciarse lo publica otra vez, y el correo se envía dos veces.'
+  solution: 'El evento lleva un event_id que no cambia en los reenvíos. El consumidor registra los que ya ha procesado y descarta el repetido. Para el correo no basta: el consumidor puede caer después de enviarlo y antes de registrarlo. Esa deduplicación tiene que hacerla el proveedor, si admite una clave de idempotencia.'
+  trail: ['########....', '##....##....', '#.#..#.#....', '#..##..#....', '########....']
 
 resiliencia:
-  title: El proveedor no responde
-  legend: Cada punto es un intento de envío. La cantidad no está a escala.
-  problem:
-    caption: Llegan 100 correos por segundo. Cada intento tarda 30 segundos en fallar y se repite de inmediato, hasta cuatro por correo. Los reintentos se acumulan.
-    tracks:
-    - from: {kind: queue, label: correos, note: 100 por segundo}
-      hops:
-      - {count: 20, to: {kind: service, label: workers, note: cuatro intentos por correo}}
-      - {count: 60, tone: signal, jam: 72, broken: true, label: 30 s por intento, to: {kind: external, label: proveedor, state: {kind: failure, label: no responde}, focus: true}}
-  solution:
-    caption: Los reintentos se espacian con backoff y jitter, un timeout más corto libera antes a los workers y el circuit breaker deja de llamar mientras el proveedor falla. Lo que agota los intentos va a una Dead Letter Queue.
-    sequential: true
-    tracks:
-    - from: {kind: queue, label: correos, note: 100 por segundo}
-      hops:
-      - {count: 20, to: {kind: service, label: workers, note: timeout más corto}}
-      - {count: 2, slow: true, broken: true, label: backoff y circuit breaker, to: {kind: external, label: proveedor, state: {kind: wait, label: en pausa}}}
-    - from: {kind: service, label: workers}
-      hops:
-      - {count: 3, tone: mid, to: {kind: queue, label: Dead Letter Queue, note: los que agotan los intentos}}
+  title: 'El proveedor no responde'
+  legend: 'Cada punto, o cada barra, es un intento de envío. La cantidad no está a escala.'
+  problem: 'Llegan 100 correos por segundo. Cada intento tarda 30 segundos en fallar y se repite de inmediato, hasta cuatro por correo. Los reintentos se acumulan.'
+  solution: 'Los reintentos se espacian con backoff y jitter, un timeout más corto libera antes a los workers y el circuit breaker deja de llamar mientras el proveedor falla. Lo que agota los intentos va a una Dead Letter Queue.'
+  trail: ['#.#.#.#.........', '#.#.#.#.........', '#.#.#.#.........']
 
 replicacion:
-  title: La cita que no aparece
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: La reserva se guarda en la primaria. «Mis reservas» lee de una réplica que va dos segundos por detrás, y la cita todavía no ha llegado.
-    sequential: true
-    tracks:
-    - from: {kind: client, label: usuario, note: reserva}
-      hops:
-      - {count: 1, to: {kind: database, label: primaria, state: {kind: success, label: guardada}}}
-      - {count: 4, slow: true, tone: mid, label: 2 s de retraso, to: {kind: database, label: réplicas, note: asíncronas}}
-    - from: {kind: client, label: usuario, note: abre «Mis reservas»}
-      hops:
-      - {count: 1, tone: signal, to: {kind: database, label: réplica, state: {kind: failure, label: sin la cita}, focus: true}}
-  solution:
-    caption: Después de reservar, el usuario lee de la primaria, que ya tiene su cita. Lo que tolera retraso, como el catálogo de servicios, sigue en las réplicas.
-    tracks:
-    - from: {kind: client, label: usuario, note: abre «Mis reservas»}
-      hops:
-      - {count: 1, to: {kind: database, label: primaria, state: {kind: success, label: con la cita}}}
-    - from: {kind: client, label: usuario, note: abre el catálogo}
-      hops:
-      - {count: 12, tone: mid, to: {kind: database, label: réplicas, note: toleran el retraso}}
+  title: 'La cita que no aparece'
+  legend: 'En ámbar, la cita recién reservada.'
+  problem: 'La reserva se guarda en la primaria. «Mis reservas» lee de una réplica que va dos segundos por detrás, y la cita todavía no ha llegado.'
+  solution: 'Después de reservar, el usuario lee de la primaria, que ya tiene su cita. Lo que tolera retraso, como el catálogo de servicios, sigue en las réplicas.'
+  trail: ['####........', '#..#..-.-...', '#..#........', '####..-.-...']
 
 cap-y-pacelc:
-  title: Una unidad, dos regiones incomunicadas
-  legend: Cada punto es una compra.
-  problem:
-    caption: Solo queda una unidad y se corta la comunicación entre Madrid y Fráncfort. Las dos regiones creen tener stock y las dos reciben un intento de compra.
-    tracks:
-    - from: {kind: client, label: cliente}
-      hops:
-      - {count: 1, tone: signal, to: {kind: service, label: Madrid, note: cree tener 1, focus: true}}
-      - {count: 1, broken: true, label: sin comunicación, to: {kind: service, label: Fráncfort, note: cree tener 1, focus: true}}
-    - from: {kind: client, label: otro cliente}
-      hops:
-      - {count: 1, tone: signal, to: {kind: service, label: Fráncfort, note: cree tener 1, focus: true}}
-  solution:
-    caption: Una sola región, aquí Madrid como ejemplo, tiene autoridad sobre el inventario. La otra rechaza las compras durante el corte y sigue mostrando el catálogo.
-    tracks:
-    - from: {kind: client, label: cliente}
-      hops:
-      - {count: 1, to: {kind: service, label: Madrid, state: {kind: success, label: vende la unidad}}}
-      - {count: 1, broken: true, label: sin comunicación, to: {kind: service, label: Fráncfort, note: sin autoridad}}
-    - from: {kind: client, label: otro cliente, note: ve el catálogo}
-      hops:
-      - {count: 1, to: {kind: service, label: Fráncfort, state: {kind: failure, label: rechaza la compra}}}
+  title: 'Una unidad, dos regiones incomunicadas'
+  legend: 'Cada mitad es una región. El corte es la red.'
+  problem: 'Solo queda una unidad y se corta la comunicación entre Madrid y Fráncfort. Las dos regiones creen tener stock y las dos reciben un intento de compra.'
+  solution: 'Una sola región, aquí Madrid como ejemplo, tiene autoridad sobre el inventario. La otra rechaza las compras durante el corte y sigue mostrando el catálogo.'
+  trail: ['##......', '..##....', '....##..', '..##....']
 
 sharding:
-  title: Una foto viral, un solo shard
-  legend: Más puntos son más consultas. La cantidad no está a escala.
-  problem:
-    caption: 'Todas las consultas de la foto caen en el shard 4: 16.000 por segundo cuando soporta 10.000. Los otros cinco reciben entre 2.900 y 4.100.'
-    tracks:
-    - from: {kind: client, label: foto viral}
-      hops:
-      - {count: 100, tone: signal, jam: 72, label: 16.000 RPS, to: {kind: database, label: shard 4, note: soporta 10.000, state: {kind: failure, label: saturado}, focus: true}}
-    - from: {kind: client, label: todo lo demás}
-      hops:
-      - {count: 22, tone: mid, label: 2.900–4.100 RPS cada uno, to: {kind: database, label: otros 5 shards}}
-  solution:
-    caption: La caché absorbe las lecturas repetidas. Con un 90 % de aciertos, los 16.000 RPS del shard 4 podrían bajar a 1.600.
-    tracks:
-    - from: {kind: client, label: foto viral}
-      hops:
-      - {count: 100, label: 16.000 RPS, to: {kind: cache, label: Redis, note: 90 % de aciertos}}
-      - {count: 10, label: 1.600 RPS, to: {kind: database, label: shard 4, state: {kind: success, label: con margen}}}
-    - from: {kind: client, label: todo lo demás}
-      hops:
-      - {count: 22, tone: mid, label: 2.900–4.100 RPS cada uno, to: {kind: database, label: otros 5 shards}}
+  title: 'Una foto viral, un solo shard'
+  legend: 'La altura de cada columna son sus consultas por segundo, a escala.'
+  problem: 'Todas las consultas de la foto caen en el shard 4: 16.000 por segundo cuando soporta 10.000. Los otros cinco reciben entre 2.900 y 4.100.'
+  solution: 'La caché absorbe las lecturas repetidas. Con un 90 % de aciertos, los 16.000 RPS del shard 4 podrían bajar a 1.600.'
+  trail: ['......##....', '......##....', '##.##.##.##.']
 
 cache-stampede:
-  title: La clave acaba de expirar
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: El producto recibe 10.000 RPS y su clave dura 60 segundos. Al expirar, la caché ya no responde y miles de peticiones consultan SQL a la vez.
-    tracks:
-    - from: {kind: client, label: clientes}
-      hops:
-      - {count: 100, label: 10.000 RPS, to: {kind: cache, label: caché, state: {kind: failure, label: clave expirada}}}
-      - {count: 100, tone: signal, jam: 72, to: {kind: database, label: SQL, note: miles de consultas, focus: true}}
-  solution:
-    caption: Una sola petición consulta SQL y reconstruye la caché. Las demás esperan ese resultado.
-    tracks:
-    - from: {kind: client, label: clientes}
-      hops:
-      - {count: 100, tone: mid, label: 10.000 RPS, to: {kind: cache, label: caché, state: {kind: wait, label: el resto espera}}}
-      - {count: 1, tone: signal, to: {kind: database, label: SQL, note: una consulta, focus: true}}
+  title: 'La clave acaba de expirar'
+  legend: 'Cada punto es una petición. La cantidad no está a escala.'
+  problem: 'El producto recibe 10.000 RPS y su clave dura 60 segundos. Al expirar, la caché ya no responde y miles de peticiones consultan SQL a la vez.'
+  solution: 'Una sola petición consulta SQL y reconstruye la caché. Las demás esperan ese resultado.'
+  trail: ['#.#.....', '...#.#..', '#.#.....', '...#.#..']
 
 comunicacion-entre-servicios:
-  title: Cuatro llamadas en fila
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: 'La página llama a los cuatro servicios uno tras otro: 80, 120, 200 y 300 ms suman 700. Y si falla la última, Recommendations, falla la página entera.'
-    sequential: true
-    tracks:
-    - from: {kind: service, label: página, note: 1.ª llamada}
-      hops:
-      - {count: 2, to: {kind: service, label: Product, note: 80 ms}}
-    - from: {kind: service, label: página, note: 2.ª llamada}
-      hops:
-      - {count: 2, to: {kind: service, label: Inventory, note: 120 ms}}
-    - from: {kind: service, label: página, note: 3.ª llamada}
-      hops:
-      - {count: 2, to: {kind: service, label: Reviews, note: 200 ms}}
-    - from: {kind: service, label: página, note: 4.ª llamada}
-      hops:
-      - {count: 2, tone: signal, broken: true, to: {kind: service, label: "Recommend\u00ADations", note: 300 ms, state: {kind: failure, label: página con error 500}, focus: true}}
-  solution:
-    caption: Los cuatro servicios se llaman a la vez y la página depende de la llamada más lenta, no de la suma. Si fallan las reseñas o las recomendaciones, sale sin ellas.
-    tracks:
-    - from: {kind: service, label: página}
-      hops:
-      - {count: 2, to: {kind: service, label: Product, note: 80 ms}}
-    - from: {kind: service, label: página}
-      hops:
-      - {count: 2, to: {kind: service, label: Inventory, note: 120 ms}}
-    - from: {kind: service, label: página}
-      hops:
-      - {count: 2, tone: mid, to: {kind: service, label: Reviews, note: '200 ms, opcional'}}
-    - from: {kind: service, label: página}
-      hops:
-      - {count: 2, tone: mid, to: {kind: service, label: "Recommend\u00ADations", note: '300 ms, opcional'}}
+  title: 'Cuatro llamadas en fila'
+  legend: 'El largo de cada escalón es tiempo, a escala.'
+  problem: 'La página llama a los cuatro servicios uno tras otro: 80, 120, 200 y 300 ms suman 700. Y si falla la última, Recommendations, falla la página entera.'
+  solution: 'Los cuatro servicios se llaman a la vez y la página depende de la llamada más lenta, no de la suma. Si fallan las reseñas o las recomendaciones, sale sin ellas.'
+  trail: ['##......', '..##....', '....##..', '......##']
 
 saga:
-  title: Una compra a medias
-  legend: Cada punto es la misma compra.
-  problem:
-    caption: El pedido está creado y el stock, reservado, cada uno en su base de datos. El cobro se rechaza y no hay un rollback común que lo deshaga.
-    tracks:
-    - from: {kind: service, label: Order, state: {kind: success, label: pedido creado}}
-      hops:
-      - {count: 1, to: {kind: service, label: Inventory, state: {kind: success, label: stock reservado}}}
-      - {count: 1, tone: signal, to: {kind: service, label: Payment, state: {kind: failure, label: cobro rechazado}, focus: true}}
-  solution:
-    caption: 'El sistema deshace lo hecho con dos operaciones nuevas, en orden inverso: libera el stock y cancela el pedido, que se conserva en el historial.'
-    tracks:
-    - from: {kind: service, label: Payment, state: {kind: failure, label: cobro rechazado}}
-      hops:
-      - {count: 1, tone: signal, to: {kind: service, label: Inventory, state: {kind: success, label: stock liberado}}}
-      - {count: 1, tone: signal, to: {kind: service, label: Order, note: no se elimina, state: {kind: success, label: pedido cancelado}}}
+  title: 'Una compra a medias'
+  legend: 'Cada bloque es un paso ya confirmado, salvo el ámbar.'
+  problem: 'El pedido está creado y el stock, reservado, cada uno en su base de datos. El cobro se rechaza y no hay un rollback común que lo deshaga.'
+  solution: 'El sistema deshace lo hecho con dos operaciones nuevas, en orden inverso: libera el stock y cancela el pedido, que se conserva en el historial.'
+  trail: ['..####..', '........', '####....', '........', '####....']
 
 observabilidad:
-  title: Todo normal, todo lento
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: El P95 ha pasado de 200 a 2.500 ms, pero la CPU y la memoria están normales. El tiempo puede irse en cualquiera de los ocho microservicios, en Redis, en PostgreSQL o en un proveedor externo.
-    tracks:
-    - from: {kind: client, label: clientes, note: P95 de 2.500 ms}
-      hops:
-      - {count: 20, slow: true, to: {kind: service, label: 8 servicios, note: CPU y memoria normales}}
-      - {count: 20, tone: mid, slow: true, to: {kind: database, label: Redis y PostgreSQL, note: '¿aquí?'}}
-      - {count: 20, tone: mid, slow: true, to: {kind: external, label: 2 proveedores, note: '¿o aquí?'}}
-  solution:
-    caption: La traza sigue una petición por todos los servicios y muestra en qué operación se va el tiempo. En el ejemplo de abajo, 2.180 de los 2.500 ms están en la API externa.
-    tracks:
-    - from: {kind: client, label: una petición, note: 2.500 ms}
-      hops:
-      - {count: 1, to: {kind: service, label: 8 servicios}}
-      - {count: 1, to: {kind: database, label: Redis y PostgreSQL}}
-      - {count: 1, tone: signal, slow: true, to: {kind: external, label: API externa, note: 2.180 ms, state: {kind: wait, label: aquí se espera}, focus: true}}
+  title: 'Todo normal, todo lento'
+  legend: 'Cada icono es un sitio donde puede irse el tiempo.'
+  problem: 'El P95 ha pasado de 200 a 2.500 ms, pero la CPU y la memoria están normales. El tiempo puede irse en cualquiera de los ocho microservicios, en Redis, en PostgreSQL o en un proveedor externo.'
+  solution: 'La traza sigue una petición por todos los servicios y muestra en qué operación se va el tiempo. En el ejemplo de abajo, 2.180 de los 2.500 ms están en la API externa.'
+  trail: ['................', '......#.........', '................']
 
 despliegues-seguros:
-  title: Ocho instancias a la vez
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: La versión nueva falla en el 20 % de las solicitudes. Si sustituye a las ocho instancias a la vez, todos los usuarios quedan expuestos.
-    tracks:
-    - from: {kind: client, label: todos los usuarios}
-      hops:
-      - {count: 80, tone: signal, label: 100 % del tráfico, to: {kind: service, label: v2 en 8 instancias, note: falla el 20 %, state: {kind: failure, label: todos expuestos}, focus: true}}
-  solution:
-    caption: Un canary envía a v2 solo el 5 % del tráfico. Si falla en el 20 % de sus peticiones, falla el 1 % del total, siempre que v1 no falle. Si las métricas empeoran, el tráfico vuelve a v1.
-    tracks:
-    - from: {kind: client, label: usuarios}
-      hops:
-      - {count: 76, label: 95 % del tráfico, to: {kind: service, label: v1, state: {kind: success, label: estable}}}
-    - from: {kind: client, label: usuarios}
-      hops:
-      - {count: 4, tone: signal, label: 5 % del tráfico, to: {kind: service, label: v2, note: falla el 20 %, state: {kind: wait, label: en observación}, focus: true}}
+  title: 'Ocho instancias a la vez'
+  legend: '1 punto = 1 % del tráfico. En ámbar, el que falla.'
+  problem: 'La versión nueva falla en el 20 % de las solicitudes. Si sustituye a las ocho instancias a la vez, todos los usuarios quedan expuestos.'
+  solution: 'Un canary envía a v2 solo el 5 % del tráfico. Si falla en el 20 % de sus peticiones, falla el 1 % del total, siempre que v1 no falle. Si las métricas empeoran, el tráfico vuelve a v1.'
+  trail: ['##.##.##.##.....', '##.##.##.##.....']
 
 expand-and-contract:
-  title: Dos versiones, una tabla
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: Durante el canary conviven v1, que usa full_name, y v2, que usa first_name y last_name. Quitar full_name rompería v1 y dificultaría volver atrás.
-    tracks:
-    - from: {kind: service, label: v1, note: usa full_name}
-      hops:
-      - {count: 16, broken: true, tone: signal, to: {kind: database, label: customers, note: sin full_name, state: {kind: failure, label: v1 se rompe}, focus: true}}
-    - from: {kind: service, label: v2, note: usa las dos nuevas}
-      hops:
-      - {count: 4, to: {kind: database, label: customers, note: 'first_name, last_name'}}
-  solution:
-    caption: Primero se añaden las columnas nuevas y se sincronizan las dos formas. Cada versión encuentra las que usa, y full_name solo se elimina cuando ya nadie la necesita.
-    tracks:
-    - from: {kind: service, label: v1, note: usa full_name}
-      hops:
-      - {count: 16, to: {kind: database, label: customers, note: conserva full_name, state: {kind: success, label: v1 funciona}}}
-    - from: {kind: service, label: v2, note: usa las dos nuevas}
-      hops:
-      - {count: 4, to: {kind: database, label: customers, note: 'first_name, last_name', state: {kind: success, label: v2 funciona}}}
+  title: 'Dos versiones, una tabla'
+  legend: 'Cada bloque vertical es una columna de la tabla.'
+  problem: 'Durante el canary conviven v1, que usa full_name, y v2, que usa first_name y last_name. Quitar full_name rompería v1 y dificultaría volver atrás.'
+  solution: 'Primero se añaden las columnas nuevas y se sincronizan las dos formas. Cada versión encuentra las que usa, y full_name solo se elimina cuando ya nadie la necesita.'
+  trail: ['#.#.#...', '#.#.#...', '#.#.#...', '#.#.#...']
 
 cqrs-y-cdc:
-  title: Buscar recorriendo el catálogo
-  legend: Cada punto es una petición. La cantidad no está a escala.
-  problem:
-    caption: Cada segundo llegan 2.000 búsquedas con ILIKE sobre diez millones de productos. El P95 es de 3.200 ms y la CPU de PostgreSQL está al 92 %.
-    tracks:
-    - from: {kind: client, label: búsquedas}
-      hops:
-      - {count: 60, tone: signal, jam: 72, label: 2.000 por segundo, to: {kind: database, label: PostgreSQL, note: P95 de 3.200 ms, state: {kind: failure, label: CPU al 92 %}, focus: true}}
-  solution:
-    caption: Las búsquedas pasan a Elasticsearch. PostgreSQL sigue siendo la fuente de verdad y envía los cambios al índice, que puede ir con algo de retraso.
-    tracks:
-    - from: {kind: client, label: búsquedas}
-      hops:
-      - {count: 60, label: 2.000 por segundo, to: {kind: database, label: Elasticsearch, note: índice de búsqueda}}
-    - from: {kind: client, label: escrituras}
-      hops:
-      - {count: 4, to: {kind: database, label: PostgreSQL, note: fuente de verdad}}
-      - {count: 4, to: {kind: queue, label: cambios}}
-      - {count: 4, tone: mid, slow: true, to: {kind: database, label: Elasticsearch, note: se actualiza después}}
+  title: 'Buscar recorriendo el catálogo'
+  legend: 'Cada punto es un producto. La cantidad no está a escala.'
+  problem: 'Cada segundo llegan 2.000 búsquedas con ILIKE sobre diez millones de productos. El P95 es de 3.200 ms y la CPU de PostgreSQL está al 92 %.'
+  solution: 'Las búsquedas pasan a Elasticsearch. PostgreSQL sigue siendo la fuente de verdad y envía los cambios al índice, que puede ir con algo de retraso.'
+  trail: ['#.#.#.#.#.#.#...', '................', '#.#.#.#.#.#.#...']
 
 batch-y-backpressure:
-  title: Entra más de lo que sale
-  legend: Más puntos son más eventos. La cantidad no está a escala.
-  problem:
-    caption: Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. El retraso crece en 15.000 por segundo y llega a 54 millones tras una hora.
-    tracks:
-    - from: {kind: service, label: importación}
-      hops:
-      - {count: 80, tone: signal, jam: 72, label: 20.000 por segundo, to: {kind: queue, label: Kafka, note: +15.000 por segundo, state: {kind: failure, label: el lag crece}, focus: true}}
-      - {count: 20, label: 5.000 por segundo, to: {kind: service, label: consumidores}}
-      - {count: 20, to: {kind: database, label: Elasticsearch, note: sobrecargado}}
-  solution:
-    caption: Los consumidores envían los documentos a Elasticsearch en lotes, y muchos comparten el coste de una petición. Si aún entra más de lo que sale, se añaden consumidores y se limita la producción.
-    tracks:
-    - from: {kind: service, label: importación}
-      hops:
-      - {count: 80, label: 20.000 por segundo, to: {kind: queue, label: Kafka, note: absorbe diferencias temporales}}
-      - {count: 60, to: {kind: service, label: consumidores, note: reúnen lotes}}
-      - {count: 3, label: 'un punto, un lote', to: {kind: database, label: Elasticsearch, note: Bulk API}}
+  title: 'Entra más de lo que sale'
+  legend: 'El ancho de la entrada y de la salida del problema está a escala.'
+  problem: 'Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. El retraso crece en 15.000 por segundo y llega a 54 millones tras una hora.'
+  solution: 'Los consumidores envían los documentos a Elasticsearch en lotes, y muchos comparten el coste de una petición. Si aún entra más de lo que sale, se añaden consumidores y se limita la producción.'
+  trail: ['###.###.........', '###.###.........', '###.###.........']
 
 websockets:
-  title: El destinatario está en otro backend
-  legend: Cada punto es un mensaje.
-  problem:
-    caption: A está conectado al backend 1 y B, al backend 4. El backend 1 no tiene el WebSocket de B, así que el mensaje se queda ahí.
-    tracks:
-    - from: {kind: client, label: A, note: escribe}
-      hops:
-      - {count: 1, tone: signal, to: {kind: service, label: backend 1, note: no tiene a B, focus: true}}
-      - {count: 1, broken: true, to: {kind: service, label: backend 4, note: tiene a B}}
-      - {count: 1, tone: mid, broken: true, to: {kind: client, label: B, note: no recibe nada}}
-  solution:
-    caption: El backend 1 publica el mensaje en el canal de B. El backend 4 está suscrito a ese canal y lo entrega por el WebSocket que mantiene abierto.
-    tracks:
-    - from: {kind: client, label: A, note: escribe}
-      hops:
-      - {count: 1, to: {kind: service, label: backend 1, note: publica}}
-      - {count: 1, tone: signal, to: {kind: queue, label: Redis, note: canal de B, focus: true}}
-      - {count: 1, to: {kind: service, label: backend 4, note: entrega a B, state: {kind: success, label: recibido}}}
+  title: 'El destinatario está en otro backend'
+  legend: 'Cada línea es una conexión abierta.'
+  problem: 'A está conectado al backend 1 y B, al backend 4. El backend 1 no tiene el WebSocket de B, así que el mensaje se queda ahí.'
+  solution: 'El backend 1 publica el mensaje en el canal de B. El backend 4 está suscrito a ese canal y lo entrega por el WebSocket que mantiene abierto.'
+  trail: ['####....', '...#....', '...#####']
 
 ordenacion-y-relojes:
-  title: La respuesta sale antes que la pregunta
-  legend: Cada punto es un mensaje.
-  problem:
-    caption: A pregunta primero, pero su reloj va 200 ms adelantado y marca .300. B responde después y marca .200. Al ordenar por esa marca, la respuesta queda delante.
-    sequential: true
-    tracks:
-    - from: {kind: client, label: A pregunta, note: a las .100 reales}
-      hops:
-      - {count: 1, tone: signal, to: {kind: service, label: backend de A, note: marca .300, focus: true}}
-      - {count: 1, to: {kind: database, label: chat, state: {kind: failure, label: aparece segunda}}}
-    - from: {kind: client, label: B responde, note: a las .200 reales}
-      hops:
-      - {count: 1, to: {kind: service, label: backend de B, note: marca .200}}
-      - {count: 1, to: {kind: database, label: chat, state: {kind: failure, label: aparece primera}}}
-  solution:
-    caption: Una única autoridad asigna el siguiente número de la conversación a cada mensaje. El orden sale de ese número y no de la hora de cada backend.
-    sequential: true
-    tracks:
-    - from: {kind: client, label: A pregunta}
-      hops:
-      - {count: 1, to: {kind: service, label: backend de A}}
-      - {count: 1, to: {kind: database, label: contador, note: asigna el 1, state: {kind: success, label: aparece primera}}}
-    - from: {kind: client, label: B responde}
-      hops:
-      - {count: 1, to: {kind: service, label: backend de B}}
-      - {count: 1, to: {kind: database, label: contador, note: asigna el 2, state: {kind: success, label: aparece segunda}}}
+  title: 'La respuesta sale antes que la pregunta'
+  legend: 'Los mensajes salen en el orden en que los ve el chat.'
+  problem: 'A pregunta primero, pero su reloj va 200 ms adelantado y marca .300. B responde después y marca .200. Al ordenar por esa marca, la respuesta queda delante.'
+  solution: 'Una única autoridad asigna el siguiente número de la conversación a cada mensaje. El orden sale de ese número y no de la hora de cada backend.'
+  trail: ['######......', '............', '....######..']

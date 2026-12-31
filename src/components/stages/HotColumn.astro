@@ -1,0 +1,56 @@
+---
+import { formatNumber } from '../../lib/simulation';
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+const PEAK = 16_000;
+const CAPACITY = 10_000;
+const HOT = 3;
+const loads = [3200, 4100, 3800, solved ? 1600 : PEAK, 3900, 2900];
+---
+
+<div class="grid grid-rows-[auto_1fr] gap-4 pt-6">
+	{
+		solved ? (
+			<Actor kind="cache" label="Redis" note="90 % de aciertos: absorbe las lecturas repetidas de la foto" />
+		) : (
+			<Actor kind="client" label="foto viral" note="16.000 consultas por segundo, todas al shard 4" />
+		)
+	}
+	<div class="relative min-h-96">
+		<div class="absolute inset-x-0 top-10 bottom-10 flex items-end gap-2 md:gap-6">
+			{loads.map((load, index) => (
+				<div
+					class:list={[
+						'relative min-w-0 grow basis-0 h-(--load)',
+						solved || index !== HOT ? 'plate' : 'plate-signal',
+						!solved && '[--time:1.2s] [--wipe:inset(100%_0_-3rem_0)] playing:animate-scene-wipe',
+					]}
+					style={`--load: ${(load / PEAK) * 100}%`}
+				>
+					{index === HOT && (
+						<p class="absolute bottom-full mb-1 font-pixel text-label whitespace-nowrap text-ivory">{formatNumber(load)}</p>
+					)}
+				</div>
+			))}
+			{solved && (
+				<div aria-hidden="true" class="absolute inset-0 flex gap-2 md:gap-6">
+					{loads.map((_, index) => (
+						<div class:list={['grow basis-0', index === HOT && 'plate-signal opacity-0 [--at:300ms] [--time:1.2s] playing:animate-scene-gone']} />
+					))}
+				</div>
+			)}
+		</div>
+		<div class="absolute inset-x-0 bottom-10 h-(--capacity)" style={`--capacity: calc((100% - 5rem) * ${CAPACITY / PEAK})`}>
+			<div aria-hidden="true" class="absolute inset-x-0 -top-2 dots h-4 text-dust-mid"></div>
+			<p class="absolute bottom-full mb-2 bg-void pr-4 max-md:max-w-36">cada shard soporta 10.000</p>
+		</div>
+		<ol class="absolute inset-x-0 bottom-0 flex gap-2 font-pixel text-label md:gap-6">
+			{loads.map((_, index) => <li class="min-w-0 grow basis-0"><span class="max-md:sr-only">shard </span>{index + 1}</li>)}
+		</ol>
+	</div>
+</div>

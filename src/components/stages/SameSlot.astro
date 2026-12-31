@@ -1,0 +1,37 @@
+---
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+---
+
+<div class="relative grid grid-rows-[auto_1fr] py-6">
+	<div aria-hidden="true" class="dots absolute inset-0 text-dust-far"></div>
+	<p class="relative w-fit bg-void pr-6 pb-4 font-pixel text-figure">17:00</p>
+	<div class="relative grid bg-void md:mx-[16%]">
+		<div
+			class:list={[
+				'plate w-[84%] self-start p-6 [--dx:-110%] [grid-area:1/1] playing:animate-scene-move',
+				solved ? 'min-h-full w-full' : 'min-h-[56%]',
+			]}
+		>
+			<Actor kind="client" label="cliente A" note="Desde la instancia 1" state={{ kind: solved ? 'success' : 'failure', label: 'reservada' }} />
+		</div>
+		<div
+			class:list={[
+				'plate-signal w-[84%] self-end md:w-[68%] justify-self-end p-6 [--at:200ms] [grid-area:1/1] playing:animate-scene-move',
+				solved ? 'translate-x-[8%] translate-y-[16%] [--at:900ms] [--dx:-40%] md:translate-x-[24%]' : 'min-h-[56%] [--dx:110%]',
+			]}
+		>
+			<Actor
+				kind="client"
+				label="cliente B"
+				note="Desde la instancia 2"
+				state={{ kind: 'failure', label: solved ? '409' : 'reservada' }}
+			/>
+		</div>
+	</div>
+</div>

@@ -1,73 +1,35 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { stageNames } from '../lib/stages';
 import Choice from './Choice.astro';
 import DriftToggle from './DriftToggle.astro';
-import StageHop from './StageHop.astro';
-import StageStop from './StageStop.astro';
 
 interface Props {
+	id: string;
 	incident: CollectionEntry<'incidents'>['data'];
 }
 
-type View = CollectionEntry<'incidents'>['data']['problem'];
+const { id: lessonId, incident } = Astro.props;
+const { title, legend, problem, solution } = incident;
 
-const { title, legend, problem, solution } = Astro.props.incident;
+const drawings = import.meta.glob<typeof import('./stages/Tower.astro').default>('./stages/*.astro', {
+	import: 'default',
+	eager: true,
+});
 
-const firstLabel = problem.tracks[0]?.from.label;
+const Drawing = drawings[`./stages/${stageNames.get(lessonId)}.astro`];
 
-function getSaturated({ tracks }: View) {
-	const failed = tracks.flatMap(({ from, hops }) => [
-		...(from.state?.kind === 'failure' ? [from] : []),
-		...hops.filter(({ jam, to }) => jam > 0 || to.state?.kind === 'failure').map(({ to }) => to),
-	]);
-
-	const focused = tracks.flatMap(({ from, hops }) => [from, ...hops.map(({ to }) => to)]).filter(({ focus }) => focus);
-
-	return new Set((failed.length > 0 ? failed : focused).map(({ label }) => label));
+if (!Drawing) {
+	throw new Error(`Falta el dibujo de «${lessonId}» en src/lib/stages.ts.`);
 }
-
-function getTracks({ tracks, sequential }: View) {
-	let start = 0;
-
-	return tracks.map(({ from, hops }) => {
-		const cut = hops.findIndex(({ broken }) => broken);
-		const firstStep = start;
-
-		if (sequential) {
-			start += hops.length + 1;
-		}
-
-		return {
-			// Deshacer recorre las mismas paradas al revés: cada una conserva su sitio en pantalla.
-			isBackwards: hops.at(-1)?.to.label === firstLabel,
-			stops: [{ stop: from, hop: undefined }, ...hops.map((hop) => ({ stop: hop.to, hop }))].map((entry, index) => ({
-				...entry,
-				step: firstStep + index,
-				isLast: index === hops.length,
-				isReached: cut === -1 || index <= cut + 1,
-			})),
-		};
-	});
-}
-
-const saturated = getSaturated(problem);
 
 const views = [
-	{
-		id: 'problem',
-		name: 'el problema',
-		visibility: '[[data-view=solution]>&]:invisible',
-		flood: 'motion-safe:in-data-playing:animate-stage-flood',
-		caption: problem.caption,
-		tracks: getTracks(problem),
-	},
+	{ id: 'problem', name: 'el problema', visibility: '[[data-view=solution]>&]:invisible', caption: problem },
 	{
 		id: 'solution',
 		name: 'la solución',
 		visibility: '[:root[data-review]_:not([data-view=solution])>&]:invisible',
-		flood: 'invisible motion-safe:in-data-playing:in-data-[view=solution]:animate-stage-drain',
-		caption: solution.caption,
-		tracks: getTracks(solution),
+		caption: solution,
 	},
 ];
 ---
@@ -75,41 +37,10 @@ const views = [
 <figure data-scene aria-labelledby="escena" class="scroll-mt-8">
 	<div data-incident data-drifts class="-mr-6 grid gap-16 md:-mr-16">
 		{
-			views.map(({ id, name, caption, visibility, flood, tracks }) => (
-				<div class:list={['min-w-0 in-data-review:[grid-area:1/1]', visibility]}>
-					<div class="grid gap-8 xl:gap-0">
-						{tracks.map(({ stops, isBackwards }) => (
-							<ol
-								class:list={[
-									'grid auto-rows-fr max-xl:grid-cols-1 xl:-ml-6 xl:auto-cols-[minmax(0,1fr)] xl:grid-flow-col',
-									tracks.length === 1 && 'xl:min-h-[64svh]',
-								]}
-							>
-								{stops.map(({ stop, hop, step, isLast, isReached }, index) => (
-									<li class="relative" style={`--step: ${step}; order: ${isBackwards ? -index : index}`}>
-										{hop && <StageHop hop={hop} isLast={isLast} isBackwards={isBackwards} isReached={isReached} />}
-										<span aria-hidden="true" class="absolute top-8 left-4 z-1 size-4 bg-ivory xl:top-14 xl:left-6 forced-colors:forced-color-adjust-none" />
-										<StageStop stop={stop} hopLabel={hop?.label} lit={id === 'solution'} compact={tracks.length > 1} />
-										{saturated.has(stop.label) && (
-											<div aria-hidden="true" class:list={['absolute inset-0 z-20', flood]}>
-												<div
-													class:list={[
-														'absolute inset-0 bg-signal forced-colors:forced-color-adjust-none',
-														!isLast && 'left-14 xl:top-26 xl:left-0',
-													]}
-												/>
-												{isLast && (
-													<svg viewBox="0 0 2 2" class="absolute top-5 left-1 size-10 fill-on-signal xl:top-11 xl:left-3">
-														{hop?.broken ? <path d="M.6.6h.8v.8h-.8z" /> : <circle cx="1" cy="1" r="1" />}
-													</svg>
-												)}
-												<StageStop stop={stop} hopLabel={hop?.label} compact={tracks.length > 1} inverted />
-											</div>
-										)}
-									</li>
-								))}
-							</ol>
-						))}
+			views.map(({ id, name, caption, visibility }) => (
+				<div class:list={['flex min-w-0 flex-col in-data-review:[grid-area:1/1]', visibility]}>
+					<div class="grid min-h-[max(64svh,30rem)] grow overflow-clip *:min-w-0">
+						<Drawing solved={id === 'solution'} />
 					</div>
 					<p class="mt-8 max-w-reading pr-6 text-lead">
 						<span class="sr-only">{name}: </span>

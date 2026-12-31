@@ -1,0 +1,57 @@
+---
+import Actor from '../Actor.astro';
+import Pixels from '../Pixels.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+
+const original = [
+	'.##......##.',
+	'############',
+	'############',
+	'#..........#',
+	'#.##.##.##.#',
+	'#.##.##.##.#',
+	'#..........#',
+	'#.##.oo.##.#',
+	'#.##.oo.##.#',
+	'#..........#',
+	'############',
+];
+
+const copy = original.map((row) => row.replaceAll('#', '-').replaceAll('o', '.'));
+const appointment = original.map((row) => row.replaceAll('#', '.'));
+const base = original.map((row) => row.replaceAll('o', '.'));
+---
+
+<div class="grid items-end gap-8 py-6 pr-6 md:grid-cols-[3fr_1fr_2fr] md:pr-16">
+	<div class="flex flex-col gap-6">
+		<div class="grid max-w-[64svh] max-md:max-w-56 *:[grid-area:1/1]">
+			<Pixels rows={base} cell={48} />
+			<div class="[--at:300ms] playing:animate-scene-stamp"><Pixels rows={appointment} cell={48} /></div>
+		</div>
+		<Actor
+			kind="database"
+			label="primaria"
+			note={solved ? '«Mis reservas» lee de aquí' : 'Guarda la reserva'}
+			state={{ kind: 'success', label: solved ? 'con la cita' : 'guardada' }}
+		/>
+	</div>
+	<div class="self-center">
+		<div aria-hidden="true" class="dots dots-repeat h-8 text-dust-mid max-md:hidden drifting:animate-dots-right"></div>
+		<p class="font-pixel text-label md:mt-4">2 s de retraso</p>
+	</div>
+	<div class="flex flex-col gap-6">
+		<div class="max-md:max-w-32"><Pixels rows={copy} cell={36} /></div>
+		{
+			solved ? (
+				<Actor kind="database" label="réplicas" note="Sirven lo que tolera retraso, como el catálogo" />
+			) : (
+				<Actor kind="database" label="réplica" note="«Mis reservas» lee de aquí" state={{ kind: 'failure', label: 'sin la cita' }} />
+			)
+		}
+	</div>
+</div>

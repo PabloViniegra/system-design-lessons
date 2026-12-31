@@ -1,0 +1,23 @@
+---
+import Glyph, { type GlyphKind } from './Glyph.astro';
+import State, { type StateKind } from './State.astro';
+
+interface Props {
+	kind: GlyphKind;
+	label: string;
+	note?: string;
+	state?: { kind: StateKind; label: string };
+	class?: string;
+}
+
+const { kind, label, note, state, class: className } = Astro.props;
+---
+
+<div class:list={['flex items-start gap-4', className]}>
+	<div class="w-12 shrink-0 md:w-16"><Glyph kind={kind} /></div>
+	<div class="min-w-0">
+		<p class="font-pixel text-label">{label}</p>
+		{note && <p>{note}</p>}
+		{state && <p class="mt-2"><State kind={state.kind} label={state.label} /></p>}
+	</div>
+</div>

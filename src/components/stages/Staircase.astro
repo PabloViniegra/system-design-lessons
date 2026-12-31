@@ -1,0 +1,49 @@
+---
+import State from '../State.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+const TOTAL = 700;
+
+const calls = [
+	{ label: 'Product', ms: 80, start: 0 },
+	{ label: 'Inventory', ms: 120, start: 80 },
+	{ label: 'Reviews', ms: 200, start: 200 },
+	{ label: 'Recommendations', ms: 300, start: 400 },
+].map((call) => ({ ...call, start: solved ? 0 : call.start }));
+---
+
+<div class="relative grid grid-rows-[1fr_auto] gap-6 py-6">
+	<ol class="grid grid-rows-4 gap-4">
+		{
+			calls.map(({ label, ms, start }, index) => {
+				const isLast = index === calls.length - 1;
+
+				return (
+					<li
+						class="flex flex-col gap-1"
+						style={`--start: ${(start / TOTAL) * 100}%; --width: ${(ms / TOTAL) * 100}%; --at: ${start * 5}ms; --time: ${ms * 5}ms`}
+					>
+						<p class:list={['font-pixel text-label', start > TOTAL / 2 ? 'max-md:pr-4 max-md:text-right md:pl-(--start)' : 'pl-(--start)']}>
+							{label} <span class="text-bone">{ms} ms</span>
+						</p>
+						<div
+							aria-hidden="true"
+							class:list={[
+								'ml-(--start) w-(--width) grow [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
+								isLast && !solved ? 'plate-signal' : 'plate',
+							]}
+						/>
+					</li>
+				);
+			})
+		}
+	</ol>
+	<div class="flex flex-col items-start gap-6 pr-6 md:pr-16 xl:absolute xl:top-6 xl:right-0">
+		<p class="font-pixel text-figure">{solved ? '300 ms' : '700 ms'}</p>
+		{solved ? <State kind="success" label="sin reseñas, la página sale" /> : <State kind="failure" label="falla una y falla la página" />}
+	</div>
+</div>

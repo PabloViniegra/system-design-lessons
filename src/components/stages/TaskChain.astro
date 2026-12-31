@@ -1,0 +1,54 @@
+---
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+
+const sql = { label: 'SQL', ms: 50, side: 'size-[calc(var(--u)*7.1)]' };
+const event = { label: 'evento', ms: 20, side: 'size-[calc(var(--u)*4.5)]' };
+
+const secondary = [
+	{ label: 'correo', ms: 800, side: 'size-[calc(var(--u)*28.3)]' },
+	{ label: 'salón', ms: 300, side: 'size-[calc(var(--u)*17.3)]' },
+	{ label: 'analítica', ms: 150, side: 'size-[calc(var(--u)*12.2)]' },
+];
+
+const groups = solved
+	? [
+			{ tasks: [sql, event], isBackground: false },
+			{ tasks: secondary, isBackground: true },
+		]
+	: [{ tasks: [sql, ...secondary], isBackground: false }];
+---
+
+<div class="flex flex-col gap-4 py-6 [--u:0.4rem] md:[--u:0.5rem] xl:flex-row-reverse xl:items-end xl:gap-[1.5vw] xl:pr-16 xl:[--u:0.85vw]">
+	<Actor kind="client" label="usuario" note={solved ? 'Puede bajar a unos 70 ms' : 'Espera 1.300 ms'} class="xl:w-36 xl:shrink-0 xl:flex-col" />
+	{
+		groups.map(({ tasks, isBackground }) => (
+			<>
+				{isBackground && <p class="text-bone [--at:900ms] xl:mb-24 playing:animate-scene-show">Después, en segundo plano</p>}
+				<ol
+					class:list={[
+						'flex flex-col gap-4 xl:flex-row-reverse xl:items-end xl:gap-[1.5vw]',
+						isBackground
+							? '[--at:900ms] playing:animate-scene-show'
+							: ['playing:animate-scene-move', solved ? 'xl:[--dx:-24vw]' : '[--time:2.4s] xl:[--dx:-8vw]'],
+					]}
+				>
+					{tasks.map(({ label, ms, side }) => (
+						<li class="flex gap-4 xl:flex-col xl:gap-2">
+							<div aria-hidden="true" class:list={['shrink-0', side, isBackground ? 'dots text-dust-mid' : label === 'correo' ? 'plate-signal' : 'plate']} />
+							<p class="font-pixel text-label">
+								{label}
+								<span class="block">{ms} ms</span>
+							</p>
+						</li>
+					))}
+				</ol>
+			</>
+		))
+	}
+</div>

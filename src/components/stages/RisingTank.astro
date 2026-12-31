@@ -1,0 +1,58 @@
+---
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+---
+
+<div class="grid grid-rows-[auto_1fr_auto]">
+	<div class="grid grid-cols-2">
+		<div aria-hidden="true" class="dots dots-repeat min-h-24 text-ivory drifting:animate-dots-down"></div>
+		<div class="p-4 md:px-6"><p class="font-pixel text-label">entran 20.000 por segundo</p></div>
+	</div>
+	<div class="relative min-h-80 bg-dust-far/40 md:min-h-[29rem]">
+		{
+			solved ? (
+				<>
+					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-0 h-1/4" />
+					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-1/4 h-[63%] opacity-0 [--time:1.8s] playing:animate-scene-gone" />
+					<Actor class="relative p-6" kind="queue" label="Kafka" note="Absorbe diferencias temporales" />
+				</>
+			) : (
+				<div class="plate-signal absolute inset-x-0 bottom-0 flex h-[88%] flex-col justify-between gap-6 p-6 [--time:2.4s] playing:animate-scene-wipe">
+					<Actor kind="queue" label="Kafka" note="El lag crece en 15.000 por segundo" />
+					<p class="font-pixel text-figure max-md:text-title">
+						54 millones
+						<span class="block text-label">pendientes tras una hora</span>
+					</p>
+				</div>
+			)
+		}
+	</div>
+	{
+		solved ? (
+			<div class="grid grid-cols-2">
+				<div aria-hidden="true" class="flex justify-between gap-2 pt-2">
+					{['[--at:900ms]', '[--at:1.2s]', '[--at:1.5s]'].map((delay) => (
+						<div class={`plate aspect-square max-h-32 min-w-0 grow [--dy:-100%] playing:animate-scene-move ${delay}`} />
+					))}
+				</div>
+				<div class="p-4 md:px-6">
+					<p class="font-pixel text-label">salen en lotes</p>
+					<p>Los consumidores usan la Bulk API de Elasticsearch</p>
+				</div>
+			</div>
+		) : (
+			<div class="grid grid-cols-[1fr_7fr]">
+				<div aria-hidden="true" class="dots dots-repeat min-h-24 text-ivory drifting:animate-dots-down" />
+				<div class="p-4 md:px-6">
+					<p class="font-pixel text-label">salen 5.000 por segundo</p>
+					<p>Elasticsearch, sobrecargado</p>
+				</div>
+			</div>
+		)
+	}
+</div>

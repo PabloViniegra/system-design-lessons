@@ -67,14 +67,14 @@ if (exercise && !incident) {
 		</div>
 
 		{/* El fallo en marcha y el enunciado van antes que la lección clave y el diagrama, que adelantan la respuesta. */}
-		{incident && <div class="mt-8"><Stage incident={incident.data} /></div>}
-		{incident && <Crossing />}
+		{incident && <div class="mt-8"><Stage id={lesson.id} incident={incident.data} /></div>}
+		{incident && <Crossing id={lesson.id} trail={incident.data.trail} />}
 		{exercise && <Exercise exercise={exercise} />}
-		{keyLesson && <div class:list={['mt-24', solution]}><KeyLesson text={keyLesson} /></div>}
+		{keyLesson && <div class:list={['mt-24', solution]}><KeyLesson id={lesson.id} text={keyLesson} /></div>}
 
 		{!textFirst && <div class:list={[solution]}><LessonScene id={lesson.id} /></div>}
 
-		{incident && <div class:list={[solution]}><Crossing /></div>}
+		{incident && <div class:list={[solution]}><Crossing id={lesson.id} trail={incident.data.trail} /></div>}
 
 		<div class:list={[!incident && 'mt-24', solution]}>
 			<Prose><Content /></Prose>

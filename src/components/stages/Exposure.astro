@@ -1,0 +1,56 @@
+---
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+const CANARY = 95;
+const failing = new Set(solved ? [97] : [3, 7, 14, 18, 21, 25, 32, 36, 39, 44, 48, 51, 57, 62, 66, 70, 75, 83, 88, 97]);
+const people = Array.from({ length: 100 }, (_, index) => index);
+const instances = Array.from({ length: 8 }, (_, index) => index);
+---
+
+<div class="grid grid-rows-[1fr_auto] gap-6 py-6">
+	<div aria-hidden="true" class="grid auto-cols-fr grid-flow-col grid-rows-10 content-end gap-2 md:grid-rows-5 md:gap-4">
+		{
+			people.map((person) => (
+				<span
+					class:list={[
+						'aspect-square rounded-full forced-colors:forced-color-adjust-none',
+						failing.has(person)
+							? 'bg-signal [--at:900ms] playing:animate-scene-show'
+							: !solved || person >= CANARY
+								? 'bg-ivory'
+								: 'bg-dust-mid',
+					]}
+				/>
+			))
+		}
+	</div>
+	{
+		solved ? (
+			<div class="grid grid-cols-[19fr_1fr] gap-y-4">
+				<div class="plate mr-2 h-24 p-4 md:h-40">
+					<p class="font-pixel text-label-lg">v1</p>
+				</div>
+				<div aria-hidden="true" class="plate [--at:300ms] playing:animate-scene-wipe" />
+				<div class="col-span-2 flex justify-between gap-6 pr-6 md:pr-16">
+					<p class="font-pixel text-label">95 % del tráfico, estable</p>
+					<p class="text-right font-pixel text-label">5 % en v2, en observación</p>
+				</div>
+			</div>
+		) : (
+			<div>
+				<ol class="grid grid-cols-4 gap-2 md:grid-cols-8">
+					{instances.map(() => (
+						<li class="plate relative grid h-16 place-items-center font-pixel text-label-lg md:h-40">
+							v2
+							<span aria-hidden="true" class="opacity-0 absolute inset-0 grid place-items-center bg-dust-far text-ivory [--at:500ms] [--time:300ms] playing:animate-scene-gone">v1</span>
+						</li>
+					))}
+				</ol>
+				<p class="mt-4 font-pixel text-label">Todos los usuarios, expuestos: falla el 20 %</p>
+			</div>
+		)
+	}
+</div>

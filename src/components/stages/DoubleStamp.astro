@@ -1,0 +1,39 @@
+---
+import Pixels from '../Pixels.astro';
+import State from '../State.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+
+const envelope = [
+	'################',
+	'##............##',
+	'#.##........##.#',
+	'#...##....##...#',
+	'#.....####.....#',
+	'#......##......#',
+	'#..............#',
+	'#..............#',
+	'################',
+];
+
+const repeated = envelope.map((row) => row.replaceAll('#', solved ? '-' : 'o'));
+---
+
+<div class="grid content-center gap-x-16 gap-y-8 py-6 pr-6 md:grid-cols-2 md:pr-16">
+	<div>
+		<div class="playing:animate-scene-stamp"><Pixels rows={envelope} cell={48} /></div>
+		<p class="mt-4 font-pixel text-label-lg">primera entrega</p>
+		{solved && <p class="mt-2"><State kind="success" label="se registra su event_id" /></p>}
+	</div>
+	<div class="md:mt-24">
+		<div class="[--at:1s] playing:animate-scene-stamp"><Pixels rows={repeated} cell={48} /></div>
+		<p class="mt-4 font-pixel text-label-lg">segunda entrega</p>
+		<p class="mt-2 [--at:1.2s] playing:animate-scene-show">
+			{solved ? <State kind="success" label="mismo event_id: se descarta" /> : <State kind="failure" label="correo enviado dos veces" />}
+		</p>
+	</div>
+</div>

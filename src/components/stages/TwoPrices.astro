@@ -1,0 +1,37 @@
+---
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+---
+
+<div class="grid md:grid-cols-2">
+	<div class="flex flex-col justify-between gap-8 py-6 md:pr-8">
+		<Actor kind="database" label="PostgreSQL" note="El administrador cambia el precio" />
+		<p class="grid font-pixel text-figure whitespace-nowrap *:[grid-area:1/1]">
+			<span class:list={[!solved && '[--at:1s] playing:animate-scene-wipe']}>150 €</span>
+			{!solved && <span aria-hidden="true" class="opacity-0 [--at:400ms] playing:animate-scene-gone">100 €</span>}
+		</p>
+	</div>
+	<div class:list={['relative flex flex-col justify-between gap-8 p-6', !solved && 'plate-signal']}>
+		{solved && <div aria-hidden="true" class="plate-signal opacity-0 absolute inset-0 [--at:600ms] playing:animate-scene-gone" />}
+		<Actor
+			kind="cache"
+			label="Redis"
+			note={solved ? 'Se borra la clave y la siguiente lectura la reconstruye' : 'Los clientes leen el precio antiguo'}
+		/>
+		<p class="relative grid font-pixel text-figure whitespace-nowrap *:[grid-area:1/1]">
+			{solved ? (
+				<>
+					<span class="[--at:2.2s] playing:animate-scene-wipe">150 €</span>
+					<span aria-hidden="true" class="opacity-0 text-void [--at:600ms] playing:animate-scene-gone">100 €</span>
+				</>
+			) : (
+				<span>100 €</span>
+			)}
+		</p>
+	</div>
+</div>

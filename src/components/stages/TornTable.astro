@@ -1,0 +1,49 @@
+---
+import Actor from '../Actor.astro';
+
+interface Props {
+	solved: boolean;
+}
+
+const { solved } = Astro.props;
+const columns = ['first_name', 'last_name'];
+const name = 'font-pixel text-label-lg [writing-mode:vertical-rl]';
+---
+
+<div class="grid grid-rows-[auto_1fr_auto] gap-6 py-6">
+	<p class="pl-[34%] font-pixel text-label-lg">customers</p>
+	<div class="grid grid-cols-3 gap-2 pr-6 md:gap-4 md:pr-16">
+		<div class="relative">
+			{!solved && <div aria-hidden="true" class="dots absolute inset-0 text-dust-far" />}
+			<div
+				class:list={[
+					'relative flex h-full p-4',
+					solved ? 'plate' : 'plate-signal -translate-y-1/3 items-end [--at:400ms] playing:animate-scene-tear',
+				]}
+			>
+				<p class={name}>full_name</p>
+			</div>
+		</div>
+		{
+			columns.map((column, index) => (
+				<div class={`plate p-4 playing:animate-scene-wipe ${index === 0 ? '' : '[--at:200ms]'}`}>
+					<p class={name}>{column}</p>
+				</div>
+			))
+		}
+	</div>
+	<div class="grid gap-6 pr-6 md:grid-cols-2 md:gap-4 md:pr-16">
+		<Actor
+			kind="service"
+			label="v1"
+			note="Usa full_name"
+			state={{ kind: solved ? 'success' : 'failure', label: solved ? 'v1 funciona' : 'v1 se rompe' }}
+		/>
+		<Actor
+			kind="service"
+			label="v2"
+			note="Usa first_name y last_name"
+			state={solved ? { kind: 'success', label: 'v2 funciona' } : undefined}
+		/>
+	</div>
+</div>

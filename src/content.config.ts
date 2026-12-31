@@ -39,44 +39,16 @@ const concepts = defineCollection({
 	}),
 });
 
-const stop = z.object({
-	kind: z.enum(['client', 'service', 'cache', 'database', 'queue', 'storage', 'external']),
-	label: z.string(),
-	note: z.string().optional(),
-	state: z.object({ kind: z.enum(['success', 'wait', 'failure']), label: z.string() }).optional(),
-	focus: z.boolean().default(false),
-});
-
-const view = z.object({
-	caption: z.string(),
-	/** Cada recorrido empieza cuando acaba el anterior. */
-	sequential: z.boolean().default(false),
-	tracks: z.array(
-		z.object({
-			from: stop,
-			hops: z.array(
-				z.object({
-					count: z.number().int().positive(),
-					tone: z.enum(['front', 'mid', 'signal']).default('front'),
-					jam: z.number().int().max(72).default(0),
-					broken: z.boolean().default(false),
-					slow: z.boolean().default(false),
-					label: z.string().optional(),
-					to: stop,
-				}),
-			),
-		}),
-	),
-});
-
 /** El fallo de cada ejercicio, en marcha. El título y la vista del problema no adelantan la respuesta. */
 const incidents = defineCollection({
 	loader: file('src/content/incidents.yaml'),
 	schema: z.object({
 		title: z.string(),
 		legend: z.string(),
-		problem: view,
-		solution: view,
+		problem: z.string(),
+		solution: z.string(),
+		/** Tesela que se repite entre secciones: `#` es una celda. */
+		trail: z.array(z.string()),
 	}),
 });
 
