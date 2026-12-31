@@ -1,5 +1,6 @@
 ---
 import TechIcon from '../components/TechIcon.astro';
+import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 import { technologies, technologyIds } from '../lib/technologies';
@@ -18,9 +19,9 @@ const lessons = parts.flatMap((part) => part.lessons);
 			<div>
 				<p class="max-w-reading">En qué lecciones aparece cada tecnología.</p>
 				<p class="mt-4">
-					<a href={`${import.meta.env.BASE_URL}#tecnologias`} class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+					<TextLink href={`${import.meta.env.BASE_URL}#tecnologias`}>
 						volver al índice
-					</a>
+					</TextLink>
 				</p>
 			</div>
 		</div>

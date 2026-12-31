@@ -12,6 +12,7 @@ import Prose from '../components/Prose.astro';
 import ReadingLine from '../components/ReadingLine.astro';
 import Stage from '../components/Stage.astro';
 import TechnologyList from '../components/TechnologyList.astro';
+import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 
@@ -63,9 +64,9 @@ if (!everyday) {
 				{
 					concepts && (
 						<p class:list={[!incident && 'mt-8', solution]}>
-							<a href="#glosario" class="tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+							<TextLink href="#glosario">
 								conceptos clave
-							</a>
+							</TextLink>
 						</p>
 					)
 				}

@@ -194,7 +194,7 @@ En los ejercicios, la barra de éxito marca solo la solución; el resto de vered
 
 Antes de ver la solución se pueden marcar una o varias opciones, con casillas cuadradas. Al verla, las marcadas llevan el rótulo «tu elección». No se puntúa ni se guarda.
 
-El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él.
+El glosario cierra cada lección con las definiciones a la vista, sin tooltips ni desplegables: el término en `label` y la definición en `body`. Un enlace en la cabecera lleva hasta él. `/glosario/` reúne todos los conceptos por orden alfabético y enlaza las lecciones de cada uno; como `/tecnologias/`, es un índice de consulta y se ve aunque las soluciones estén ocultas.
 
 Las soluciones están ocultas por defecto en todas las lecciones, junto con la lección clave, el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. Otro, bajo el enunciado, las muestra siempre. Sin JavaScript se ve todo. Un enlace a una parte oculta, como `#glosario`, muestra la solución.
 

@@ -8,6 +8,7 @@ import LessonIcon from '../components/LessonIcon.astro';
 import Mural from '../components/Mural.astro';
 import ReviewToggle from '../components/ReviewToggle.astro';
 import TechnologyList from '../components/TechnologyList.astro';
+import TextLink from '../components/TextLink.astro';
 import Visited from '../components/Visited.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
@@ -107,12 +108,17 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 						{
 							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
 								<li>
-									<a href={`#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+									<TextLink href={`#${id}`} class="lowercase">
 										{title}
-									</a>
+									</TextLink>
 								</li>
 							))
 						}
+						<li>
+							<TextLink href={`${import.meta.env.BASE_URL}glosario/`} class="lowercase">
+								Glosario
+							</TextLink>
+						</li>
 					</ul>
 				</nav>
 			</div>

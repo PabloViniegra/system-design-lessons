@@ -1,5 +1,6 @@
 ---
 import Flow from '../components/Flow.astro';
+import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { parts } from '../lib/lessons';
 ---
@@ -20,13 +21,13 @@ import { parts } from '../lib/lessons';
 			/>
 		</div>
 		<ul class="mt-16 flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
-			<li><a href={import.meta.env.BASE_URL} class="tap-area underline underline-offset-4 hover:bg-signal hover:text-on-signal">buscar en el índice</a></li>
+			<li><TextLink href={import.meta.env.BASE_URL}>buscar en el índice</TextLink></li>
 			{
 				parts.map(({ id, title }) => (
 					<li>
-						<a href={`${import.meta.env.BASE_URL}#${id}`} class="tap-area lowercase underline underline-offset-4 hover:bg-signal hover:text-on-signal">
+						<TextLink href={`${import.meta.env.BASE_URL}#${id}`} class="lowercase">
 							{title}
-						</a>
+						</TextLink>
 					</li>
 				))
 			}

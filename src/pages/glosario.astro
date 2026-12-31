@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import IndexSection from '../components/IndexSection.astro';
+import TextLink from '../components/TextLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getParts } from '../lib/lessons';
+import { normalize } from '../lib/search';
+
+const lessons = (await getParts()).flatMap((part) => part.lessons);
+
+const concepts = (await getCollection('concepts'))
+	.map(({ id, data }) => ({
+		id,
+		...data,
+		lessons: lessons.filter((lesson) => lesson.data.concepts?.some((concept) => concept.id === id)),
+	}))
+	.sort((a, b) => a.term.localeCompare(b.term, 'es'));
+
+const letters = [
+	...Map.groupBy(concepts, ({ term }) => {
+		const initial = normalize(term).charAt(0);
+
+		return /\d/.test(initial) ? '0-9' : initial.toUpperCase();
+	}),
+].map(([letter, entries]) => ({ letter, entries, id: `letra-${letter.toLowerCase()}` }));
+---
+
+<BaseLayout
+	title="Glosario · System Design Lessons"
+	description={`${concepts.length} conceptos de diseño de sistemas, con su definición y las lecciones que los tienen entre sus conceptos clave.`}
+>
+	<main class="overflow-x-clip px-6 py-16 md:px-16">
+		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
+			<h1 class="font-pixel text-title lowercase">Glosario</h1>
+			<div>
+				<p class="max-w-reading">{concepts.length} conceptos, con las lecciones que los tienen entre sus conceptos clave.</p>
+				<p class="mt-4">
+					<TextLink href={import.meta.env.BASE_URL}>
+						volver al índice
+					</TextLink>
+				</p>
+			</div>
+		</div>
+		<nav id="letras" aria-label="Letras" class="mt-16 scroll-mt-8">
+			<ul class="flex flex-wrap gap-x-6 gap-y-4 font-pixel text-label">
+				{
+					letters.map(({ letter, id }) => (
+						<li>
+							<TextLink href={`#${id}`} class="after:-inset-x-3">
+								{letter}
+							</TextLink>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		{
+			letters.map(({ letter, id, entries }) => (
+				<IndexSection id={id} title={letter} region={false}>
+					<a slot="controls" href="#letras" class="tap-area text-ash underline underline-offset-4 hover:text-ivory">
+						volver a las letras
+					</a>
+					<dl class="gap-x-16 md:columns-2">
+						{entries.map((concept) => (
+							<div id={concept.id} class="group scroll-mt-8 break-inside-avoid pb-8">
+								<dt class="font-pixel text-label group-target:text-signal">
+									<dfn class="not-italic">{concept.term}</dfn>
+								</dt>
+								<dd class="mt-2 max-w-reading">{concept.definition}</dd>
+								{concept.lessons.length > 0 && (
+									<dd class="mt-2 text-bone">
+										<ul aria-label={`Lecciones sobre ${concept.term}`}>
+											{concept.lessons.map((lesson) => (
+												<li class="pl-4 -indent-4">
+													<a
+														href={`${import.meta.env.BASE_URL}${lesson.id}/`}
+														class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
+													>
+														{lesson.data.title}
+													</a>
+												</li>
+											))}
+										</ul>
+									</dd>
+								)}
+							</div>
+						))}
+					</dl>
+				</IndexSection>
+			))
+		}
+	</main>
+</BaseLayout>

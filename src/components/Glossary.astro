@@ -1,6 +1,7 @@
 ---
 import { getEntries } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import TextLink from './TextLink.astro';
 
 interface Props {
 	concepts: NonNullable<CollectionEntry<'lessons'>['data']['concepts']>;
@@ -23,4 +24,9 @@ const concepts = await getEntries(Astro.props.concepts);
 			))
 		}
 	</dl>
+	<p class="mt-8">
+		<TextLink href={`${import.meta.env.BASE_URL}glosario/`}>
+			ver todo el glosario
+		</TextLink>
+	</p>
 </section>
