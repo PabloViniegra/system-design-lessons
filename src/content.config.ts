@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { everydayIconIds } from './lib/everyday-icons';
 import { technologyIds } from './lib/technologies';
 
 const lessons = defineCollection({
@@ -52,4 +53,23 @@ const incidents = defineCollection({
 	}),
 });
 
-export const collections = { lessons, concepts, incidents };
+/** Cada página contada con una escena cotidiana. La escena y las parejas no adelantan la respuesta del ejercicio. */
+const everyday = defineCollection({
+	loader: file('src/content/everyday.yaml'),
+	schema: z.object({
+		title: z.string(),
+		story: z.string(),
+		pairs: z.array(z.object({ icon: z.enum(everydayIconIds), life: z.string(), system: z.string() })).min(2),
+		fix: z.string(),
+		system: z.string(),
+		limit: z.string(),
+		check: z.object({
+			question: z.string(),
+			options: z
+				.array(z.object({ text: z.string(), why: z.string(), right: z.boolean().default(false) }))
+				.refine((options) => options.filter(({ right }) => right).length === 1, 'Debe haber una sola opción correcta.'),
+		}),
+	}),
+});
+
+export const collections = { lessons, concepts, incidents, everyday };

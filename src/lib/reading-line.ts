@@ -144,6 +144,8 @@ export function setUpReadingLine() {
 
 	build();
 	document.addEventListener('reviewchange', build);
+	// `toggle` no sube por el árbol: solo se oye en la fase de captura.
+	main.addEventListener('toggle', build, true);
 	new ResizeObserver(measure).observe(main);
 	addEventListener('resize', measure);
 }

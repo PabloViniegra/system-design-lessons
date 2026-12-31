@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Crossing from '../components/Crossing.astro';
+import Everyday from '../components/Everyday.astro';
 import Exercise from '../components/Exercise.astro';
 import Glossary from '../components/Glossary.astro';
 import KeyLesson from '../components/KeyLesson.astro';
@@ -34,10 +35,15 @@ const { part, lesson, previous, next } = Astro.props;
 const { title, order, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
 const { Content } = await render(lesson);
 const incident = exercise && (await getEntry('incidents', lesson.id));
+const everyday = await getEntry('everyday', lesson.id);
 const solution = exercise && 'in-data-[review=on]:hidden';
 
 if (exercise && !incident) {
 	throw new Error(`Falta «${lesson.id}» en incidents.yaml.`);
+}
+
+if (!everyday) {
+	throw new Error(`Falta «${lesson.id}» en everyday.yaml.`);
 }
 ---
 
@@ -65,6 +71,8 @@ if (exercise && !incident) {
 				}
 			</div>
 		</div>
+
+		<Everyday explanation={everyday.data} hasExercise={Boolean(exercise)} />
 
 		{/* El fallo en marcha y el enunciado van antes que la lección clave y el diagrama, que adelantan la respuesta. */}
 		{incident && <div class="mt-8"><Stage id={lesson.id} incident={incident.data} /></div>}

@@ -200,6 +200,8 @@ Las soluciones están ocultas por defecto en todas las lecciones, junto con la l
 
 Entre la cabecera y el ejercicio va siempre la escena del problema (`Stage`): el fallo en marcha, sin adelantar la respuesta. Al ver la solución, la misma escena cambia, y se puede alternar entre las dos. Sus textos están en `@src/content/incidents.yaml` y el dibujo de cada lección, en `@src/lib/stages.ts`. La lección clave y el diagrama van después del ejercicio.
 
+Bajo el resumen de cada página, «explícamelo para dummies» (`Everyday`) abre en el sitio, con `<details>`, la idea contada con una escena cotidiana. Lleva la escena, una tabla que empareja cada parte con la del sistema, cómo se arregla (en las páginas sin ejercicio, «En la práctica»), dónde falla la comparación y una pregunta que explica cada respuesta al marcarla. No se puntúa ni se guarda. Con las soluciones ocultas, en los ejercicios solo se ven la escena y la tabla. Los textos están en `@src/content/everyday.yaml` y los iconos, de 10 × 10 y sin ámbar, en `@src/lib/everyday-icons.ts`: representan objetos de la escena, nunca un papel del sistema.
+
 Un recorrido (`Track`) une paradas con tráfico: más puntos son más volumen, el tráfico detenido se acumula en ámbar ante la parada y un tramo cortado acaba en un aspa.
 
 Los diagramas con variantes usan `Choice` y `View`: las vistas ocupan la misma celda para que la página no se mueva al cambiar. Solo ofrecen casos que respalda la lección.

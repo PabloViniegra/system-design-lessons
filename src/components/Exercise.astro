@@ -103,6 +103,12 @@ const { exercise } = Astro.props;
 		}
 
 		const target = document.getElementById(id);
+		const panel = target?.closest('details');
+
+		// Cerrado, su contenido parecería oculto por la solución.
+		if (panel) {
+			panel.open = true;
+		}
 
 		if (target && dataset.review === 'on' && !target.checkVisibility()) {
 			setReview('revealed');

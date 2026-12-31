@@ -1,0 +1,599 @@
+# Cada lección contada con una escena cotidiana, para quien no la entiende a la primera.
+# `story` y `pairs` no adelantan la solución del ejercicio: se ven aunque esté oculta.
+
+fundamentos:
+  title: 'Una panadería con cola'
+  story: 'En una panadería atiende una sola persona. Casi todo el mundo sale en un minuto, pero quien encarga una tarta espera diez. A media mañana la cola llega a la calle. Para saber qué mejorar hay que mirar cuánto espera cada cliente, a cuántos se atiende por hora y cuánto tiempo pasa la tienda cerrada cuando debería estar abierta.'
+  pairs:
+    - { icon: clock, life: 'Lo que espera un cliente', system: 'Latencia' }
+    - { icon: people, life: 'Clientes atendidos por hora', system: 'Throughput' }
+    - { icon: door, life: 'Tiempo con la tienda abierta', system: 'Disponibilidad' }
+  fix: 'Hay dos formas de atender a más gente: poner en el mostrador a alguien más rápido o abrir más mostradores. Con varios, una persona en la entrada dice a cuál ir. Los encargos se apuntan en una libreta común, para que cualquiera pueda terminarlos. Y antes de contratar se calcula cuánta gente viene en la peor hora, porque la media del día se queda corta.'
+  system: 'Alguien más rápido es escalar en vertical; más mostradores, en horizontal. Quien reparte la cola es el load balancer. La libreta común permite que el backend sea stateless: ninguna instancia guarda para sí lo que otra puede necesitar.'
+  limit: 'En la panadería, la cola se ve. En un sistema, las esperas largas quedan escondidas en la media, y por eso se miran percentiles como el P95.'
+  check:
+    question: 'Abres un segundo mostrador, pero en cada uno apuntan los encargos en su propia libreta. ¿Qué pasa cuando alguien vuelve a por su tarta?'
+    options:
+      - { text: 'Tiene que volver al mismo mostrador.', right: true, why: 'Su encargo depende de un mostrador concreto. Pasa lo mismo cuando una sesión vive en la memoria de una sola instancia.' }
+      - { text: 'Recibe la tarta en cualquiera de los dos.', why: 'En el otro mostrador no saben nada de su tarta, porque está apuntada en una libreta que no tienen.' }
+      - { text: 'Espera la mitad.', why: 'Hay más manos, pero si le toca el mostrador equivocado no pueden ayudarle.' }
+
+cuellos-de-botella:
+  title: 'Una cocina lenta y más camareros'
+  story: 'En un restaurante, los platos tardan mucho. Tomar nota y servir es rápido; casi toda la espera está en la cocina, que tiene un solo fuego. El fin de semana se espera diez veces más gente y alguien propone contratar camareros.'
+  pairs:
+    - { icon: person, life: 'Los camareros', system: 'Las instancias del backend' }
+    - { icon: pot, life: 'La cocina', system: 'La base de datos' }
+    - { icon: clock, life: 'El rato que tarda el plato', system: 'La latencia de la petición' }
+  fix: 'Con más camareros llegan más comandas al mismo fuego y se espera igual o más. Primero se mira qué pasos de la cocina tardan y se arreglan: quizá alguien baja al almacén a por un ingrediente cada vez. Después se vuelve a cronometrar. Si aún hace falta, se dejan hechos los platos que más se piden.'
+  system: 'Mirar la cocina es medir y optimizar las consultas SQL. Dejar platos hechos es la caché, que viene después. Lo que no está preparado se cocina en el momento: eso es un cache miss.'
+  limit: 'Un plato preparado se nota que lleva horas hecho. Una copia en caché puede estar anticuada sin que nada lo indique, así que hay que ponerle caducidad y borrarla cuando cambia el dato.'
+  check:
+    question: 'Un taller entrega tarde los coches porque solo hay un elevador y siempre está ocupado. ¿Qué miras primero?'
+    options:
+      - { text: 'Contratar a otra persona en recepción.', why: 'Entrarían más coches a la misma cola del elevador.' }
+      - { text: 'Abrir otro taller.', why: 'Puede llegar a hacer falta, pero es caro y el elevador seguiría usándose igual de mal.' }
+      - { text: 'Qué se hace en el elevador y cuánto tarda.', right: true, why: 'La espera está ahí. Si parte del trabajo se puede hacer en el suelo o más rápido, salen más coches sin comprar nada.' }
+
+consistencia-e-invalidacion:
+  title: 'El precio de la pizarra'
+  story: 'En un bar, el precio oficial del menú está en el ordenador de la caja. Para no preguntarlo cada vez, alguien lo copia en la pizarra de la entrada. Hoy el menú sube en la caja y nadie toca la pizarra: la gente sigue leyendo el precio de ayer.'
+  pairs:
+    - { icon: register, life: 'El ordenador de la caja', system: 'PostgreSQL, la fuente de verdad' }
+    - { icon: board, life: 'La pizarra', system: 'Redis, la caché' }
+    - { icon: people, life: 'Quien lee la pizarra', system: 'Los clientes que ven el precio antiguo' }
+  fix: 'Primero se cambia el precio en la caja y después se borra la pizarra. Quien venga y la vea vacía preguntará en la caja y apuntará el precio bueno para los siguientes.'
+  system: 'Eso es invalidar: se confirma el cambio en PostgreSQL, se borra la clave de Redis y la siguiente lectura la reconstruye.'
+  limit: 'En el bar, un despiste se arregla al momento. En un sistema, alguien puede haber leído el precio viejo justo antes del cambio y escribirlo en la pizarra después de que se borre. Por eso se mantiene también la caducidad.'
+  check:
+    question: 'Cambias la hora de una cena en tu agenda. La nota de la nevera sigue con la hora antigua y ahora no puedes reescribirla bien. ¿Qué haces?'
+    options:
+      - { text: 'La dejo; ya se dará cuenta alguien.', why: 'Quien la lea llegará a la hora equivocada, convencido de que es la buena.' }
+      - { text: 'La quito.', right: true, why: 'Sin nota, quien quiera saber la hora te preguntará y tendrá la correcta. Una copia que falta se rehace; una equivocada engaña.' }
+      - { text: 'Dejo de usar notas.', why: 'Nadie leería una hora vieja, pero te preguntarían siempre a ti. Es quitar la caché.' }
+
+concurrencia-y-reservas:
+  title: 'Dos llamadas para la misma mesa'
+  story: 'Un restaurante tiene dos teléfonos y una sola mesa libre. Entran dos llamadas a la vez. Quien atiende cada una mira el libro, ve la mesa libre y dice que sí. Cuando van a apuntarlo, la mesa ya está prometida dos veces.'
+  pairs:
+    - { icon: phone, life: 'Los dos teléfonos', system: 'Dos instancias del backend' }
+    - { icon: notebook, life: 'El libro de reservas', system: 'La base de datos' }
+    - { icon: table, life: 'La mesa', system: 'El hueco de las 17:00' }
+  fix: 'El libro pasa a tener una sola casilla por mesa y hora. Nadie confirma nada hasta haber escrito en ella. Quien llega segundo encuentra la casilla ocupada y se lo dice al cliente, por mucho que un momento antes la viera libre.'
+  system: 'Esa casilla única es la restricción UNIQUE sobre slot_id. PostgreSQL acepta una inserción y rechaza la otra, que acaba en un HTTP 409.'
+  limit: 'La casilla sirve cuando los turnos son fijos. Si cada reserva dura un tiempo distinto, dos pueden pisarse sin ocupar la misma casilla, y hace falta una restricción que compare rangos de horas.'
+  check:
+    question: 'En casa quedáis en no comprar leche dos veces. ¿Qué lo evita de verdad, aunque salgáis dos a la vez?'
+    options:
+      - { text: 'Mirar la nevera antes de salir.', why: 'Los dos podéis mirarla a la vez, ver que no hay leche y comprarla.' }
+      - { text: 'Que cada uno se lo apunte en su móvil.', why: 'El otro no ve tu nota. Es lo que le pasa a un bloqueo local cuando hay varias instancias.' }
+      - { text: 'Que haya un único vale para la leche y se lo lleve quien va.', right: true, why: 'Solo una persona puede llevarse el vale. La regla la impone el propio vale, sin depender de quién miró antes.' }
+
+asincronia-y-outbox:
+  title: 'La tintorería que no te suelta'
+  story: 'Dejas un abrigo en la tintorería. Te apuntan el encargo, pero no te dan el resguardo todavía: antes quieren avisar al taller, mandarte un correo y rellenar la estadística del día, todo contigo delante. Y si el correo no sale, te dicen que ha habido un error, aunque el abrigo ya esté apuntado.'
+  pairs:
+    - { icon: ticket, life: 'El resguardo', system: 'La respuesta al usuario' }
+    - { icon: notebook, life: 'Apuntar el encargo', system: 'Guardar la reserva en SQL' }
+    - { icon: envelope, life: 'Avisos y estadística', system: 'Correo, notificación y analítica' }
+  fix: 'Basta con apuntar el encargo para darte el resguardo. Lo demás se escribe en la misma hoja, en una lista de pendientes, y otra persona la va haciendo cuando ya te has ido. Como encargo y pendientes se apuntan a la vez, no puede quedar uno sin los otros.'
+  system: 'Hacer lo demás después es procesamiento asíncrono. La lista de pendientes en la misma hoja es la Outbox: reserva y evento se guardan en una sola transacción, y el relay publica los eventos más tarde.'
+  limit: 'Una persona suele recordar si ya mandó el aviso. El relay puede caerse justo después de publicarlo y repetirlo, así que quien lo recibe tiene que saber descartar repetidos.'
+  check:
+    question: 'Pides una pizza por teléfono. ¿Qué tiene que terminar antes de que puedas colgar?'
+    options:
+      - { text: 'Que hayan apuntado el pedido.', right: true, why: 'Con el pedido apuntado ya no se pierde. Ese es el camino crítico; el resto va detrás.' }
+      - { text: 'Que la pizza esté en el horno.', why: 'No necesitas esperar a eso. Puede hacerse cuando ya has colgado.' }
+      - { text: 'Que hayan avisado al repartidor.', why: 'Es trabajo pendiente. Si ahora no contesta, se le avisa luego y tu pedido sigue en pie.' }
+
+idempotencia:
+  title: 'La carta que llega dos veces'
+  story: 'Una asociación manda por correo la petición «ingresad 50 € a la imprenta». Quien la envía no recuerda si llegó a echarla al buzón y, por si acaso, manda otra igual. A tesorería llegan dos cartas idénticas y se paga dos veces.'
+  pairs:
+    - { icon: envelope, life: 'Las dos cartas iguales', system: 'El mismo evento, publicado dos veces' }
+    - { icon: person, life: 'Quien las envía', system: 'El relay' }
+    - { icon: register, life: 'Tesorería', system: 'El consumidor' }
+  fix: 'Cada petición lleva un número, y la copia lleva el mismo. En tesorería hay una lista con los números ya pagados. Llega la segunda carta, su número está en la lista y se archiva sin pagar.'
+  system: 'El número es el event_id, y la lista, el registro de eventos procesados. Así el consumidor es idempotente: recibir lo mismo varias veces deja el mismo resultado que recibirlo una.'
+  limit: 'Entre pagar y apuntarlo en la lista puede pasar algo. Si el pago lo hace otra empresa, también ella tiene que reconocer el número repetido. Con el correo ocurre igual: la última comprobación es del proveedor.'
+  check:
+    question: 'El botón del ascensor no se ilumina y lo pulsas tres veces. ¿Por qué no pasa nada raro?'
+    options:
+      - { text: 'Porque el ascensor viene tres veces.', why: 'Viene una vez. Tres viajes serían justo el problema de los correos repetidos.' }
+      - { text: 'Porque pulsar tres veces deja lo mismo que pulsar una.', right: true, why: 'Eso es ser idempotente. Con «sube un piso más» no funcionaría: cada pulsación cambiaría el resultado.' }
+      - { text: 'Porque solo se puede pulsar una vez.', why: 'Se puede pulsar cuantas veces quieras. Lo que no cambia es el resultado.' }
+
+resiliencia:
+  title: 'Llamar a quien no contesta'
+  story: 'Una clínica tiene que confirmar citas con un laboratorio, y hoy el laboratorio no coge el teléfono. Cada persona de recepción se queda medio minuto oyendo el tono, cuelga y vuelve a marcar al instante. Al rato, toda la recepción está al teléfono y nadie atiende el mostrador.'
+  pairs:
+    - { icon: phone, life: 'El laboratorio que no contesta', system: 'El proveedor de correo caído' }
+    - { icon: people, life: 'Recepción', system: 'Los workers' }
+    - { icon: clock, life: 'Volver a marcar al instante', system: 'Reintentos inmediatos, el Retry Storm' }
+  fix: 'Se cuelga antes si no contestan. Entre llamada y llamada se espera cada vez más, y no todos el mismo rato, para no volver a marcar a la vez. Tras varios fallos se deja de llamar y cada tanto una sola persona prueba si ya responden. Lo que no se ha podido confirmar se apunta en una lista para revisarlo.'
+  system: 'Colgar antes es el timeout. Esperar cada vez más es el Exponential Backoff, y que cada uno espere distinto, el jitter. Dejar de llamar es el Circuit Breaker, y la lista, la Dead Letter Queue.'
+  limit: 'Si una llamada se corta, puedes preguntar «¿te llegó?». Un sistema no siempre lo sabe, así que solo conviene reintentar lo que se puede repetir sin hacer daño.'
+  check:
+    question: 'Se va la luz en el barrio y, al volver, todo el mundo enciende la calefacción en el mismo segundo. La luz se vuelve a ir. ¿Qué idea lo evitaría?'
+    options:
+      - { text: 'Que cada casa la encienda tras un rato distinto.', right: true, why: 'Eso hace el jitter: reparte los reintentos para que no lleguen todos juntos.' }
+      - { text: 'Que todas esperen exactamente cinco minutos.', why: 'El pico sería igual de grande, cinco minutos más tarde.' }
+      - { text: 'Que lo intenten más veces.', why: 'Cada intento a la vez vuelve a tirar la red. Es el Retry Storm.' }
+
+replicacion:
+  title: 'La fotocopia del tablón'
+  story: 'En un club, la lista de pistas reservadas está en la oficina. Para que no vaya allí todo el mundo, cada poco se cuelga una fotocopia en los vestuarios. Reservas en la oficina, bajas al vestuario, miras la fotocopia y tu nombre no está.'
+  pairs:
+    - { icon: notebook, life: 'La lista de la oficina', system: 'La base de datos primaria' }
+    - { icon: paper, life: 'La fotocopia', system: 'La réplica de lectura' }
+    - { icon: clock, life: 'El rato entre fotocopias', system: 'El retraso de réplica' }
+  fix: 'Quien acaba de reservar comprueba su pista en la oficina. Quien solo quiere ver cómo está la tarde mira la fotocopia, porque un pequeño retraso no le afecta.'
+  system: 'Es Read Your Own Writes: después de escribir, el usuario lee de la primaria. Las lecturas que toleran retraso siguen yendo a las réplicas.'
+  limit: 'Una fotocopia se hace de vez en cuando. Una réplica recibe cambios todo el tiempo y su retraso varía, por eso esperar un tiempo fijo no garantiza nada.'
+  check:
+    question: 'Acabas de cambiar tu dirección en la oficina del club. ¿Dónde compruebas que ha quedado bien?'
+    options:
+      - { text: 'En la fotocopia, pasados dos minutos.', why: 'Puede que ya esté actualizada o puede que no. El rato que tarda no es siempre el mismo.' }
+      - { text: 'En otra fotocopia de otro vestuario.', why: 'También es una copia y también puede ir atrasada. Añadir réplicas no quita el retraso.' }
+      - { text: 'En la oficina.', right: true, why: 'Allí está la lista en la que se hizo el cambio. Es leer de la primaria.' }
+
+cap-y-pacelc:
+  title: 'La última entrada y el teléfono cortado'
+  story: 'Un teatro vende entradas en dos taquillas, una en cada punta de la ciudad. Antes de cada venta se llaman para no repetir butaca. Queda una entrada, se corta el teléfono y hay una persona esperando en cada ventanilla.'
+  pairs:
+    - { icon: shop, life: 'Las dos taquillas', system: 'Las regiones de Madrid y Fráncfort' }
+    - { icon: phone, life: 'El teléfono cortado', system: 'La partición de red' }
+    - { icon: ticket, life: 'La última entrada', system: 'La última unidad en stock' }
+  fix: 'Se decide de antemano que las últimas entradas las vende solo una taquilla. La otra pide disculpas y no vende, pero sigue dando el programa y los horarios, que no hacen daño aunque estén algo anticuados.'
+  system: 'No vender es elegir consistencia para el inventario. Seguir dando el programa es elegir disponibilidad para el catálogo. Mantener lo que se puede mientras algo falla se llama Graceful Degradation.'
+  limit: 'Con el teléfono funcionando no hay que renunciar a vender, pero llamar antes de cada venta sigue costando tiempo. PACELC añade esa segunda elección: sin corte, latencia o consistencia.'
+  check:
+    question: 'Dos hermanos comparten un presupuesto de 20 €. Cada uno lo lleva en su libreta y hoy no pueden hablar entre ellos. Los dos quieren gastar 20 €. Si gastar de más no es una opción, ¿qué toca?'
+    options:
+      - { text: 'Que gasten los dos y ya se arreglará.', why: 'Es elegir disponibilidad. Vale cuando pasarse se puede compensar, y aquí no se puede.' }
+      - { text: 'Que solo uno tenga permiso para gastar mientras no puedan hablar.', right: true, why: 'El otro se queda sin comprar, y a cambio nunca se gasta de más.' }
+      - { text: 'Que cada uno mire su libreta antes de pagar.', why: 'En las dos pone 20 € y ninguna refleja lo que hace el otro. Es el mismo problema del principio.' }
+
+sharding:
+  title: 'Seis ventanillas y un famoso'
+  story: 'Una oficina reparte el archivo entre seis ventanillas, según el apellido. Funciona bien hasta que miles de personas piden el mismo expediente, el de alguien famoso. Toda la cola se forma en la ventanilla 4, y en las otras cinco casi no hay nadie.'
+  pairs:
+    - { icon: drawer, life: 'Cada ventanilla con su parte del archivo', system: 'Un shard' }
+    - { icon: card, life: 'El apellido', system: 'La clave de reparto, user_id' }
+    - { icon: people, life: 'La cola de la ventanilla 4', system: 'El hot shard' }
+  fix: 'Abrir una séptima ventanilla no ayuda, porque ese expediente seguirá estando en una sola. Lo que ayuda es dejar copias en la entrada. Casi todo el mundo coge la suya y a la ventanilla llegan muy pocos.'
+  system: 'Las copias de la entrada son la caché en Redis para las publicaciones populares. Las lecturas repetidas dejan de llegar al shard.'
+  limit: 'Las copias de papel no se agotan si haces bastantes. Una caché también tiene un límite, y una publicación muy popular puede saturarla: es una Hot Key.'
+  check:
+    question: 'En una biblioteca, todos quieren el mismo libro, que está en la planta 3. ¿Qué reduce la cola?'
+    options:
+      - { text: 'Construir otra planta.', why: 'El libro seguiría en una sola planta y la cola estaría donde estaba.' }
+      - { text: 'Ordenar los libros por título en vez de por autor.', why: 'Cambia en qué planta cae el libro, pero sigue siendo una sola.' }
+      - { text: 'Poner varios ejemplares en la entrada.', right: true, why: 'La mayoría no llega a subir. Es lo que hace la caché con una foto viral.' }
+
+cache-stampede:
+  title: 'Se acaba la tortilla'
+  story: 'En un bar siempre hay una tortilla hecha en la barra y se sirve al momento. Se termina en plena hora punta. Cada camarero ve el plato vacío y corre a la cocina a pedir una. La cocina recibe diez encargos de la misma tortilla y se atasca.'
+  pairs:
+    - { icon: plate, life: 'La tortilla de la barra', system: 'El dato en caché' }
+    - { icon: people, life: 'Los camareros', system: 'Las peticiones que no lo encuentran' }
+    - { icon: pot, life: 'La cocina', system: 'La base de datos SQL' }
+  fix: 'El primero que ve el plato vacío dice «la pido yo». Los demás esperan un momento y vuelven a mirar la barra. La cocina hace una tortilla y todos sirven de ella. Si aún queda algo de la anterior, se puede ir sirviendo mientras.'
+  system: 'Decir «la pido yo» es coger el lock, y la técnica se llama Singleflight. Servir lo que queda de la anterior mientras se prepara la nueva es Stale-While-Revalidate.'
+  limit: 'Si el camarero que la ha pedido se va a casa, alguien se dará cuenta. Un sistema no: por eso el lock caduca solo, y debe durar más de lo que tarda la consulta.'
+  check:
+    question: 'Se acaba el café en la oficina y hay ocho personas delante de la cafetera. ¿Qué se parece a Singleflight?'
+    options:
+      - { text: 'Que una la prepare y las demás esperen a ese café.', right: true, why: 'Se trabaja una vez y se aprovecha ocho.' }
+      - { text: 'Que cada una prepare su propia cafetera.', why: 'Son ocho cafeteras para lo mismo. Eso es la estampida.' }
+      - { text: 'Comprar una cafetera más grande.', why: 'Aguantaría mejor el momento, pero las ocho seguirían haciendo el mismo café.' }
+
+comunicacion-entre-servicios:
+  title: 'La cena, plato a plato'
+  story: 'Preparas una cena. Pones a cocer la pasta y te quedas mirando. Cuando termina, empiezas la salsa. Después, la ensalada. Al final, el postre. Tardas la suma de todo y, si el postre se quema, anulas la cena entera.'
+  pairs:
+    - { icon: pot, life: 'Cada plato', system: 'Un servicio: producto, stock, reseñas, recomendaciones' }
+    - { icon: clock, life: 'Hacerlos uno tras otro', system: 'Llamadas en fila' }
+    - { icon: plate, life: 'La cena servida', system: 'La página de producto' }
+  fix: 'Los platos no dependen unos de otros, así que se ponen todos en marcha a la vez y la cena está lista cuando termina el más lento. Si el postre se quema o tarda demasiado, se cena sin postre.'
+  system: 'Son llamadas en paralelo, con un timeout y una respuesta parcial para lo que no es imprescindible, como las reseñas y las recomendaciones.'
+  limit: 'En la cocina solo tienes dos manos. Un programa puede esperar varias respuestas a la vez casi sin esfuerzo, siempre que ninguna necesite el resultado de otra.'
+  check:
+    question: 'La lavadora tarda 40 minutos y el lavavajillas, 60. Pones los dos a la vez. ¿Cuándo está todo?'
+    options:
+      - { text: 'A los 100 minutos.', why: 'Eso sería poniendo uno y esperando a que acabe para poner el otro.' }
+      - { text: 'A los 60 minutos.', right: true, why: 'Manda el más lento. Con cuatro servicios en paralelo pasa lo mismo.' }
+      - { text: 'A los 40 minutos.', why: 'A esa hora acaba la lavadora, pero falta el lavavajillas.' }
+
+saga:
+  title: 'El viaje que se queda sin hotel'
+  story: 'Organizas un viaje. Compras el tren en una web y reservas el coche en otra. Al ir a pagar el hotel, rechazan el pago. Ya tienes tren y coche para un viaje que no puedes hacer, y ningún botón que lo deshaga todo.'
+  pairs:
+    - { icon: ticket, life: 'El tren ya comprado', system: 'El pedido creado' }
+    - { icon: car, life: 'El coche reservado', system: 'El stock reservado' }
+    - { icon: coin, life: 'El pago rechazado del hotel', system: 'El cobro rechazado' }
+  fix: 'Deshaces lo hecho paso a paso y al revés: cancelas el coche y después devuelves el tren. No borras el pasado. En tu correo quedan la compra y la cancelación.'
+  system: 'Cada cancelación es una compensación, y el conjunto se llama Saga. Si una sola persona lleva la lista de lo que hay que cancelar, es orquestación. Si cada empresa reacciona al aviso de la anterior, coreografía.'
+  limit: 'Un «no» del banco es claro. Si la web se queda colgada, puede que el pago sí se haya hecho, y antes de cancelar nada hay que comprobarlo.'
+  check:
+    question: 'Pagas el hotel y la página se queda cargando sin decir nada. ¿Qué haces primero?'
+    options:
+      - { text: 'Comprobar si el pago se ha hecho.', right: true, why: 'No recibir respuesta es distinto de recibir un rechazo. Solo se compensa cuando consta que no se cobró.' }
+      - { text: 'Cancelar el tren y el coche.', why: 'Si el pago entró, te quedas con hotel y sin forma de llegar.' }
+      - { text: 'Pagar otra vez.', why: 'Podrías pagar dos veces. Solo es seguro si la web reconoce que es el mismo pago.' }
+
+observabilidad:
+  title: 'El paquete que tarda una semana'
+  story: 'Un paquete que antes llegaba en un día ahora tarda una semana. Pasa por un almacén, dos camiones, una aduana y un repartidor. Preguntas en cada sitio y todos dicen que van bien, que nadie está agobiado.'
+  pairs:
+    - { icon: box, life: 'El paquete', system: 'La petición' }
+    - { icon: truck, life: 'Almacén, camiones, aduana', system: 'Los microservicios y proveedores' }
+    - { icon: person, life: '«Aquí no estamos agobiados»', system: 'CPU y memoria normales' }
+  fix: 'Se mira el seguimiento del paquete, con la hora de entrada y salida en cada parada. Ahí se ve que pasó cinco días en la aduana. Después se pregunta en la aduana por qué: cuánta cola hay y a qué están esperando.'
+  system: 'El número de seguimiento es el Trace ID, y cada parada, un span. La traza dice dónde se va el tiempo. Las métricas de esperas, conexiones y bloqueos ayudan a explicar por qué.'
+  limit: 'Un paquete está en un solo sitio cada vez. Una petición puede estar en varios servicios a la vez, así que las duraciones de los spans no siempre se suman.'
+  check:
+    question: 'Llegas tarde al trabajo todos los días y no sabes por qué. ¿Qué te da la respuesta más directa?'
+    options:
+      - { text: 'Comprar un coche más rápido.', why: 'Si pierdes el rato buscando aparcamiento, no cambia nada.' }
+      - { text: 'Mirar si el coche tiene algún aviso encendido.', why: 'Puede estar perfecto y pasarse veinte minutos parado en un atasco.' }
+      - { text: 'Apuntar a qué hora empieza y acaba cada tramo del camino.', right: true, why: 'Verás en qué tramo se te va el tiempo. Es tu propia traza.' }
+
+despliegues-seguros:
+  title: 'La receta nueva'
+  story: 'Un restaurante cambia la receta de su plato estrella y la sirve esa misma noche en todas las mesas. La receta tiene un fallo y a una de cada cinco personas le sienta mal. Como todo el comedor la ha pedido, el problema está en todas partes.'
+  pairs:
+    - { icon: plate, life: 'La receta nueva', system: 'La versión v2' }
+    - { icon: table, life: 'Las mesas', system: 'El tráfico de usuarios' }
+    - { icon: people, life: 'A cuánta gente puede sentar mal', system: 'El Blast Radius' }
+  fix: 'La receta nueva se sirve primero en una mesa y se pregunta qué tal. Si va bien, se pasa a cinco, luego a la mitad y luego a todas. Si alguien se queja, se vuelve a la receta de siempre antes de seguir.'
+  system: 'Servir primero en una mesa es un canary. Volver a la receta anterior en cuanto las quejas suben es el rollback automático por métricas.'
+  limit: 'Una mesa contenta no demuestra gran cosa. Hace falta tráfico suficiente y representativo para comparar las dos versiones.'
+  check:
+    question: 'Quieres pintar la casa de un color que no has probado. ¿Qué se parece a un canary?'
+    options:
+      - { text: 'Pintarla entera de noche, para que nadie la vea.', why: 'Si el color queda mal, tienes la casa entera mal. Es desplegar de madrugada.' }
+      - { text: 'Pintar un trozo de pared y mirarlo unos días.', right: true, why: 'Si no te gusta, repintas un trozo. El error ha salido barato.' }
+      - { text: 'Comprar pintura de sobra.', why: 'Ayuda a seguir pintando, pero no a descubrir pronto que el color no funciona.' }
+
+expand-and-contract:
+  title: 'Cambiar la cerradura con gente dentro'
+  story: 'Una casa compartida quiere pasar de llave a tarjeta. Si se quita la cerradura vieja hoy, quien aún no tiene tarjeta se queda en la calle. Y si la tarjeta da problemas, no habrá forma de volver a la llave.'
+  pairs:
+    - { icon: key, life: 'La llave', system: 'La columna full_name' }
+    - { icon: card, life: 'La tarjeta', system: 'Las columnas first_name y last_name' }
+    - { icon: people, life: 'Quien usa llave y quien usa tarjeta', system: 'Las versiones v1 y v2, a la vez' }
+  fix: 'Se instala el lector de tarjetas al lado de la cerradura y durante un tiempo funcionan los dos. Quien entra nuevo recibe llave y tarjeta. Después se reparten tarjetas a quienes ya vivían allí. Cuando nadie usa la llave y nadie va a necesitar volver a ella, se quita la cerradura.'
+  system: 'Poner el lector es expandir. Dar llave y tarjeta a los nuevos es escribir en los dos formatos, y repartir tarjetas a los antiguos, el backfill. Quitar la cerradura es contraer.'
+  limit: 'Llave y tarjeta abren la misma puerta sin estorbarse. Dos columnas con el mismo dato pueden acabar diciendo cosas distintas, así que hay que mantenerlas sincronizadas.'
+  check:
+    question: 'Cambias de número de teléfono. ¿Cuándo das de baja el antiguo?'
+    options:
+      - { text: 'El mismo día que tienes el nuevo.', why: 'Quien solo tenga el antiguo ya no podrá localizarte.' }
+      - { text: 'Antes de avisar a nadie, para obligar a cambiar.', why: 'Romperías el contacto con todo el mundo a la vez. Es hacer el DROP al principio.' }
+      - { text: 'Cuando todos usan el nuevo y no piensas volver atrás.', right: true, why: 'Es el último paso, contraer. Hasta entonces conviven los dos.' }
+
+cqrs-y-cdc:
+  title: 'Buscar una receta hoja por hoja'
+  story: 'Tienes un armario con miles de recetas en carpetas, muy bien ordenadas por fecha. Alguien pregunta por las que llevan calabaza. No queda otra que abrir carpeta por carpeta y leerlas todas, y mientras tanto nadie puede archivar recetas nuevas con comodidad.'
+  pairs:
+    - { icon: drawer, life: 'El armario de recetas', system: 'PostgreSQL' }
+    - { icon: person, life: 'Leer todas las hojas', system: 'Una consulta ILIKE sobre las descripciones' }
+    - { icon: people, life: 'Quien espera para archivar', system: 'El resto de operaciones, con la CPU al 92 %' }
+  fix: 'Se hace un índice aparte, como el del final de un libro: «calabaza: recetas 12, 80 y 214». Las búsquedas van al índice. Las recetas se siguen guardando en el armario y, cada vez que entra o cambia una, se anota en el índice un poco después.'
+  system: 'El índice es un buscador como Elasticsearch, con su índice invertido. Separar dónde se escribe y dónde se busca es CQRS. Avisar al índice de cada cambio lo hace el CDC.'
+  limit: 'El índice de un libro no cambia. Este sí, y puede ir algo atrasado, así que el precio y el stock se comprueban en PostgreSQL al comprar.'
+  check:
+    question: 'El índice dice que la receta 80 lleva calabaza, pero ayer la cambiaste y en el armario ya no. ¿A cuál haces caso para cocinar?'
+    options:
+      - { text: 'A la receta del armario.', right: true, why: 'Es la fuente de verdad. El índice sirve para llegar hasta ella.' }
+      - { text: 'Al índice, que es más rápido.', why: 'Es rápido para encontrar recetas, pero puede ir por detrás del armario.' }
+      - { text: 'A ninguno; hay que rehacer las recetas.', why: 'Las recetas están bien. Como mucho se rehace el índice, que sale de ellas.' }
+
+batch-y-backpressure:
+  title: 'El fregadero se llena'
+  story: 'En una cocina llegan veinte platos sucios por minuto y quien friega saca cinco. La pila crece quince platos cada minuto y en el comedor cada vez se espera más por un plato limpio.'
+  pairs:
+    - { icon: plate, life: 'Los platos sucios', system: 'Los eventos que recibe Kafka' }
+    - { icon: person, life: 'Quien friega', system: 'Los consumidores' }
+    - { icon: stack, life: 'La pila que crece', system: 'El consumer lag' }
+  fix: 'Quien friega lleva cada plato al armario por separado. Lo primero es llevarlos de veinte en veinte, porque el paseo cuesta casi lo mismo con uno que con veinte. Si aun así la pila crece, se suma más gente a fregar, una persona por grifo. Y si tampoco basta, se pide al comedor que mande los platos más despacio.'
+  system: 'Llevar veinte de una vez es procesar en lotes, con la Bulk API. Pedir al comedor que afloje es backpressure. Los grifos son las particiones: un consumidor de más se queda parado.'
+  limit: 'Si se te cae una bandeja, ves qué platos se han roto. En un lote hay que comprobar qué ha fallado y poder repetirlo sin duplicar nada.'
+  check:
+    question: 'Tienes que subir 30 libros a un cuarto piso. ¿Qué se parece a procesar en lotes?'
+    options:
+      - { text: 'Subirlos de uno en uno, pero corriendo.', why: 'Sigues pagando treinta viajes, que es donde se va el tiempo.' }
+      - { text: 'Subirlos en cajas de diez.', right: true, why: 'Tres viajes en lugar de treinta. El coste del viaje se reparte entre diez libros.' }
+      - { text: 'Dejarlos en el portal, que hay sitio.', why: 'Es ampliar el almacenamiento: se acumulan, pero no suben.' }
+
+websockets:
+  title: 'Un recado para otra recepción'
+  story: 'Un hotel tiene cuatro edificios, y cada recepción solo puede llamar a las habitaciones del suyo. Desde el edificio 1 quieres dejar un recado a alguien del edificio 4. Tu recepcionista lo apunta, pero no tiene línea con esa habitación y el recado se queda en su mesa.'
+  pairs:
+    - { icon: shop, life: 'Las cuatro recepciones', system: 'Los cuatro backends' }
+    - { icon: phone, life: 'La línea con cada habitación', system: 'El WebSocket abierto con cada usuario' }
+    - { icon: note, life: 'El recado', system: 'El mensaje de A para B' }
+  fix: 'Las recepciones se conectan por una emisora interna. La tuya dice «recado para la 412». La recepción que tiene a ese huésped está pendiente de ese número, lo oye y llama a la habitación.'
+  system: 'La emisora es Redis Pub/Sub, y el número de habitación, el canal. El backend 1 publica, y el 4, que está suscrito, entrega el mensaje por su WebSocket.'
+  limit: 'Una emisora no repite. Si nadie escuchaba en ese momento, el recado se pierde, y por eso los mensajes se guardan también en PostgreSQL.'
+  check:
+    question: 'El huésped no estaba cuando sonó el aviso. ¿Cómo se entera al volver?'
+    options:
+      - { text: 'Pregunta en recepción, donde quedó apuntado.', right: true, why: 'Es pedir el historial al reconectar. La emisora avisa; el libro conserva.' }
+      - { text: 'La emisora se lo repite.', why: 'La emisora no guarda nada. Lo que no se oye en el momento se pierde.' }
+      - { text: 'Se aloja siempre en el mismo edificio.', why: 'Son las Sticky Sessions. No sirven para recuperar un aviso perdido.' }
+
+ordenacion-y-relojes:
+  title: 'Dos relojes en la pared'
+  story: 'Dos personas apuntan los mensajes de un grupo, cada una con la hora de su reloj. Uno va adelantado. La pregunta «¿vamos al cine?» queda apuntada con una hora posterior a la respuesta «¡claro que sí!». Al ordenar las notas por hora, alguien contesta antes de que le pregunten.'
+  pairs:
+    - { icon: clock, life: 'El reloj de cada persona', system: 'El reloj de cada backend' }
+    - { icon: note, life: 'Las notas con hora', system: 'Los mensajes con timestamp' }
+    - { icon: people, life: 'El grupo', system: 'La conversación' }
+  fix: 'Se deja de mirar el reloj y se pone una máquina de turnos, como en la carnicería. Cada nota coge el siguiente número al llegar, y las notas se leen por número.'
+  system: 'La máquina es la única autoridad de orden, y el turno, el número de secuencia de la conversación. Puede darlo PostgreSQL en la misma transacción que guarda el mensaje.'
+  limit: 'El turno dice quién llegó antes a la máquina. No dice quién escribió antes ni asegura por sí solo que una respuesta vaya detrás de su pregunta.'
+  check:
+    question: 'Pones en hora los dos relojes cada mañana. ¿Basta para ordenar bien las notas?'
+    options:
+      - { text: 'Sí, ya marcan lo mismo.', why: 'Se parecen mucho, pero vuelven a separarse un poco. Dos notas muy seguidas pueden salir al revés.' }
+      - { text: 'Sí, si se espera un rato antes de ordenarlas.', why: 'Esperar no cambia la hora que ya está escrita en cada nota.' }
+      - { text: 'No del todo; el turno sigue siendo más seguro.', right: true, why: 'Poner los relojes en hora es lo que hace NTP: reduce la diferencia y no la elimina.' }
+
+monolitos-y-ddd:
+  title: 'Un piso, habitaciones o casas separadas'
+  story: 'Un grupo de amigos busca dónde vivir y trabajar. Pueden compartir una sala enorme sin paredes, un piso con habitaciones o una casa para cada uno. En la sala todo es fácil al principio, hasta que las cosas de unos y otros se mezclan. Con casas separadas nadie molesta, pero hay varias facturas y para hablar toca llamar.'
+  pairs:
+    - { icon: house, life: 'La sala sin paredes', system: 'Monolito' }
+    - { icon: door, life: 'El piso con habitaciones', system: 'Monolito modular' }
+    - { icon: houses, life: 'Una casa para cada uno', system: 'Microservicios' }
+  fix: 'Para empezar suele bastar el piso con habitaciones: hay un solo contrato y cada uno tiene su espacio. Si alguien necesita más sitio, se muda y se lleva una habitación que ya estaba ordenada. Cada habitación se dedica a una cosa, y «mesa» puede significar algo distinto en la cocina y en el despacho.'
+  system: 'Ese es el monolito modular: un despliegue y módulos con límites, que se pueden extraer más adelante. En DDD, el espacio donde una palabra mantiene su significado es un Bounded Context.'
+  limit: 'Una pared se ve y no se cruza sin querer. En el código, un módulo puede saltarse el límite de otro con una línea, y mantenerlo exige disciplina.'
+  check:
+    question: 'Montas una tienda pequeña con dos personas. ¿Qué se parece más a empezar por un monolito modular?'
+    options:
+      - { text: 'Tres locales, uno para cada tarea.', why: 'Pagas tres alquileres y paseas entre ellos antes de necesitarlo.' }
+      - { text: 'Un local con zonas de venta, almacén y caja.', right: true, why: 'Hay un solo local que mantener y cada cosa tiene su sitio. Si el almacén crece, se puede llevar fuera.' }
+      - { text: 'Un local con todo amontonado.', why: 'Es sencillo al principio, pero separar algo después cuesta mucho más.' }
+
+redes:
+  title: 'La recepción de un edificio de oficinas'
+  story: 'Llegas a un edificio con cientos de despachos. No conoces los pasillos ni falta que hace: preguntas en recepción y te mandan a un despacho libre. La gente de dentro, cuando necesita algo de la calle, también se lo pide a alguien que sale por ella.'
+  pairs:
+    - { icon: door, life: 'La recepción que recibe visitas', system: 'Reverse Proxy' }
+    - { icon: bag, life: 'Quien sale a por recados', system: 'Forward Proxy' }
+    - { icon: houses, life: 'Los despachos', system: 'Los servidores' }
+  fix: 'Hay dos formas de repartir visitas. Una recepción rápida mira solo a qué puerta vienes y te manda a un despacho. Otra te pregunta a qué vienes y elige mejor, aunque tarda algo más. Para repartir puede ir por turnos, dar más visitas a los despachos grandes o elegir el que tenga menos gente esperando.'
+  system: 'La rápida es un balanceador L4, que decide por IP y puerto. La que pregunta es L7, que entiende HTTP y mira la URL o las cabeceras. Los repartos son Round Robin, Weighted Round Robin y Least Connections.'
+  limit: 'A una persona de recepción se la ve. El cliente no suele notar que hay un proxy: para él, está hablando con el servidor.'
+  check:
+    question: 'Quieres que las visitas de facturación vayan a unos despachos y las de soporte, a otros. ¿Qué recepción necesitas?'
+    options:
+      - { text: 'La que solo mira a qué puerta vienen.', why: 'Si todas entran por la misma puerta, no puede distinguirlas. Es lo que le pasa a L4 con la URL.' }
+      - { text: 'Ninguna; que prueben despachos.', why: 'Cada visita tendría que conocer el edificio por dentro, que es lo que la recepción evita.' }
+      - { text: 'La que pregunta a qué vienen.', right: true, why: 'Hay que entender el contenido de la visita. Es el balanceo L7.' }
+
+apis:
+  title: 'Tres formas de pedir en un restaurante'
+  story: 'En un sitio pides platos de la carta tal como vienen. En otro rellenas una hoja con los ingredientes exactos que quieres. Y en la cocina, los cocineros se hablan con palabras cortas que solo entienden ellos y que van más rápido.'
+  pairs:
+    - { icon: notebook, life: 'La carta', system: 'REST: recursos ya definidos' }
+    - { icon: note, life: 'La hoja de ingredientes', system: 'GraphQL: eliges los campos' }
+    - { icon: pot, life: 'El idioma de la cocina', system: 'gRPC: servicios internos' }
+  fix: 'La carta sirve para casi todo el mundo y es un buen comienzo. La hoja compensa cuando cada mesa quiere combinaciones muy distintas. Para seguir leyendo una carta larguísima, es mejor dejar un marcapáginas que contar desde la primera hoja cada vez.'
+  system: 'El marcapáginas es la paginación por cursor: sigue a partir de la última clave. Contar desde el principio es el offset, que se vuelve costoso cuando hay que saltar muchas filas.'
+  limit: 'Una carta de papel no cambia mientras la lees. En una API entran y salen filas entre página y página, y si se ordena por fecha hace falta un segundo criterio para los empates.'
+  check:
+    question: 'Dejas una novela por la página 400. ¿Cómo la retomas si haces lo mismo que un cursor?'
+    options:
+      - { text: 'Abro por el marcapáginas.', right: true, why: 'Vas directamente al sitio, estés en la página 4 o en la 400.' }
+      - { text: 'Cuento 400 hojas desde el principio.', why: 'Es el offset. Cuanto más avanzada va la lectura, más cuesta retomarla.' }
+      - { text: 'La empiezo de nuevo.', why: 'Llegarías, pero releyendo todo lo anterior.' }
+
+bases-de-datos:
+  title: 'Cada cosa en su mueble'
+  story: 'En casa no guardas todo igual. Las facturas van en un archivador con separadores, las llaves en un cuenco junto a la puerta y los papeles variados en carpetas sueltas. Podrías meterlo todo en un cajón, pero encontrar algo sería un suplicio.'
+  pairs:
+    - { icon: drawer, life: 'El archivador con separadores', system: 'Relacional: PostgreSQL' }
+    - { icon: key, life: 'El cuenco de las llaves', system: 'Clave-valor: Redis' }
+    - { icon: paper, life: 'Las carpetas con papeles variados', system: 'Documental: MongoDB' }
+  fix: 'Se elige el mueble según cómo vas a buscar las cosas. Y hay movimientos que no pueden quedar a medias: si pasas 20 € del sobre de la compra al del cine, o cambian los dos sobres o ninguno, y nadie debería contarlos mientras tienes el billete en la mano.'
+  system: 'Elegir según cómo buscas es elegir por patrón de acceso. Que cambien los dos sobres o ninguno es la atomicidad. Que nadie cuente a mitad es el aislamiento. Son dos de las cuatro garantías de ACID.'
+  limit: 'En casa, dos personas rara vez abren el mismo sobre a la vez. En una base de datos pasa continuamente, y según el nivel de aislamiento pueden verse cosas raras.'
+  check:
+    question: 'Estás pasando 20 € al sobre del cine. Alguien lo cuenta con el billete ya dentro, pero anulas el cambio y lo sacas. ¿Qué ha ocurrido?'
+    options:
+      - { text: 'Ha contado bien y puede fiarse de esa cifra.', why: 'El billete estaba dentro, pero el cambio seguía a medias y se anuló.' }
+      - { text: 'Ha contado un cambio que no llegó a confirmarse.', right: true, why: 'Es un Dirty Read: se leen datos de una operación que todavía se puede deshacer.' }
+      - { text: 'Se ha perdido un billete.', why: 'El billete lo tienes tú. Lo que está mal es la cuenta de la otra persona.' }
+
+consenso:
+  title: 'Quién manda en la excursión'
+  story: 'Cinco amigos van de excursión y necesitan que una persona decida la ruta, para no acabar cada uno por su lado. En un cruce con niebla el grupo se separa: tres por un camino y dos por otro. Si cada parte nombra un guía, habrá dos rutas distintas.'
+  pairs:
+    - { icon: person, life: 'Quien guía', system: 'El líder, la única autoridad de escritura' }
+    - { icon: people, life: 'Los cinco amigos', system: 'Los nodos del clúster' }
+    - { icon: houses, life: 'Dos grupos con dos guías', system: 'Split Brain' }
+  fix: 'Antes de salir acuerdan que un guía solo vale si lo apoyan al menos tres de los cinco. El grupo de tres puede elegir guía y seguir. El de dos sabe que no llega y espera. No puede haber dos grupos de tres.'
+  system: 'Esos tres votos son el quorum. Con cinco nodos hacen falta tres y se soportan dos caídas. Algoritmos como Raft se encargan de votar y ponerse de acuerdo.'
+  limit: 'Un guía sustituido se entera al reencontrarse. Un líder antiguo puede seguir escribiendo sin saber que lo han relevado, y por eso se usan leases, que caducan, y fencing tokens.'
+  check:
+    question: 'Sois cuatro y os separáis en dos parejas. ¿Quién puede elegir guía?'
+    options:
+      - { text: 'Ninguna de las dos.', right: true, why: 'La mayoría de cuatro son tres. Por eso se suelen usar números impares: cuatro nodos soportan las mismas caídas que tres.' }
+      - { text: 'Las dos parejas.', why: 'Habría dos guías a la vez, que es lo que se quiere evitar.' }
+      - { text: 'La que lo diga primero.', why: 'La otra pareja no la oye y puede hacer lo mismo.' }
+
+seguridad:
+  title: 'Entrar en un hotel'
+  story: 'En un hotel no basta con una puerta principal fuerte. Hay alguien en la entrada, enseñas el carné al registrarte, tu tarjeta abre solo tu habitación y dentro hay una caja fuerte. Si una de esas barreras falla, quedan las demás.'
+  pairs:
+    - { icon: card, life: 'Enseñar el carné', system: 'Autenticación: quién eres' }
+    - { icon: key, life: 'La tarjeta de tu habitación', system: 'Autorización: qué puedes abrir' }
+    - { icon: door, life: 'El control de la entrada', system: 'El perímetro: WAF y control de tráfico' }
+  fix: 'Quien limpia tiene una tarjeta para su planta y no para la caja. Y para que nadie acapare la piscina, cada habitación recibe unas fichas que se reponen poco a poco: puedes gastar varias seguidas, pero después toca esperar.'
+  system: 'Dar solo el acceso necesario es Least Privilege. Las fichas son el Token Bucket, una forma de Rate Limiting que admite ráfagas sin dejar pasar todo.'
+  limit: 'En un hotel, a quien ya está dentro se le suele dar por bueno. Con Zero Trust, estar en la red interna no basta para que un servicio se fíe de otro.'
+  check:
+    question: 'Alguien enseña un carné auténtico y pide entrar en una habitación que no es la suya. ¿Qué lo impide?'
+    options:
+      - { text: 'La autenticación.', why: 'Ya la ha pasado: es quien dice ser.' }
+      - { text: 'El límite de fichas.', why: 'Controla cuántas veces pide algo, no si tiene derecho a ello.' }
+      - { text: 'La autorización.', right: true, why: 'Se sabe quién es y también que esa habitación no le corresponde. Son dos preguntas distintas.' }
+
+almacenamiento:
+  title: 'El guardamuebles'
+  story: 'Quieres guardar un sofá en un guardamuebles. Podrías llevarlo primero a la oficina, dejar que lo metan por la puerta y que ellos lo carguen otra vez hasta el almacén. La oficina estaría siempre llena de sofás de paso.'
+  pairs:
+    - { icon: sofa, life: 'El sofá', system: 'El archivo' }
+    - { icon: shop, life: 'La oficina', system: 'El backend' }
+    - { icon: box, life: 'El almacén', system: 'Object Storage' }
+  fix: 'En la oficina te dan un pase que sirve para un hueco concreto y caduca esa tarde. Con él llevas el sofá directamente al almacén. La oficina solo anota de quién es, dónde está y quién puede recogerlo.'
+  system: 'El pase es la URL firmada. El archivo va directo al almacenamiento, y la base de datos guarda solo los metadatos y los permisos.'
+  limit: 'En un guardamuebles se ve que lo que entra es un sofá. Con una subida directa, el backend no ha visto el archivo, así que hay que validarlo después.'
+  check:
+    question: 'El pase del guardamuebles no caduca nunca y vale para cualquier hueco. ¿Qué problema hay?'
+    options:
+      - { text: 'Ninguno, es más cómodo.', why: 'También lo es para quien se lo encuentre en la calle.' }
+      - { text: 'Quien lo consiga puede entrar cuando quiera y donde quiera.', right: true, why: 'Por eso la URL firmada se limita a un archivo y a un tiempo corto.' }
+      - { text: 'El sofá tarda más en llegar.', why: 'El camino es el mismo. Lo que cambia es quién puede usarlo.' }
+
+disaster-recovery:
+  title: 'Se inunda el estudio'
+  story: 'Trabajas en un estudio lleno de dibujos. Una noche se inunda. Dos preguntas deciden cuánto duele: cuánto trabajo aceptas perder como máximo y en cuánto tiempo tienes que estar dibujando otra vez. Conviene responderlas antes de la inundación.'
+  pairs:
+    - { icon: paper, life: 'El trabajo que aceptas perder como máximo', system: 'RPO' }
+    - { icon: clock, life: 'El plazo para volver a dibujar', system: 'RTO' }
+    - { icon: house, life: 'Un segundo estudio', system: 'Otro entorno: activo o en espera' }
+  fix: 'Puedes tener otro estudio funcionando a la vez, o uno cerrado al que mudarte si pasa algo. Además, guardas copias fechadas en otro sitio. Y cada cierto tiempo pruebas a trabajar con ellas, para saber que sirven.'
+  system: 'Dos estudios en marcha son Active-Active; uno en espera, Active-Passive. Las copias fechadas son los backups, y ensayar es probar la restauración y el failover.'
+  limit: 'Si tachas un dibujo, el otro estudio no se entera. Una réplica sí copia tus errores: si borras una tabla, puede borrarse también allí. Por eso una réplica no es un backup.'
+  check:
+    question: 'Tu móvil sincroniza las fotos con la tableta. Borras un álbum por error y desaparece de los dos. ¿Qué te habría salvado?'
+    options:
+      - { text: 'Sincronizar con un tercer aparato.', why: 'El borrado habría llegado también allí. Es otra réplica.' }
+      - { text: 'Sincronizar más rápido.', why: 'El borrado se habría copiado todavía antes.' }
+      - { text: 'Una copia de la semana pasada.', right: true, why: 'Es anterior al error y no cambia cuando borras algo. Eso es un backup.' }
+
+cloud-y-contenedores:
+  title: 'Cuatro formas de comer pizza'
+  story: 'Puedes hacer la pizza en casa desde la harina, alquilar una cocina equipada, encargarla para que te la traigan o pedir una porción en un puesto. Cuanto menos haces tú, menos decides, pero también hay menos que limpiar.'
+  pairs:
+    - { icon: house, life: 'Hacerla en casa', system: 'VM: sistema, runtime y aplicación' }
+    - { icon: pot, life: 'La cocina alquilada', system: 'Kubernetes: orquestas tú' }
+    - { icon: box, life: 'Pizza a domicilio', system: 'Contenedores gestionados: Cloud Run' }
+    - { icon: plate, life: 'Una porción', system: 'FaaS: una función ante un evento' }
+  fix: 'Para cenar un martes, lo normal es pedirla. Alquilar una cocina entera compensa si necesitas controlar el horno y tienes quien la lleve. Y si vas a repetir una receta, la escribes con cantidades: cualquiera puede revisarla y hacer otra igual.'
+  system: 'Para proyectos personales, Cloud Run o App Engine suelen dar menos trabajo que Kubernetes. La receta escrita es la Infrastructure as Code, con herramientas como Terraform.'
+  limit: 'Aunque la pizza venga hecha, sigues eligiendo qué pides y a quién dejas entrar. En cualquier nivel, tu código, tus datos y tus permisos son cosa tuya.'
+  check:
+    question: 'Montas la infraestructura a mano y dentro de un mes necesitas otra igual. ¿Qué te habría ayudado?'
+    options:
+      - { text: 'Haber escrito la receta y usarla para montarla.', right: true, why: 'Es Infrastructure as Code: se versiona, se revisa y se repite.' }
+      - { text: 'Tener buena memoria.', why: 'Algún paso se olvida, y nadie más puede repetirlo ni revisarlo.' }
+      - { text: 'Una cocina más grande.', why: 'Más capacidad no ayuda a recordar cómo estaba montada.' }
+
+datos-y-analitica:
+  title: 'La caja y la contabilidad'
+  story: 'En una tienda, la caja cobra deprisa, compra a compra. A fin de mes alguien quiere saber qué se vendió más cada martes. Si se pone a repasar todos los tiques en la propia caja, nadie puede pagar mientras tanto.'
+  pairs:
+    - { icon: register, life: 'La caja', system: 'OLTP: pedidos y pagos' }
+    - { icon: notebook, life: 'La contabilidad', system: 'OLAP: informes y tendencias' }
+    - { icon: ticket, life: 'Llevar los tiques de una a otra', system: 'El Data Pipeline' }
+  fix: 'Los tiques se copian a otra mesa y allí se hacen las cuentas. Se pueden ordenar antes de archivarlos, o archivarlos tal cual y ordenarlos cuando haga falta. Y pueden llevarse una vez al día o según salen de la caja.'
+  system: 'Ordenar antes de archivar es ETL; después, ELT. Una vez al día es batch; según salen, streaming. La mesa preparada para las cuentas es el Data Warehouse.'
+  limit: 'Una tienda tiene unos pocos tiques. Con muchos datos, además de cambiar de mesa, se guardan de otra forma, pensada para sumar columnas enteras.'
+  check:
+    question: 'Quieres detectar una tarjeta robada mientras se usa. ¿Cada cuánto llevas los tiques?'
+    options:
+      - { text: 'Una vez al día, por la noche.', why: 'Te enterarías horas después de la compra. El batch encaja mejor con el informe diario.' }
+      - { text: 'Según salen de la caja.', right: true, why: 'Es streaming: menos espera para el resultado, a cambio de trabajar sin parar.' }
+      - { text: 'A fin de mes, con la contabilidad.', why: 'Sirve para ver tendencias, pero llega tarde para frenar un robo.' }
+
+capacidad-y-costes:
+  title: 'Cuántas mesas necesita un bar'
+  story: 'Vas a abrir un bar y no sabes cuántas mesas poner. Puedes adivinarlo o hacer una cuenta: cada minuto entran dos personas y cada una se queda media hora. ¿Cuánta gente hay dentro a la vez?'
+  pairs:
+    - { icon: door, life: 'Personas que entran por minuto', system: 'λ, peticiones por segundo' }
+    - { icon: clock, life: 'El rato que se quedan', system: 'W, tiempo medio de cada petición' }
+    - { icon: people, life: 'Gente dentro a la vez', system: 'L, la concurrencia' }
+  fix: 'Se multiplica: 2 por minuto × 30 minutos son 60 personas a la vez. Si se quedaran 15 minutos, serían 30, sin perder un solo cliente. Atender más rápido también ahorra mesas.'
+  system: 'Es la Ley de Little, L = λ × W. Sirve para calcular, por ejemplo, cuántas conexiones debe tener un pool. Si baja la latencia, hacen falta menos.'
+  limit: 'La cuenta vale para un rato estable y habla de medias. A la hora de comer entra mucha más gente, así que hay que calcular con el pico y comprobarlo con pruebas.'
+  check:
+    question: 'Entran las mismas personas por minuto, pero el servicio se vuelve el doble de lento. ¿Qué pasa con las mesas ocupadas?'
+    options:
+      - { text: 'Son el doble.', right: true, why: 'L = λ × W: si W se duplica, L también. Así se agota un pool de conexiones sin que suba el tráfico.' }
+      - { text: 'Son las mismas, porque entra la misma gente.', why: 'Entran los mismos, pero cada uno ocupa la mesa el doble de tiempo.' }
+      - { text: 'Son la mitad.', why: 'Sería así si el servicio fuera el doble de rápido.' }
+
+patrones:
+  title: 'Una caja de herramientas'
+  story: 'Una caja de herramientas llena impresiona, pero nadie arregla un grifo usando todas. Primero se mira qué gotea y luego se busca la llave que encaja. Este catálogo se lee igual: por la columna del problema.'
+  pairs:
+    - { icon: wrench, life: 'Cada herramienta', system: 'Un patrón' }
+    - { icon: tap, life: 'El grifo que gotea', system: 'El problema que tienes' }
+    - { icon: bag, life: 'El peso de la caja', system: 'La complejidad que añade cada patrón' }
+  fix: 'Algunas herramientas se entienden con otra imagen. Reformar una casa habitación por habitación mientras vives en ella. Contratar a un intérprete para que la jerga de otra empresa no se cuele en la tuya. Tener un ayudante que se ocupa de los recados mientras trabajas. O llevar una libreta con cada ingreso y cada gasto, de la que sale el saldo sumando.'
+  system: 'La reforma por habitaciones es Strangler Fig, el intérprete es la Anti-Corruption Layer, el ayudante es Sidecar y la libreta es Event Sourcing. Las demás filas enlazan a su lección, donde tienen su propia explicación.'
+  limit: 'Una llave inglesa no estorba en el cajón. Un patrón que no hace falta sí: hay que entenderlo, mantenerlo y vigilarlo.'
+  check:
+    question: 'Tu aplicación va bien y lees que una empresa enorme usa sharding. ¿Qué haces?'
+    options:
+      - { text: 'Añadirlo, por si crezco.', why: 'Pagarías ya la complejidad de un problema que no tienes.' }
+      - { text: 'Añadirlo solo en una parte.', why: 'Sigue siendo una solución sin problema, aunque sea más pequeña.' }
+      - { text: 'Preguntarme qué problema resuelve y si lo tengo.', right: true, why: 'Es leer la tabla por el lado correcto: primero el problema y después el patrón.' }
+
+metodologia:
+  title: 'Antes de levantar una casa'
+  story: 'Nadie empieza una casa eligiendo los azulejos. Primero se pregunta quién va a vivir, cuántos son y cuánto pueden gastar. Después vienen el plano, las tuberías y la pregunta incómoda de qué pasa si se va la luz.'
+  pairs:
+    - { icon: people, life: 'Quién va a vivir y qué necesita', system: 'Requisitos y capacity planning' }
+    - { icon: paper, life: 'El plano', system: 'Datos, APIs y arquitectura de alto nivel' }
+    - { icon: tap, life: 'Las tuberías y los enchufes', system: 'El diseño detallado' }
+    - { icon: door, life: 'Cerraduras, averías y factura', system: 'Fallos, seguridad, observabilidad y coste' }
+  fix: 'El orden evita rehacer trabajo. Mover una pared en el plano cuesta un minuto; en la casa hecha, semanas. Si a mitad descubres que serán ocho en vez de tres, vuelves al principio y corriges lo que depende de ese dato.'
+  system: 'Por eso los requisitos y los números van antes que las cajas del diagrama. Elegir Kafka o Redis pertenece al diseño detallado, cuando ya sabes para qué lo quieres.'
+  limit: 'Una casa se entrega y cambia poco. Un sistema sigue cambiando, así que el último paso, la evolución, te devuelve muchas veces al primero.'
+  check:
+    question: 'Te piden diseñar un chat. ¿Cuál es tu primera pregunta?'
+    options:
+      - { text: '¿Qué base de datos uso?', why: 'Todavía no sabes qué hay que guardar, cuánto ni durante cuánto tiempo.' }
+      - { text: '¿Qué tiene que poder hacer y cuánta gente lo usará?', right: true, why: 'Son los requisitos. De ahí salen los números y casi todas las decisiones siguientes.' }
+      - { text: '¿Cuántos microservicios tendrá?', why: 'Es decidir el número de habitaciones sin saber quién va a vivir.' }
+
+equivalencias-cloud:
+  title: 'Tres supermercados'
+  story: 'Vas siempre al mismo supermercado y un día entras en otro. Hay leche, pan y detergente, pero con otra marca, en otro pasillo y con envases distintos. No tienes que aprender a hacer la compra otra vez, solo cómo se llama aquí cada cosa.'
+  pairs:
+    - { icon: shop, life: 'Cada supermercado', system: 'Google Cloud, AWS y Azure' }
+    - { icon: bag, life: 'Lo que necesitas comprar', system: 'La necesidad: la primera columna' }
+    - { icon: box, life: 'La marca de cada tienda', system: 'Cloud Storage, S3, Blob Storage' }
+  fix: 'Primero piensas qué necesitas y luego buscas el nombre local. Cuando tienes dos productos equivalentes en la mano, lees la etiqueta, porque pueden cambiar los ingredientes.'
+  system: 'La tabla se lee por filas: buscas la necesidad y ves cómo se llama en cada proveedor. La etiqueta es la documentación, donde se comparan garantías y límites.'
+  limit: 'Cambiar de supermercado cuesta un paseo. Cambiar de proveedor obliga a mover datos y adaptar código, aunque los servicios se parezcan.'
+  check:
+    question: 'Conoces Cloud Storage y ahora trabajas con AWS. ¿Qué haces?'
+    options:
+      - { text: 'Dar por hecho que S3 funciona exactamente igual.', why: 'Son equivalencias orientativas. Las garantías pueden ser distintas.' }
+      - { text: 'Aprender AWS desde cero.', why: 'La idea de guardar objetos ya la tienes. Falta el nombre y los detalles.' }
+      - { text: 'Buscar la fila de Object Storage, ver que es S3 y leer en qué se diferencia.', right: true, why: 'Aprovechas lo que ya sabes y compruebas los detalles que cambian.' }
+
+principios:
+  title: 'Hacer la maleta'
+  story: 'Para un fin de semana hay quien mete ropa para un mes, tres abrigos y un paraguas «por si acaso». Luego toca cargar con todo por las escaleras del metro. Lo difícil es saber qué dejar fuera sin echarlo de menos.'
+  pairs:
+    - { icon: bag, life: 'La maleta', system: 'El sistema que diseñas' }
+    - { icon: clock, life: 'Mirar el tiempo que va a hacer', system: 'Medir antes de optimizar' }
+    - { icon: stack, life: 'El «por si acaso»', system: 'Diseñar para una escala imaginaria' }
+  fix: 'Miras cuántos días son y qué tiempo hará, y metes lo que resuelve eso. Lo imprescindible, como la medicación, no va en la maleta que puede perderse. Y dejas algo de hueco por si vuelves con algo más.'
+  system: 'Es la lección clave: cumplir los requisitos con la menor complejidad necesaria. Lo imprescindible aparte es contar con que algo fallará, y el hueco, dejar sitio para evolucionar.'
+  limit: 'Si te falta un jersey, lo compras allí. En un sistema, algunas decisiones cuestan mucho de cambiar después, como el modelo de datos. A esas conviene dedicarles más tiempo.'
+  check:
+    question: 'Una consulta va lenta y alguien propone añadir tres componentes nuevos. ¿Qué principio va primero?'
+    options:
+      - { text: 'Medir antes de optimizar.', right: true, why: 'Sin saber por qué es lenta, los tres componentes son ropa «por si acaso».' }
+      - { text: 'Diseñar para evolucionar.', why: 'Evolucionar es poder añadirlos cuando hagan falta. Todavía no se sabe si hacen falta.' }
+      - { text: 'Escalar todo el sistema.', why: 'El cuarto principio dice lo contrario: se escala el cuello de botella.' }
