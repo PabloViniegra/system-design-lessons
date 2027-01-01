@@ -105,6 +105,12 @@ const imageAlt = cover?.alt ?? 'System Design Lessons, con las peticiones amonto
 		</script>
 	</head>
 	<body class="bg-void font-sans text-body text-ivory antialiased selection:bg-signal selection:text-on-signal">
+		<a
+			href="#contenido"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-signal focus:px-4 focus:py-2 focus:font-pixel focus:text-label focus:text-on-signal"
+		>
+			saltar al contenido
+		</a>
 		<slot />
 	</body>
 </html>

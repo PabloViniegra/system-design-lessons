@@ -2,40 +2,114 @@
 import { getCollection } from 'astro:content';
 import { getLessonIcon } from '../lib/lesson-icons';
 import { patternIcons } from '../lib/pattern-icons';
+import { normalize } from '../lib/search';
 import Pixels from './Pixels.astro';
+import SectionFilter from './SectionFilter.astro';
 
 const patterns = (await getCollection('patterns')).toSorted((a, b) => a.data.order - b.data.order);
+
+const categoryById = new Map([
+	['load-balancing', 'Tráfico y caché'],
+	['cache-aside', 'Tráfico y caché'],
+	['singleflight', 'Tráfico y caché'],
+	['rate-limiting', 'Tráfico y caché'],
+	['sharding', 'Datos y consistencia'],
+	['cqrs', 'Datos y consistencia'],
+	['event-sourcing', 'Datos y consistencia'],
+	['cdc', 'Datos y consistencia'],
+	['circuit-breaker', 'Resiliencia'],
+	['exponential-backoff', 'Resiliencia'],
+	['dead-letter-queue', 'Resiliencia'],
+	['graceful-degradation', 'Resiliencia'],
+	['transactional-outbox', 'Mensajería y coordinación'],
+	['idempotent-consumer', 'Mensajería y coordinación'],
+	['saga', 'Mensajería y coordinación'],
+	['bff', 'Arquitectura y despliegue'],
+	['strangler-fig', 'Arquitectura y despliegue'],
+	['sidecar', 'Arquitectura y despliegue'],
+	['anti-corruption-layer', 'Arquitectura y despliegue'],
+	['canary', 'Arquitectura y despliegue'],
+	['feature-flags', 'Arquitectura y despliegue'],
+	['expand-and-contract', 'Arquitectura y despliegue'],
+]);
+
+for (const { id } of patterns) {
+	if (!categoryById.has(id)) {
+		throw new Error(`Falta la categoría del patrón «${id}» en PatternCatalog.astro.`);
+	}
+}
+
+const categoryOrder = [
+	'Tráfico y caché',
+	'Datos y consistencia',
+	'Resiliencia',
+	'Mensajería y coordinación',
+	'Arquitectura y despliegue',
+];
+
+const groups = categoryOrder.flatMap((title) => {
+	const entries = patterns.filter(({ id }) => categoryById.get(id) === title);
+
+	return entries.length > 0 ? [{ title, entries }] : [];
+});
 ---
 
-<ul data-wide class="mt-16 gap-x-16 md:columns-2 xl:columns-3">
-	{
-		patterns.map(({ data: { names, problem } }) => (
-			<li class="break-inside-avoid pb-8">
-				<ul>
-					{names.map((name) => (
-						<li>
-							{'lesson' in name ? (
-								<a href={`${import.meta.env.BASE_URL}${name.lesson.id}/`} class="group flex items-start gap-4 pb-2">
-									<span class="shrink-0">
-										<Pixels rows={getLessonIcon(name.lesson.id).active} cell={5} />
-									</span>
-									<span class="pt-1 font-pixel text-label">
-										<span class="underline underline-offset-4 group-hover:bg-signal group-hover:text-on-signal">{name.label}</span>
-									</span>
-								</a>
-							) : (
-								<p class="flex items-start gap-4 pb-2">
-									<span class="shrink-0">
-										<Pixels rows={patternIcons[name.icon]} cell={5} />
-									</span>
-									<span class="pt-1 font-pixel text-label">{name.label}</span>
-								</p>
-							)}
-						</li>
-					))}
-				</ul>
-				<p class="pl-14">{problem}</p>
-			</li>
-		))
-	}
-</ul>
+<section data-wide class="mt-16" aria-label="Catálogo de patrones">
+	<SectionFilter
+		id="filtrar-patrones"
+		label="filtrar patrones"
+		placeholder="saga, caché, outbox, despliegue…"
+		sectionSelector="[data-pattern-section]"
+		entrySelector="[data-pattern-entry]"
+		singular="patrón"
+		plural="patrones"
+		emptyText="Ningún patrón coincide con esa búsqueda."
+	/>
+
+	<div class="mt-8 flex flex-col gap-16">
+		{
+			groups.map(({ title, entries }) => (
+				<div data-pattern-section>
+					<h2 class="font-pixel text-label-lg text-bone">{title}</h2>
+					<ul class="mt-8 gap-x-16 md:columns-2 xl:columns-3">
+						{entries.map(({ data: { names, problem } }) => (
+							<li
+								data-pattern-entry
+								data-search={normalize(`${title} ${names.map(({ label }) => label).join(' ')} ${problem}`)}
+								class="break-inside-avoid pb-8"
+							>
+								<ul>
+									{names.map((name) => (
+										<li>
+											{'lesson' in name ? (
+												<a href={`${import.meta.env.BASE_URL}${name.lesson.id}/`} class="group flex items-start gap-4 pb-2">
+													<span class="shrink-0">
+														<Pixels rows={getLessonIcon(name.lesson.id).active} cell={5} />
+													</span>
+													<span class="pt-1 font-pixel text-label">
+														<span class="underline underline-offset-4 group-hover:bg-signal group-hover:text-on-signal">{name.label}</span>
+													</span>
+												</a>
+											) : (
+												<p class="flex items-start gap-4 pb-2">
+													<span class="shrink-0">
+														<Pixels rows={patternIcons[name.icon]} cell={5} />
+													</span>
+													<span class="pt-1">
+														<span class="block font-pixel text-label">{name.label}</span>
+														<span class="block text-code text-ash">sin lección propia</span>
+													</span>
+												</p>
+											)}
+										</li>
+									))}
+								</ul>
+								<p class="pl-14">{problem}</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+	</div>
+</section>

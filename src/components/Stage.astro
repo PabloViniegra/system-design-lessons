@@ -35,7 +35,7 @@ const views: { id: StageView; name: string; visibility: string; caption: string 
 		{
 			views.map(({ id, name, caption, visibility }) => (
 				<div class:list={['flex min-w-0 flex-col in-data-review:[grid-area:1/1]', visibility]}>
-					<div class="grid min-h-[max(64svh,30rem)] grow overflow-clip *:min-w-0">
+					<div class="grid min-h-[max(50svh,22rem)] grow overflow-clip *:min-w-0">
 						<StageDrawing id={lessonId} view={id} />
 					</div>
 					<p class="mt-8 max-w-reading pr-6 text-lead">
@@ -51,7 +51,7 @@ const views: { id: StageView; name: string; visibility: string; caption: string 
 			<h2 id="escena" class="font-pixel text-label-lg">{title}</h2>
 			<p class="mt-2 text-bone">{legend}</p>
 			<div class="mt-2 flex flex-wrap gap-x-8 gap-y-4">
-				<button type="button" data-replay hidden class="tap-area cursor-pointer text-ash hover:text-ivory motion-reduce:hidden">
+				<button type="button" data-replay hidden class="tap-area cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory motion-reduce:hidden">
 					reproducir<span class="sr-only">: {title}</span>
 				</button>
 				<DriftToggle />

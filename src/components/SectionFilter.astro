@@ -1,0 +1,89 @@
+---
+interface Props {
+	id: string;
+	label: string;
+	placeholder: string;
+	sectionSelector: string;
+	entrySelector: string;
+	singular: string;
+	plural: string;
+	emptyText: string;
+	class?: string;
+}
+
+const { id, label, placeholder, sectionSelector, entrySelector, singular, plural, emptyText, class: className } = Astro.props;
+---
+
+<search
+	data-section-filter
+	data-section-selector={sectionSelector}
+	data-entry-selector={entrySelector}
+	data-singular={singular}
+	data-plural={plural}
+	data-empty-text={emptyText}
+	class:list={['hidden max-w-reading in-data-review:block', className]}
+>
+	<label for={id} class="font-pixel text-label">{label}</label>
+	<input
+		id={id}
+		type="search"
+		autocomplete="off"
+		spellcheck="false"
+		placeholder={placeholder}
+		class="mt-2 block w-full appearance-none border-b-8 border-dust-mid bg-transparent py-2 caret-signal placeholder:text-ash"
+	/>
+	<p role="status" class="mt-2 min-h-8 text-bone" data-section-filter-status></p>
+</search>
+
+<script>
+	import { hasWord, normalize } from '../lib/search';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-section-filter]')) {
+		const input = root.querySelector<HTMLInputElement>('input');
+		const status = root.querySelector<HTMLElement>('[data-section-filter-status]');
+		const { sectionSelector, entrySelector, singular, plural, emptyText } = root.dataset;
+
+		if (!input || !status || !sectionSelector || !entrySelector) {
+			continue;
+		}
+
+		const sections = Array.from(document.querySelectorAll<HTMLElement>(sectionSelector), (section) => ({
+			section,
+			entries: [...section.querySelectorAll<HTMLElement>(entrySelector)],
+		}));
+
+		const update = () => {
+			const words = normalize(input.value).split(' ').filter(Boolean);
+			let total = 0;
+
+			for (const { section, entries } of sections) {
+				let visible = 0;
+
+				for (const entry of entries) {
+					const matches = words.every((word) => hasWord(entry.dataset.search ?? '', word));
+
+					entry.hidden = !matches;
+
+					if (matches) {
+						visible += 1;
+					}
+				}
+
+				section.hidden = visible === 0;
+				total += visible;
+			}
+
+			if (words.length === 0) {
+				status.textContent = '';
+			} else if (total === 0) {
+				status.textContent = emptyText ?? '';
+			} else {
+				status.textContent = total === 1 ? `1 ${singular}` : `${total} ${plural}`;
+			}
+		};
+
+		input.addEventListener('input', update);
+		window.addEventListener('pageshow', update);
+		update();
+	}
+</script>

@@ -12,6 +12,7 @@ import PatternCatalog from '../components/PatternCatalog.astro';
 import Prose from '../components/Prose.astro';
 import ReadingLine from '../components/ReadingLine.astro';
 import Stage from '../components/Stage.astro';
+import TableFilter from '../components/TableFilter.astro';
 import TechnologyList from '../components/TechnologyList.astro';
 import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -51,7 +52,7 @@ if (!everyday) {
 
 <BaseLayout title={`${title} · System Design Lessons`} description={summary} cover={{ id: lesson.id, alt: incident ? `${title}. ${incident.data.problem}` : title }}>
 	<ReadingLine still={Boolean(incident)} />
-	<main class="overflow-x-clip px-6 py-16 md:px-16" data-page={lesson.id}>
+	<main id="contenido" class="overflow-x-clip py-16 pr-6 pl-8 md:px-16" data-page={lesson.id}>
 		<div class:list={['grid gap-x-16 gap-y-8', !incident && 'xl:grid-cols-2']}>
 			<div>
 				<h1 id="titulo" data-morph="title" class="w-fit font-pixel text-title lowercase">{title}</h1>
@@ -87,6 +88,7 @@ if (!everyday) {
 		{incident && <div class:list={[solution]}><Crossing id={lesson.id} trail={incident.data.trail} /></div>}
 
 		{lesson.id === 'patrones' && <PatternCatalog />}
+		{lesson.id === 'equivalencias-cloud' && <TableFilter label="filtrar servicios" placeholder="sql, pub/sub, s3, redis, aks…" />}
 
 		{
 			lesson.body && (

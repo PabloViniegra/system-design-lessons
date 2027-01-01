@@ -1,23 +1,38 @@
 ---
+import IndexSection from '../components/IndexSection.astro';
+import SectionFilter from '../components/SectionFilter.astro';
 import TechIcon from '../components/TechIcon.astro';
 import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
-import { technologies, technologyIds } from '../lib/technologies';
+import { normalize } from '../lib/search';
+import { technologies, technologyCategories, technologyIds, technologyMeta } from '../lib/technologies';
 
 const parts = await getParts();
 const lessons = parts.flatMap((part) => part.lessons);
+
+const groups = technologyCategories.map((category) => ({
+	...category,
+	items: technologyIds
+		.filter((id) => technologyMeta[id].category === category.id)
+		.map((id) => ({
+			id,
+			name: technologies[id].name,
+			role: technologyMeta[id].role,
+			lessons: lessons.filter((lesson) => lesson.data.technologies.includes(id)),
+		})),
+}));
 ---
 
 <BaseLayout
 	title="Tecnologías · System Design Lessons"
 	description="PostgreSQL, Redis, Kafka, Kubernetes y otras tecnologías, con las lecciones de diseño de sistemas en las que aparece cada una."
 >
-	<main class="overflow-x-clip px-6 py-16 md:px-16">
+	<main id="contenido" class="overflow-x-clip px-6 py-16 md:px-16">
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<h1 class="font-pixel text-title lowercase">Tecnologías</h1>
 			<div>
-				<p class="max-w-reading">En qué lecciones aparece cada tecnología.</p>
+				<p class="max-w-reading">En qué lecciones aparece cada tecnología y qué papel cumple.</p>
 				<p class="mt-4">
 					<TextLink href={`${import.meta.env.BASE_URL}#tecnologias`}>
 						volver al índice
@@ -25,32 +40,50 @@ const lessons = parts.flatMap((part) => part.lessons);
 				</p>
 			</div>
 		</div>
-		<ul class="mt-16 gap-x-16 md:columns-2 xl:columns-3">
-			{
-				technologyIds.map((id) => (
-					<li id={id} class="group flex scroll-mt-8 break-inside-avoid gap-4 pb-8">
-						<TechIcon id={id} cell={4} />
-						<div class="min-w-0">
-							<h2 class="font-pixel text-label group-target:text-signal">{technologies[id].name}</h2>
-							<ul class="mt-2 text-bone">
-								{lessons.map(
-									(lesson) =>
-										lesson.data.technologies.includes(id) && (
+		<SectionFilter
+			id="filtrar-tecnologias"
+			label="filtrar tecnologías"
+			placeholder="redis, kafka, sql, kubernetes…"
+			sectionSelector="[data-tech-section]"
+			entrySelector="[data-tech-entry]"
+			singular="tecnología"
+			plural="tecnologías"
+			emptyText="Ninguna tecnología coincide con esa búsqueda."
+			class="mt-16"
+		/>
+		{
+			groups.map(({ id: categoryId, title, items }) => (
+				<IndexSection id={`cat-${categoryId}`} title={title} region={false} data-tech-section>
+					<ul class="gap-x-16 md:columns-2">
+						{items.map(({ id, name, role, lessons: techLessons }) => (
+							<li
+								id={id}
+								data-tech-entry
+								data-search={normalize(`${name} ${role} ${title} ${techLessons.map((l) => l.data.title).join(' ')}`)}
+								class="group flex scroll-mt-8 break-inside-avoid gap-4 pb-8"
+							>
+								<TechIcon id={id} cell={4} />
+								<div class="min-w-0">
+									<h3 class="font-pixel text-label group-target:text-signal">{name}</h3>
+									<p class="mt-1 text-bone">{role}</p>
+									<ul class="mt-2 flex flex-col gap-1 text-bone">
+										{techLessons.map((lesson) => (
 											<li class="pl-4 -indent-4">
 												<a
 													href={`${import.meta.env.BASE_URL}${lesson.id}/`}
-													class="hover:bg-signal hover:text-on-signal"
+													class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
 												>
 													{lesson.data.title}
 												</a>
 											</li>
-										),
-								)}
-							</ul>
-						</div>
-					</li>
-				))
-			}
-		</ul>
+										))}
+									</ul>
+								</div>
+							</li>
+						))}
+					</ul>
+				</IndexSection>
+			))
+		}
 	</main>
 </BaseLayout>

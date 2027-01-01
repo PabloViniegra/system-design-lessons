@@ -26,7 +26,7 @@ const layers = [
 <div aria-hidden="true" class="relative my-16 -mr-6 flex h-16 items-center md:my-24 md:-mr-16 print:hidden">
 	{
 		layers.map(({ class: className, patternId }) => (
-			<svg width="100%" height={height} class:list={['absolute', className]} shape-rendering="crispEdges">
+			<svg aria-hidden="true" width="100%" height={height} class:list={['absolute', className]} shape-rendering="crispEdges">
 				<defs>
 					<pattern id={patternId} width={width} height={height} patternUnits="userSpaceOnUse">
 						<path d={cells} />

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import IndexSection from '../components/IndexSection.astro';
+import SectionFilter from '../components/SectionFilter.astro';
 import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
@@ -29,7 +30,7 @@ const letters = [
 	title="Glosario · System Design Lessons"
 	description={`${concepts.length} conceptos de diseño de sistemas, con su definición y las lecciones que los tienen entre sus conceptos clave.`}
 >
-	<main class="overflow-x-clip px-6 py-16 md:px-16">
+	<main id="contenido" class="overflow-x-clip px-6 py-16 md:px-16">
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<h1 class="font-pixel text-title lowercase">Glosario</h1>
 			<div>
@@ -41,8 +42,19 @@ const letters = [
 				</p>
 			</div>
 		</div>
-		<nav id="letras" aria-label="Letras" class="mt-16 scroll-mt-8">
-			<ul class="flex flex-wrap gap-x-6 gap-y-4 font-pixel text-label">
+		<SectionFilter
+			id="filtrar-glosario"
+			label="filtrar conceptos"
+			placeholder="cache, idempotencia, quorum…"
+			sectionSelector="[data-glossary-section]"
+			entrySelector="[data-glossary-entry]"
+			singular="concepto"
+			plural="conceptos"
+			emptyText="Ningún concepto coincide con esa búsqueda."
+			class="mt-16"
+		/>
+		<nav id="letras" aria-label="Letras" class="sticky top-0 z-10 mt-8 scroll-mt-8 bg-void py-4">
+			<ul class="flex flex-wrap gap-x-6 gap-y-2 font-pixel text-label">
 				{
 					letters.map(({ letter, id }) => (
 						<li>
@@ -56,13 +68,18 @@ const letters = [
 		</nav>
 		{
 			letters.map(({ letter, id, entries }) => (
-				<IndexSection id={id} title={letter} region={false}>
-					<a slot="controls" href="#letras" class="tap-area text-ash underline underline-offset-4 hover:text-ivory">
+				<IndexSection id={id} title={letter} region={false} anchorClass="scroll-mt-32 md:scroll-mt-24" data-glossary-section>
+					<a slot="controls" href="#letras" class="tap-area text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory">
 						volver a las letras
 					</a>
 					<dl class="gap-x-16 md:columns-2">
 						{entries.map((concept) => (
-							<div id={concept.id} class="group scroll-mt-8 break-inside-avoid pb-8">
+							<div
+								id={concept.id}
+								data-glossary-entry
+								data-search={normalize(`${concept.term} ${concept.definition} ${concept.lessons.map((l) => l.data.title).join(' ')}`)}
+								class="group scroll-mt-32 break-inside-avoid pb-8 md:scroll-mt-24"
+							>
 								<dt class="font-pixel text-label group-target:text-signal">
 									<dfn class="not-italic">{concept.term}</dfn>
 								</dt>

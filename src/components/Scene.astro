@@ -17,14 +17,22 @@ const { title, legend, caption, simulation, timed } = Astro.props;
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
-		<div class="mt-2 flex flex-wrap gap-x-8 gap-y-4">
+		<div class="mt-2 flex flex-wrap items-baseline gap-x-8 gap-y-4">
 			<button
 				type="button"
 				data-play
-				class="tap-area invisible hidden cursor-pointer text-ash hover:text-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
+				class="tap-area invisible hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
 			>
 				reproducir<span class="sr-only">: {title}</span>
 			</button>
+			<button
+				type="button"
+				data-step-next
+				class="tap-area invisible hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block"
+			>
+				paso a paso<span class="sr-only">: {title}</span>
+			</button>
+			<span data-step-status role="status" class="hidden text-bone data-active:inline"></span>
 			<DriftToggle />
 		</div>
 	</div>

@@ -1,0 +1,65 @@
+---
+interface Props {
+	label: string;
+	placeholder: string;
+	tableSelector?: string;
+}
+
+const { label, placeholder, tableSelector = '[data-prose] table' } = Astro.props;
+---
+
+<search data-table-filter={tableSelector} class="mt-16 hidden max-w-reading in-data-review:block">
+	<label for="filtrar-tabla" class="font-pixel text-label">{label}</label>
+	<input
+		id="filtrar-tabla"
+		type="search"
+		autocomplete="off"
+		spellcheck="false"
+		placeholder={placeholder}
+		class="mt-2 block w-full appearance-none border-b-8 border-dust-mid bg-transparent py-2 caret-signal placeholder:text-ash"
+	/>
+	<p role="status" class="mt-2 min-h-8 text-bone" data-table-status></p>
+</search>
+
+<script>
+	import { hasWord, normalize } from '../lib/search';
+
+	const root = document.querySelector<HTMLElement>('[data-table-filter]');
+	const input = root?.querySelector<HTMLInputElement>('#filtrar-tabla');
+	const status = root?.querySelector<HTMLElement>('[data-table-status]');
+	const table = root?.dataset.tableFilter ? document.querySelector<HTMLTableElement>(root.dataset.tableFilter) : null;
+
+	if (input && status && table) {
+		const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((row) => ({
+			row,
+			text: normalize(row.textContent ?? ''),
+		}));
+
+		const update = () => {
+			const words = normalize(input.value).split(' ').filter(Boolean);
+			let total = 0;
+
+			for (const { row, text } of rows) {
+				const matches = words.every((word) => hasWord(text, word));
+
+				row.hidden = !matches;
+
+				if (matches) {
+					total += 1;
+				}
+			}
+
+			if (words.length === 0) {
+				status.textContent = '';
+			} else if (total === 0) {
+				status.textContent = 'Ningún servicio coincide con esa búsqueda.';
+			} else {
+				status.textContent = total === 1 ? '1 equivalencia' : `${total} equivalencias`;
+			}
+		};
+
+		input.addEventListener('input', update);
+		window.addEventListener('pageshow', update);
+		update();
+	}
+</script>

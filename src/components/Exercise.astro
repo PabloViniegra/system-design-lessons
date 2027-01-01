@@ -79,7 +79,7 @@ if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main &&
 			aria-expanded="false"
 			class="tap-area mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-[review=on]:block in-data-[review=revealed]:block"
 		>
-			<span class="in-data-[review=revealed]:hidden">ver</span><span class="hidden in-data-[review=revealed]:inline">ocultar</span> la solución
+			<span class="in-data-[review=revealed]:hidden">ver la solución</span>{' '}<span class="hidden in-data-[review=revealed]:inline">ocultar la solución</span>
 		</button>
 	</fieldset>
 </section>
@@ -99,10 +99,13 @@ if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main &&
 
 		setReview('revealed');
 
-		// El veredicto sale en las opciones, por encima del botón, y la escena de antes del enunciado cambia.
-		document.querySelector<HTMLElement>('[data-exercise-title]')?.focus({ preventScroll: true });
-		document.querySelector('[data-incident]')?.closest('[data-scene]')?.scrollIntoView({
+		// El veredicto sale en las opciones, por encima del botón: mantenemos la vista en el ejercicio.
+		const title = document.querySelector<HTMLElement>('[data-exercise-title]');
+
+		title?.focus({ preventScroll: true });
+		title?.scrollIntoView({
 			behavior: isCalm() ? 'instant' : 'smooth',
+			block: 'nearest',
 		});
 	});
 

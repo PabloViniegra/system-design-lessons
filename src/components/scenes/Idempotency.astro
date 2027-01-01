@@ -6,7 +6,7 @@ import Variant from '../Variant.astro';
 ---
 
 <Scene
-	title="El mismo evento, dos veces"
+	title="Detectar duplicados con event_id"
 	caption="El relay publica y cae antes de marcar el evento, así que al reiniciarse lo publica otra vez con el mismo event_id. Sin registro de procesados, salen dos correos. Con él, el consumidor reconoce el segundo y lo descarta. En el caso del correo hace falta además que el proveedor acepte una clave de idempotencia."
 >
 	<Compare>

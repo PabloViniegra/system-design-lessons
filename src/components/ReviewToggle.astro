@@ -1,9 +1,9 @@
 <button
 	type="button"
 	data-review-toggle
-	class="tap-area hidden cursor-pointer text-left text-ash hover:text-ivory in-data-review:block"
+	class="tap-area hidden cursor-pointer text-left text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory in-data-review:block"
 >
-	ocultar soluciones
+	soluciones ocultas · mostrar siempre
 </button>
 
 <script>
@@ -14,7 +14,10 @@
 
 	if (button) {
 		const showLabel = () => {
-			button.textContent = isReviewing() ? 'mostrar siempre las soluciones' : 'ocultar soluciones';
+			const reviewing = isReviewing();
+
+			button.textContent = reviewing ? 'soluciones ocultas · mostrar siempre' : 'soluciones visibles · ocultar';
+			button.setAttribute('aria-pressed', String(!reviewing));
 		};
 
 		const sync = () => {

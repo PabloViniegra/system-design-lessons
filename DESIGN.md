@@ -117,7 +117,7 @@ Neutros cálidos sobre negro y una única señal. La paleta por defecto de Tailw
 - **Vacío (`void`):** fondo de toda la página.
 - **Marfil (`ivory`):** títulos, texto de lectura y puntos del plano frontal.
 - **Hueso apagado (`bone`):** texto de apoyo, rótulos secundarios, y palabras clave, operadores y comentarios de código.
-- **Ceniza media (`ash`):** navegación inactiva y controles secundarios (tecla de búsqueda, movimiento, reproducir, modo de las soluciones), que van en `body`. Es el gris más oscuro admitido para texto.
+- **Ceniza media (`ash`):** navegación inactiva y etiquetas secundarias sin acción, que van en `body`. Los controles secundarios (tecla de búsqueda, movimiento, reproducir, modo de las soluciones) van en `bone` con subrayado sutil en `dust-mid` y se aclaran a `ivory` al pasar el puntero. Es el gris más oscuro admitido para texto.
 - **Polvo medio (`dust-mid`) y polvo lejano (`dust-far`):** puntos, contorno de una celda o casilla vacía, línea del buscador y pista de los controles; nunca texto.
 
 ## Typography

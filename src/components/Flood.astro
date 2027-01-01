@@ -9,7 +9,7 @@ const walls = [
 ---
 
 <figure data-scene data-simulation="flood" aria-labelledby="embudo" class="flex grow flex-col">
-	<div class="relative -mx-6 mt-2 min-h-96 grow md:-mx-16">
+	<div class="relative -mx-6 mt-2 min-h-56 grow md:-mx-16 xl:max-h-[44svh]">
 		{
 			walls.map(({ label, capacity, limit, position, side }) => (
 				<div
@@ -26,13 +26,13 @@ const walls = [
 		}
 		<canvas data-drifts aria-hidden="true" class="absolute inset-0 size-full"></canvas>
 	</div>
-	<div class="grid gap-x-16 gap-y-8 pt-8 xl:grid-cols-3">
-		<div class="xl:order-2">
+	<div class="grid gap-x-16 gap-y-8 pt-4 xl:grid-cols-3">
+		<div class="max-md:order-2"><slot /></div>
+		<div class="max-md:order-1">
 			<Range label="llegan" min={200} max={10000} step={200} value={5000} name="incoming" text="5.000 RPS" />
 			<p role="status" class="mt-2 font-pixel text-label-lg" data-text="outcome">SQL atiende 800</p>
 		</div>
-		<div class="xl:order-1"><slot /></div>
-		<figcaption class="max-w-reading xl:order-3">
+		<figcaption class="max-w-reading max-md:order-3">
 			<h2 id="embudo" class="font-pixel text-label">El tramo estrecho manda</h2>
 			<p class="mt-2">
 				El balanceador soporta 10.000 RPS y el backend 3.000, pero la base de datos se queda en 800. El
