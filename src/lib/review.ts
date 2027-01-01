@@ -13,6 +13,8 @@ export function setReview(review: Review) {
 	}
 
 	dataset.review = review;
-	document.querySelector('[data-reveal]')?.setAttribute('aria-expanded', String(review === 'revealed'));
+	document
+		.querySelector('[data-reveal]')
+		?.setAttribute('aria-expanded', String(review === 'revealed'));
 	document.dispatchEvent(new Event('reviewchange'));
 }

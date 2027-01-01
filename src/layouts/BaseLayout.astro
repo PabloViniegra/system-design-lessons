@@ -11,8 +11,15 @@ interface Props {
 
 const { title, description, cover } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
-const image = new URL(`${import.meta.env.BASE_URL}${cover ? `og/${cover.id}` : 'og'}.png`, Astro.site);
-const imageAlt = cover?.alt ?? 'System Design Lessons, con las peticiones amontonadas ante los límites del backend y de SQL';
+
+const image = new URL(
+	`${import.meta.env.BASE_URL}${cover ? `og/${cover.id}` : 'og'}.png`,
+	Astro.site,
+);
+
+const imageAlt =
+	cover?.alt ??
+	'System Design Lessons, con las peticiones amontonadas ante los límites del backend y de SQL';
 ---
 
 <!doctype html>

@@ -16,12 +16,12 @@ Los datos pasan de un lado a otro de dos formas. En ETL se extraen, se transform
 
 El batch procesa los datos cada cierto tiempo; el streaming, según llegan.
 
-| Batch | Streaming |
-| --- | --- |
-| Periódico | Continuo |
-| Mayor latencia de resultado | Menor latencia |
-| Informes diarios | Detección en tiempo real |
-| Spark y ETL | Flink, Kafka Streams, Dataflow |
+| Batch                       | Streaming                      |
+| --------------------------- | ------------------------------ |
+| Periódico                   | Continuo                       |
+| Mayor latencia de resultado | Menor latencia                 |
+| Informes diarios            | Detección en tiempo real       |
+| Spark y ETL                 | Flink, Kafka Streams, Dataflow |
 
 ## Dónde acaban los datos
 

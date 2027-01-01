@@ -11,11 +11,43 @@ const ROWS = 8;
 	legend="1 punto = 10 ms. Las duraciones son las del ejemplo; el instante en que empieza cada span es esquemático."
 	caption="La petición tarda 2.500 ms y 2.180 se van en la API externa, dentro de Payment Service: cerca del 87 %. Auth, Redis y PostgreSQL suman 120 ms. Los spans están anidados, así que no se suman entre sí."
 >
-	<Measure label="API Gateway" value="2.500 ms" rows={ROWS} segments={[{ start: 0, count: 250, plane: 'mid' }]} />
-	<Measure label="Order Service" value="2.450 ms" rows={ROWS} segments={[{ start: 2, count: 245, plane: 'mid' }]} />
+	<Measure
+		label="API Gateway"
+		value="2.500 ms"
+		rows={ROWS}
+		segments={[{ start: 0, count: 250, plane: 'mid' }]}
+	/>
+	<Measure
+		label="Order Service"
+		value="2.450 ms"
+		rows={ROWS}
+		segments={[{ start: 2, count: 245, plane: 'mid' }]}
+	/>
 	<Measure label="Auth" value="40 ms" rows={ROWS} segments={[{ start: 4, count: 4 }]} />
-	<Measure label="Redis" tech="redis" value="10 ms" rows={ROWS} segments={[{ start: 8, count: 1 }]} />
-	<Measure label="PostgreSQL" tech="postgresql" value="70 ms" rows={ROWS} segments={[{ start: 9, count: 7 }]} />
-	<Measure label="Payment Service" value="2.250 ms" rows={ROWS} segments={[{ start: 16, count: 225, plane: 'mid' }]} />
-	<Measure label="External API" value="2.180 ms" rows={ROWS} segments={[{ start: 20, count: 218, plane: 'signal' }]} />
+	<Measure
+		label="Redis"
+		tech="redis"
+		value="10 ms"
+		rows={ROWS}
+		segments={[{ start: 8, count: 1 }]}
+	/>
+	<Measure
+		label="PostgreSQL"
+		tech="postgresql"
+		value="70 ms"
+		rows={ROWS}
+		segments={[{ start: 9, count: 7 }]}
+	/>
+	<Measure
+		label="Payment Service"
+		value="2.250 ms"
+		rows={ROWS}
+		segments={[{ start: 16, count: 225, plane: 'mid' }]}
+	/>
+	<Measure
+		label="External API"
+		value="2.180 ms"
+		rows={ROWS}
+		segments={[{ start: 20, count: 218, plane: 'signal' }]}
+	/>
 </Scene>

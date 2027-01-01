@@ -18,12 +18,32 @@ const journeys: Journey[] = [
 	{
 		value: 'todo va bien',
 		steps: [
-			{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'], state: { kind: 'success', label: 'confirmada' } },
-			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Los archivos van a Cloud Storage' },
-			{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true, state: { kind: 'success', label: 'commit' } },
+			{
+				kind: 'client',
+				label: 'Vue / React',
+				tech: ['vue', 'react'],
+				state: { kind: 'success', label: 'confirmada' },
+			},
+			{
+				kind: 'service',
+				label: 'Cloud Run',
+				tech: ['cloud-run'],
+				note: 'Los archivos van a Cloud Storage',
+			},
+			{
+				kind: 'database',
+				label: 'Cloud SQL',
+				note: 'Reserva + Outbox',
+				focus: true,
+				state: { kind: 'success', label: 'commit' },
+			},
 			{ kind: 'service', label: 'relay', note: 'Lee los eventos pendientes' },
 			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'] },
-			{ kind: 'service', label: 'email worker', state: { kind: 'success', label: 'correo enviado' } },
+			{
+				kind: 'service',
+				label: 'email worker',
+				state: { kind: 'success', label: 'correo enviado' },
+			},
 		],
 		text: 'La reserva y el evento se guardan en la misma transacción, y con eso basta para confirmar la cita. El correo sale después, sin que el usuario lo espere.',
 	},
@@ -34,8 +54,19 @@ const journeys: Journey[] = [
 				{ kind: 'client', label: 'cliente A', state: { kind: 'success', label: 'confirmada' } },
 				{ kind: 'client', label: 'cliente B', state: { kind: 'failure', label: '409 Conflict' } },
 			],
-			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Cada petición, en una instancia' },
-			{ kind: 'database', label: 'Cloud SQL', note: 'UNIQUE sobre slot_id', focus: true, state: { kind: 'success', label: 'una reserva' } },
+			{
+				kind: 'service',
+				label: 'Cloud Run',
+				tech: ['cloud-run'],
+				note: 'Cada petición, en una instancia',
+			},
+			{
+				kind: 'database',
+				label: 'Cloud SQL',
+				note: 'UNIQUE sobre slot_id',
+				focus: true,
+				state: { kind: 'success', label: 'una reserva' },
+			},
 		],
 		text: 'Los dos ven libre el mismo hueco e intentan guardarlo. La base de datos acepta una sola inserción, da igual desde qué instancia llegue. La otra petición recibe un 409.',
 		lesson: await getEntry('lessons', 'concurrencia-y-reservas'),
@@ -43,12 +74,33 @@ const journeys: Journey[] = [
 	{
 		value: 'cae el broker',
 		steps: [
-			{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'], state: { kind: 'success', label: 'confirmada' } },
+			{
+				kind: 'client',
+				label: 'Vue / React',
+				tech: ['vue', 'react'],
+				state: { kind: 'success', label: 'confirmada' },
+			},
 			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'] },
-			{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true, state: { kind: 'wait', label: 'evento pendiente' } },
+			{
+				kind: 'database',
+				label: 'Cloud SQL',
+				note: 'Reserva + Outbox',
+				focus: true,
+				state: { kind: 'wait', label: 'evento pendiente' },
+			},
 			{ kind: 'service', label: 'relay', note: 'Publicará más tarde' },
-			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'], broken: true, state: { kind: 'failure', label: 'no responde' } },
-			{ kind: 'service', label: 'email worker', state: { kind: 'wait', label: 'correo por salir' } },
+			{
+				kind: 'queue',
+				label: 'Pub/Sub',
+				tech: ['pubsub'],
+				broken: true,
+				state: { kind: 'failure', label: 'no responde' },
+			},
+			{
+				kind: 'service',
+				label: 'email worker',
+				state: { kind: 'wait', label: 'correo por salir' },
+			},
 		],
 		text: 'El usuario ya tiene su cita. El evento sigue pendiente en la tabla y se publica más tarde, así que el correo se retrasa pero no se pierde.',
 		lesson: await getEntry('lessons', 'asincronia-y-outbox'),
@@ -58,8 +110,18 @@ const journeys: Journey[] = [
 		steps: [
 			{ kind: 'database', label: 'Cloud SQL', note: 'El evento sigue sin marcar' },
 			{ kind: 'service', label: 'relay', note: 'Cae tras publicar y, al volver, publica otra vez' },
-			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'], note: 'Dos copias con el mismo event_id', focus: true },
-			{ kind: 'service', label: 'email worker', state: { kind: 'success', label: 'repetido descartado' } },
+			{
+				kind: 'queue',
+				label: 'Pub/Sub',
+				tech: ['pubsub'],
+				note: 'Dos copias con el mismo event_id',
+				focus: true,
+			},
+			{
+				kind: 'service',
+				label: 'email worker',
+				state: { kind: 'success', label: 'repetido descartado' },
+			},
 		],
 		text: 'El relay no garantiza una entrega exactamente una vez. El consumidor reconoce el event_id repetido y lo descarta. Como el correo queda fuera de la transacción, el proveedor también tiene que deduplicar, si admite una clave de idempotencia.',
 		lesson: await getEntry('lessons', 'idempotencia'),
@@ -78,22 +140,22 @@ const journeys: Journey[] = [
 			options={journeys.map(({ value }) => ({ value, label: value }))}
 		/>
 		<div data-wide class="grid gap-16">
-			{
-				journeys.map(({ value, steps, text, lesson }, index) => (
-					<View of="reserva" value={value} initial={index === 0}>
-						<Flow steps={steps} />
-						<p class="mt-8 max-w-reading">
-							<span class="sr-only">{value}: </span>
-							{text}
+			{journeys.map(({ value, steps, text, lesson }, index) => (
+				<View of="reserva" value={value} initial={index === 0}>
+					<Flow steps={steps} />
+					<p class="mt-8 max-w-reading">
+						<span class="sr-only">{value}: </span>
+						{text}
+					</p>
+					{lesson && (
+						<p class="mt-4">
+							<TextLink href={`${import.meta.env.BASE_URL}${lesson.id}/`}>
+								{lesson.data.title}
+							</TextLink>
 						</p>
-						{lesson && (
-							<p class="mt-4">
-								<TextLink href={`${import.meta.env.BASE_URL}${lesson.id}/`}>{lesson.data.title}</TextLink>
-							</p>
-						)}
-					</View>
-				))
-			}
+					)}
+				</View>
+			))}
 		</div>
 	</Scene>
 	<Scene
@@ -104,7 +166,12 @@ const journeys: Journey[] = [
 			steps={[
 				{ kind: 'client', label: 'frontend + CDN' },
 				{ kind: 'service', label: 'gateway / BFF' },
-				{ kind: 'service', label: 'servicios', note: 'Catálogo, pedidos, pagos e inventario', focus: true },
+				{
+					kind: 'service',
+					label: 'servicios',
+					note: 'Catálogo, pedidos, pagos e inventario',
+					focus: true,
+				},
 				{ kind: 'database', label: 'una DB por servicio' },
 				{ kind: 'queue', label: 'event broker', note: 'Buscador, email y analítica' },
 			]}

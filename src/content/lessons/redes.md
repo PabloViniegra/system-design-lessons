@@ -13,11 +13,11 @@ Un **Forward Proxy** está del lado del cliente, que sale a internet a través d
 
 Un balanceador L4 decide a partir de la IP y el puerto, sin mirar el contenido. Uno L7 entiende HTTP, así que puede enrutar según la URL o las cabeceras, a cambio de procesar más.
 
-| L4 | L7 |
-| --- | --- |
-| Transporte TCP/UDP | Aplicación HTTP/HTTPS |
-| IP y puerto | URL y cabeceras |
-| Menor procesamiento de protocolo | Más flexibilidad |
+| L4                               | L7                    |
+| -------------------------------- | --------------------- |
+| Transporte TCP/UDP               | Aplicación HTTP/HTTPS |
+| IP y puerto                      | URL y cabeceras       |
+| Menor procesamiento de protocolo | Más flexibilidad      |
 
 ## Cómo se elige el servidor
 

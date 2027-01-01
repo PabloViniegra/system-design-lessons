@@ -47,14 +47,20 @@ function isTypo(word: string, target: string) {
 		start += 1;
 	}
 
-	while (end < Math.min(word.length, target.length) - start && word.at(-1 - end) === target.at(-1 - end)) {
+	while (
+		end < Math.min(word.length, target.length) - start &&
+		word.at(-1 - end) === target.at(-1 - end)
+	) {
 		end += 1;
 	}
 
 	const typed = word.slice(start, word.length - end);
 	const meant = target.slice(start, target.length - end);
 
-	return (typed.length <= 1 && meant.length <= 1) || (typed.length === 2 && meant === `${typed[1]}${typed[0]}`);
+	return (
+		(typed.length <= 1 && meant.length <= 1) ||
+		(typed.length === 2 && meant === `${typed[1]}${typed[0]}`)
+	);
 }
 
 const MIN_TYPO_LENGTH = 4;
@@ -86,9 +92,18 @@ export function setSearchShortcut(isOn: boolean) {
 
 export function onSearchShortcut(focusSearch: () => void) {
 	document.addEventListener('keydown', (event) => {
-		const isTyping = event.target instanceof Element && event.target.matches('input:not([type="range"]), textarea');
+		const isTyping =
+			event.target instanceof Element &&
+			event.target.matches('input:not([type="range"]), textarea');
 
-		if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || isTyping || !hasSearchShortcut()) {
+		if (
+			event.key !== '/' ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.altKey ||
+			isTyping ||
+			!hasSearchShortcut()
+		) {
 			return;
 		}
 

@@ -13,10 +13,8 @@ const scenes = import.meta.glob<typeof import('./scenes/Saga.astro').default>('.
 const LessonDiagram = scenes[`./scenes/${sceneNames.get(Astro.props.id)}.astro`];
 ---
 
-{
-	LessonDiagram && (
-		<div class="mt-24">
-			<LessonDiagram />
-		</div>
-	)
-}
+{LessonDiagram && (
+	<div class="mt-24">
+		<LessonDiagram />
+	</div>
+)}

@@ -6,11 +6,34 @@ summary: El usuario reserva, abre «Mis reservas» y su cita no está porque la 
 exercise:
   statement: 'Para atender 5.000 RPS se añaden dos réplicas de lectura asíncronas, que van dos segundos por detrás de la primaria. Un usuario reserva, abre «Mis reservas» y su cita no aparece. ¿Qué harías?'
   options:
-    - { id: A, text: Espera fija de dos segundos en frontend., why: 'El retraso varía. Dos segundos pueden quedarse cortos y, cuando sobran, el usuario espera para nada.' }
-    - { id: B, text: Leer de la primaria después de escribir., verdict: punto de partida, main: true, why: 'La primaria ya tiene la cita. Las lecturas que toleran cierto retraso siguen yendo a las réplicas.' }
-    - { id: C, text: Eliminar réplicas., why: 'La primaria vuelve a cargar con todas las lecturas, que es lo que se quería evitar.' }
-    - { id: D, text: Replicación síncrona con garantías de visibilidad., verdict: también correcta, why: 'Cada escritura tarda más, porque espera a las réplicas exigidas. Si solo se exige una de las dos, la cita puede faltar al leer de la otra.' }
-    - { id: E, text: Más réplicas., why: 'Hay más capacidad de lectura y las réplicas nuevas van igual de retrasadas.' }
+    - {
+        id: A,
+        text: Espera fija de dos segundos en frontend.,
+        why: 'El retraso varía. Dos segundos pueden quedarse cortos y, cuando sobran, el usuario espera para nada.',
+      }
+    - {
+        id: B,
+        text: Leer de la primaria después de escribir.,
+        verdict: punto de partida,
+        main: true,
+        why: 'La primaria ya tiene la cita. Las lecturas que toleran cierto retraso siguen yendo a las réplicas.',
+      }
+    - {
+        id: C,
+        text: Eliminar réplicas.,
+        why: 'La primaria vuelve a cargar con todas las lecturas, que es lo que se quería evitar.',
+      }
+    - {
+        id: D,
+        text: Replicación síncrona con garantías de visibilidad.,
+        verdict: también correcta,
+        why: 'Cada escritura tarda más, porque espera a las réplicas exigidas. Si solo se exige una de las dos, la cita puede faltar al leer de la otra.',
+      }
+    - {
+        id: E,
+        text: Más réplicas.,
+        why: 'Hay más capacidad de lectura y las réplicas nuevas van igual de retrasadas.',
+      }
 concepts:
   - read-your-own-writes
   - replica-de-lectura
@@ -43,8 +66,8 @@ En la síncrona, la primaria espera la confirmación de las réplicas requeridas
 
 Esa confirmación tampoco asegura que el dato ya se pueda leer, porque la réplica puede haber recibido o persistido el WAL sin haberlo aplicado. En PostgreSQL, `remote_apply` hace que la primaria espere también a que lo apliquen. Solo vale para las réplicas síncronas requeridas: si se lee de otra, la cita puede faltar.
 
-| Aspecto | Asíncrona y lectura primaria selectiva | Síncrona |
-| --- | --- | --- |
-| Latencia de escritura | Menor | Mayor, depende de la red |
-| Consistencia en lectura | Selectiva | Depende de réplicas y configuración |
-| Fallo de réplica | Puede seguir escribiendo | Puede bloquear escrituras |
+| Aspecto                 | Asíncrona y lectura primaria selectiva | Síncrona                            |
+| ----------------------- | -------------------------------------- | ----------------------------------- |
+| Latencia de escritura   | Menor                                  | Mayor, depende de la red            |
+| Consistencia en lectura | Selectiva                              | Depende de réplicas y configuración |
+| Fallo de réplica        | Puede seguir escribiendo               | Puede bloquear escrituras           |

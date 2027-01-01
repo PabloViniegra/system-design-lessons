@@ -11,7 +11,10 @@ const VIRAL = 16000;
 const CACHED = 1600;
 
 const getShards = (hotLoad: number) =>
-	[3200, 4100, 3800, hotLoad, 3900, 2900].map((load, index) => ({ label: `shard ${index + 1}`, load }));
+	[3200, 4100, 3800, hotLoad, 3900, 2900].map((load, index) => ({
+		label: `shard ${index + 1}`,
+		load,
+	}));
 
 const views = [
 	{
@@ -41,36 +44,41 @@ const views = [
 	title="Una foto viral, un shard saturado"
 	legend="1 punto = 100 RPS. En ámbar, lo que supera los 10.000 RPS del shard. Escenario ilustrativo."
 >
-	<Choice name="reparto" legend="Cambia el reparto" options={views.map(({ value, label }) => ({ value, label }))} />
+	<Choice
+		name="reparto"
+		legend="Cambia el reparto"
+		options={views.map(({ value, label }) => ({ value, label }))}
+	/>
 	<div class="grid gap-16">
-		{
-			views.map(({ value, label: choice, shards, caption }, index) => (
-				<View of="reparto" value={value} initial={index === 0}>
-					<p class="font-pixel text-label in-data-review:hidden">{choice}</p>
-					<p class="mb-8 max-w-reading">{caption}</p>
-					<div class="flex flex-col gap-8">
-						{shards.map(({ label, load }) => {
-							const excess = Math.max(0, load - CAPACITY);
+		{views.map(({ value, label: choice, shards, caption }, index) => (
+			<View of="reparto" value={value} initial={index === 0}>
+				<p class="font-pixel text-label in-data-review:hidden">{choice}</p>
+				<p class="mb-8 max-w-reading">{caption}</p>
+				<div class="flex flex-col gap-8">
+					{shards.map(({ label, load }) => {
+						const excess = Math.max(0, load - CAPACITY);
 
-							return (
-								<div>
-									<Measure
-										label={label}
-										value={`${formatNumber(load)} RPS`}
-										segments={[{ count: (load - excess) / 100 }, { count: excess / 100, plane: 'signal' }]}
-										traffic
-									/>
-									{excess > 0 && (
-										<p class="mt-4">
-											<State kind="failure" label="saturado" />
-										</p>
-									)}
-								</div>
-							);
-						})}
-					</div>
-				</View>
-			))
-		}
+						return (
+							<div>
+								<Measure
+									label={label}
+									value={`${formatNumber(load)} RPS`}
+									segments={[
+										{ count: (load - excess) / 100 },
+										{ count: excess / 100, plane: 'signal' },
+									]}
+									traffic
+								/>
+								{excess > 0 && (
+									<p class="mt-4">
+										<State kind="failure" label="saturado" />
+									</p>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			</View>
+		))}
 	</div>
 </Scene>

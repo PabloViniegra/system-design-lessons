@@ -14,7 +14,10 @@ const { of, value, initial, class: className } = Astro.props;
 	data-view-of={of}
 	data-value={value}
 	data-inactive={initial ? undefined : ''}
-	class:list={['min-w-0 in-data-review:[grid-area:1/1] in-data-review:data-inactive:invisible', className]}
+	class:list={[
+		'min-w-0 in-data-review:[grid-area:1/1] in-data-review:data-inactive:invisible',
+		className,
+	]}
 >
 	<slot />
 </div>

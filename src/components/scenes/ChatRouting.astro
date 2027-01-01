@@ -11,8 +11,20 @@ import Scene from '../Scene.astro';
 		steps={[
 			{ kind: 'client', label: 'usuario A' },
 			{ kind: 'service', label: 'backend 1', note: 'No tiene el socket de B' },
-			{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'Mensaje e historial', state: { kind: 'success', label: 'persistido' } },
-			{ kind: 'queue', label: 'Redis Pub/Sub', tech: ['redis'], note: 'Canal de B, sin persistencia', focus: true },
+			{
+				kind: 'database',
+				label: 'PostgreSQL',
+				tech: ['postgresql'],
+				note: 'Mensaje e historial',
+				state: { kind: 'success', label: 'persistido' },
+			},
+			{
+				kind: 'queue',
+				label: 'Redis Pub/Sub',
+				tech: ['redis'],
+				note: 'Canal de B, sin persistencia',
+				focus: true,
+			},
 			{ kind: 'service', label: 'backend 4', note: 'Tiene el socket de B' },
 			{ kind: 'client', label: 'usuario B', state: { kind: 'success', label: 'recibido' } },
 		]}

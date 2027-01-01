@@ -18,9 +18,14 @@ const { label, tech, value, segments, rows, columns, traffic, name } = Astro.pro
 ---
 
 <div>
-	<p class="mb-2 flex max-w-3xl xl:max-w-5xl flex-wrap justify-between gap-x-4 font-pixel text-label">
-		<span class="flex gap-2">{tech && <TechIcon id={tech} />}{label}</span>
-		<span class="text-bone" data-text={name}>{value}</span>
+	<p class="mb-2 flex max-w-3xl flex-wrap justify-between gap-x-4 font-pixel text-label xl:max-w-5xl">
+		<span class="flex gap-2">
+			{tech && <TechIcon id={tech} />}
+			{label}
+		</span>
+		<span class="text-bone" data-text={name}>
+			{value}
+		</span>
 	</p>
 	<Dots segments={segments} rows={rows} columns={columns} traffic={traffic} />
 </div>

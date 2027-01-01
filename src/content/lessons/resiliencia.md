@@ -6,12 +6,41 @@ summary: El proveedor de correo deja de responder y los reintentos inmediatos em
 exercise:
   statement: 'El proveedor de correo deja de responder. Llegan 100 correos por segundo, cada petición tarda 30 segundos en fallar y se reintenta tres veces de inmediato, así que hay cuatro intentos por correo. Los reintentos se acumulan en un Retry Storm. ¿Qué harías?'
   options:
-    - { id: A, text: Más reintentos., why: 'Manda todavía más peticiones a un proveedor que ya no responde.' }
-    - { id: B, text: Exponential Backoff con Jitter., verdict: fundamental, main: true, why: 'Cada reintento espera más que el anterior, y el jitter evita que todos los workers vuelvan a la vez. No acorta los intentos, así que no basta por sí sola.' }
-    - { id: C, text: Circuit Breaker., verdict: combinar con B, why: 'Deja de llamar al proveedor mientras falla, y los workers quedan libres.' }
-    - { id: D, text: Reducir el timeout., verdict: combinar con B, why: 'Un intento fallido deja de ocupar un worker durante 30 segundos.' }
-    - { id: E, text: Más workers., why: 'Los workers nuevos también acaban esperando, y el proveedor recibe más peticiones.' }
-    - { id: F, text: Dead Letter Queue., verdict: combinar con B, why: 'Guarda aparte los mensajes que agotan los intentos, para revisarlos y reenviarlos.' }
+    - {
+        id: A,
+        text: Más reintentos.,
+        why: 'Manda todavía más peticiones a un proveedor que ya no responde.',
+      }
+    - {
+        id: B,
+        text: Exponential Backoff con Jitter.,
+        verdict: fundamental,
+        main: true,
+        why: 'Cada reintento espera más que el anterior, y el jitter evita que todos los workers vuelvan a la vez. No acorta los intentos, así que no basta por sí sola.',
+      }
+    - {
+        id: C,
+        text: Circuit Breaker.,
+        verdict: combinar con B,
+        why: 'Deja de llamar al proveedor mientras falla, y los workers quedan libres.',
+      }
+    - {
+        id: D,
+        text: Reducir el timeout.,
+        verdict: combinar con B,
+        why: 'Un intento fallido deja de ocupar un worker durante 30 segundos.',
+      }
+    - {
+        id: E,
+        text: Más workers.,
+        why: 'Los workers nuevos también acaban esperando, y el proveedor recibe más peticiones.',
+      }
+    - {
+        id: F,
+        text: Dead Letter Queue.,
+        verdict: combinar con B,
+        why: 'Guarda aparte los mensajes que agotan los intentos, para revisarlos y reenviarlos.',
+      }
 concepts:
   - retry-storm
   - exponential-backoff

@@ -19,26 +19,30 @@ export interface Props {
 }
 
 const { from, hops } = Astro.props;
-const stops: { stop: Stop; hop?: Hop }[] = [{ stop: from }, ...hops.map((hop) => ({ stop: hop.to, hop }))];
+
+const stops: { stop: Stop; hop?: Hop }[] = [
+	{ stop: from },
+	...hops.map((hop) => ({ stop: hop.to, hop })),
+];
 ---
 
 <ol class="flex flex-col track-row:flex-row track-row:pr-28">
-	{
-		stops.map(({ stop, hop }) => (
-			<li class={hop ? 'track-row:flex track-row:min-w-0 track-row:grow track-row:basis-0' : ''}>
-				{hop && (
-					<div class="flex items-center gap-4 track-row:relative track-row:block track-row:min-w-0 track-row:grow">
-						<Stream count={hop.count} jam={hop.jam} name={hop.name} />
-					</div>
-				)}
-				<div class="flex min-h-16 gap-4 track-row:block track-row:w-16 track-row:shrink-0">
-					<div class="shrink-0"><Glyph kind={stop.kind} focus={stop.focus} /></div>
-					<div class="track-row:mt-4 track-row:w-42">
-						<p class="font-pixel text-label">{stop.label}</p>
-						{stop.note && <p class="text-bone">{stop.note}</p>}
-					</div>
+	{stops.map(({ stop, hop }) => (
+		<li class={hop ? 'track-row:flex track-row:min-w-0 track-row:grow track-row:basis-0' : ''}>
+			{hop && (
+				<div class="flex items-center gap-4 track-row:relative track-row:block track-row:min-w-0 track-row:grow">
+					<Stream count={hop.count} jam={hop.jam} name={hop.name} />
 				</div>
-			</li>
-		))
-	}
+			)}
+			<div class="flex min-h-16 gap-4 track-row:block track-row:w-16 track-row:shrink-0">
+				<div class="shrink-0">
+					<Glyph kind={stop.kind} focus={stop.focus} />
+				</div>
+				<div class="track-row:mt-4 track-row:w-42">
+					<p class="font-pixel text-label">{stop.label}</p>
+					{stop.note && <p class="text-bone">{stop.note}</p>}
+				</div>
+			</div>
+		</li>
+	))}
 </ol>

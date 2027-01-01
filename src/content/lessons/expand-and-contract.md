@@ -6,12 +6,44 @@ summary: Hay que sustituir una columna mientras dos versiones de la aplicación 
 exercise:
   statement: 'La tabla customers tiene las columnas id y full_name, esta última NOT NULL. La v2 sustituye full_name por first_name y last_name. Durante el canary conviven ambas versiones, y eliminar full_name rompería v1 y dificultaría el rollback. ¿Qué pasos sigues y en qué orden?'
   options:
-    - { id: A, text: 'Parar los servicios, migrar y desplegar.', why: 'Vale si se acepta un corte. Volver a v1 después sigue siendo difícil.' }
-    - { id: B, text: Añadir columnas sin eliminar la antigua., verdict: paso 1, main: true, why: 'Las dos versiones siguen encontrando las columnas que usan.' }
-    - { id: C, text: Backfill de datos históricos., verdict: paso 3, main: true, why: 'Los datos anteriores al cambio también tienen que estar en las columnas nuevas. Se rellenan por lotes y se validan.' }
-    - { id: D, text: Mantener ambos formatos sincronizados., verdict: paso 2, main: true, why: 'Lo que se escribe durante la transición queda en las columnas antiguas y en las nuevas.' }
-    - { id: E, text: Eliminar la columna antigua cuando nadie dependa de ella y se cierre la ventana de rollback., verdict: último paso, main: true, why: 'Si se elimina antes, falla cualquier versión que todavía la lea o la escriba.' }
-    - { id: F, text: Base de datos por cada versión., why: 'Obliga a sincronizar dos bases en ambos sentidos, que es más difícil que convivir en una tabla.' }
+    - {
+        id: A,
+        text: 'Parar los servicios, migrar y desplegar.',
+        why: 'Vale si se acepta un corte. Volver a v1 después sigue siendo difícil.',
+      }
+    - {
+        id: B,
+        text: Añadir columnas sin eliminar la antigua.,
+        verdict: paso 1,
+        main: true,
+        why: 'Las dos versiones siguen encontrando las columnas que usan.',
+      }
+    - {
+        id: C,
+        text: Backfill de datos históricos.,
+        verdict: paso 3,
+        main: true,
+        why: 'Los datos anteriores al cambio también tienen que estar en las columnas nuevas. Se rellenan por lotes y se validan.',
+      }
+    - {
+        id: D,
+        text: Mantener ambos formatos sincronizados.,
+        verdict: paso 2,
+        main: true,
+        why: 'Lo que se escribe durante la transición queda en las columnas antiguas y en las nuevas.',
+      }
+    - {
+        id: E,
+        text: Eliminar la columna antigua cuando nadie dependa de ella y se cierre la ventana de rollback.,
+        verdict: último paso,
+        main: true,
+        why: 'Si se elimina antes, falla cualquier versión que todavía la lea o la escriba.',
+      }
+    - {
+        id: F,
+        text: Base de datos por cada versión.,
+        why: 'Obliga a sincronizar dos bases en ambos sentidos, que es más difícil que convivir en una tabla.',
+      }
 concepts:
   - expand-and-contract
   - backend-de-transicion

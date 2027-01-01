@@ -9,6 +9,11 @@ const { class: className, ...attributes } = Astro.props;
 ---
 
 <a
-	class:list={['tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal', className]}
+	class:list={[
+		'tap-area font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal',
+		className,
+	]}
 	{...attributes}
-><slot /></a>
+>
+	<slot />
+</a>

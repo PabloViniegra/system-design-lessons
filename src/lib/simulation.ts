@@ -1,6 +1,9 @@
 import { dotPath } from './dots';
 
-const numberFormat = new Intl.NumberFormat('es-ES', { useGrouping: 'always', maximumFractionDigits: 1 });
+const numberFormat = new Intl.NumberFormat('es-ES', {
+	useGrouping: 'always',
+	maximumFractionDigits: 1,
+});
 
 export const formatNumber = (value: number) => numberFormat.format(value);
 

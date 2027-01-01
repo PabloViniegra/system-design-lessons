@@ -3,7 +3,9 @@ import Scene from '../Scene.astro';
 import State from '../State.astro';
 
 const CAPACITY = 5;
-const buttonClass = 'cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none';
+
+const buttonClass =
+	'cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none';
 ---
 
 <Scene
@@ -13,22 +15,33 @@ const buttonClass = 'cursor-pointer font-pixel text-label underline underline-of
 	simulation="bucket"
 >
 	<div aria-hidden="true" class="flex gap-cell">
-		{
-			Array.from({ length: CAPACITY }, () => (
-				<span data-token class="group/token flex size-8 items-center justify-center bg-signal data-spent:bg-dust-mid">
-					<span class="hidden size-4 bg-void group-data-spent/token:block" />
-				</span>
-			))
-		}
+		{Array.from({ length: CAPACITY }, () => (
+			<span
+				data-token
+				class="group/token flex size-8 items-center justify-center bg-signal data-spent:bg-dust-mid"
+			>
+				<span class="hidden size-4 bg-void group-data-spent/token:block" />
+			</span>
+		))}
 	</div>
 	<div class="flex flex-wrap gap-8">
-		<button type="button" data-action="request" class={buttonClass}>enviar petición</button>
-		<button type="button" data-action="refill" class={buttonClass}>reponer un token</button>
+		<button type="button" data-action="request" class={buttonClass}>
+			enviar petición
+		</button>
+		<button type="button" data-action="refill" class={buttonClass}>
+			reponer un token
+		</button>
 	</div>
 	<div role="status">
-		<p class="font-pixel text-label" data-text="tokens">5 tokens</p>
-		<p class="mt-2" data-outcome="accepted" hidden><State kind="success" label="aceptada" /></p>
-		<p class="mt-2" data-outcome="rejected" hidden><State kind="failure" label="429" /></p>
+		<p class="font-pixel text-label" data-text="tokens">
+			5 tokens
+		</p>
+		<p class="mt-2" data-outcome="accepted" hidden>
+			<State kind="success" label="aceptada" />
+		</p>
+		<p class="mt-2" data-outcome="rejected" hidden>
+			<State kind="failure" label="429" />
+		</p>
 	</div>
 </Scene>
 

@@ -20,17 +20,40 @@ const READ = 10;
 			<Variant title="leer de la réplica">
 				<Flow
 					steps={[
-						{ kind: 'database', label: 'primaria', state: { kind: 'success', label: 'cita guardada' } },
-						{ kind: 'database', label: 'réplica', note: 'Retraso de 2 s', focus: true, state: { kind: 'wait', label: 'por llegar' } },
-						{ kind: 'client', label: 'mis reservas', state: { kind: 'failure', label: 'sin cita' } },
+						{
+							kind: 'database',
+							label: 'primaria',
+							state: { kind: 'success', label: 'cita guardada' },
+						},
+						{
+							kind: 'database',
+							label: 'réplica',
+							note: 'Retraso de 2 s',
+							focus: true,
+							state: { kind: 'wait', label: 'por llegar' },
+						},
+						{
+							kind: 'client',
+							label: 'mis reservas',
+							state: { kind: 'failure', label: 'sin cita' },
+						},
 					]}
 				/>
 			</Variant>
 			<Variant title="leer de la primaria">
 				<Flow
 					steps={[
-						{ kind: 'database', label: 'primaria', focus: true, state: { kind: 'success', label: 'cita guardada' } },
-						{ kind: 'client', label: 'mis reservas', state: { kind: 'success', label: 'cita visible' } },
+						{
+							kind: 'database',
+							label: 'primaria',
+							focus: true,
+							state: { kind: 'success', label: 'cita guardada' },
+						},
+						{
+							kind: 'client',
+							label: 'mis reservas',
+							state: { kind: 'success', label: 'cita visible' },
+						},
 					]}
 				/>
 			</Variant>
@@ -43,13 +66,24 @@ const READ = 10;
 		caption="Con la réplica dos segundos por detrás, leer antes de ese tiempo no encuentra la cita; en la primaria está desde el principio. Mueve el control para cambiar el momento. En la práctica el retraso varía, así que esperar dos segundos no es una garantía."
 		simulation="replica"
 	>
-		<Range label="segundos tras reservar" min={0} max={3.9} step={0.1} value={1} name="read" text="1 s" />
+		<Range
+			label="segundos tras reservar"
+			min={0}
+			max={3.9}
+			step={0.1}
+			value={1}
+			name="read"
+			text="1 s"
+		/>
 		<Measure
 			label="primaria"
 			value="cita visible"
 			rows={3}
 			columns={COLUMNS}
-			segments={[{ count: COLUMNS * 3 }, { start: READ * 3, count: 3, plane: 'signal', name: 'primary-read' }]}
+			segments={[
+				{ count: COLUMNS * 3 },
+				{ start: READ * 3, count: 3, plane: 'signal', name: 'primary-read' },
+			]}
 		/>
 		<Measure
 			label="réplica"

@@ -33,7 +33,10 @@ export function streamPath(count: number) {
 
 	for (let index = 0; index < count; index += 1) {
 		const x = ((index + 0.5) / count) * (STREAM_WIDTH - PITCH) + PITCH / 2;
-		const y = isSingleFile ? STREAM_HEIGHT / 2 : PITCH / 2 + ((index * GOLDEN) % 1) * (STREAM_HEIGHT - PITCH);
+
+		const y = isSingleFile
+			? STREAM_HEIGHT / 2
+			: PITCH / 2 + ((index * GOLDEN) % 1) * (STREAM_HEIGHT - PITCH);
 
 		path += `M${x.toFixed(1)} ${y.toFixed(1)}h0`;
 	}

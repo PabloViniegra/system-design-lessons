@@ -49,16 +49,14 @@ const paths = segments.map(({ count, start = next, plane = 'front', name }) => {
 		class="block h-auto w-full overflow-visible fill-none"
 		stroke-linecap="round"
 	>
-		{
-			paths.map(({ d, plane, name }) => (
-				<path
-					d={d}
-					data-dots={name}
-					data-drifts={traffic && drifts[plane] !== '' ? '' : undefined}
-					class:list={[planes[plane], traffic && drifts[plane]]}
-				/>
-			))
-		}
+		{paths.map(({ d, plane, name }) => (
+			<path
+				d={d}
+				data-dots={name}
+				data-drifts={traffic && drifts[plane] !== '' ? '' : undefined}
+				class:list={[planes[plane], traffic && drifts[plane]]}
+			/>
+		))}
 	</svg>
 	{/* Atenúa lo que aún no ha ocurrido: encogerla no repinta los puntos. */}
 	<span

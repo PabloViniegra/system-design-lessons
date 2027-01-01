@@ -6,11 +6,33 @@ summary: Dos clientes ven libre la misma cita y la reservan a la vez desde insta
 exercise:
   statement: Dos clientes comprueban simultáneamente que una cita a las 17:00 está disponible y ambos intentan reservarla desde instancias diferentes. ¿Cómo evitas la reserva doble?
   options:
-    - { id: A, text: Mutex local., why: 'Solo coordina hilos del mismo proceso, y las peticiones llegan a instancias distintas.' }
-    - { id: B, text: Bloqueo distribuido con Redis., why: 'Puede funcionar. Hay que gestionar locks que expiran o fallan para algo que la base de datos ya garantiza.' }
-    - { id: C, text: Restricción UNIQUE en PostgreSQL para el identificador del hueco (slot_id)., verdict: solución, why: 'La propia base de datos impide repetir el hueco, da igual desde qué instancia llegue cada petición.' }
-    - { id: D, text: Transacción con SELECT FOR UPDATE., why: 'Sirve si cada hueco ya tiene su fila. Si la fila se crea al reservar, no hay nada que bloquear.' }
-    - { id: E, text: Cola de reservas secuencial., verdict: 'posible, pero menos sencilla y robusta', why: 'Procesa las reservas en orden, con más espera e infraestructura. Quien escriba sin pasar por la cola se la salta.' }
+    - {
+        id: A,
+        text: Mutex local.,
+        why: 'Solo coordina hilos del mismo proceso, y las peticiones llegan a instancias distintas.',
+      }
+    - {
+        id: B,
+        text: Bloqueo distribuido con Redis.,
+        why: 'Puede funcionar. Hay que gestionar locks que expiran o fallan para algo que la base de datos ya garantiza.',
+      }
+    - {
+        id: C,
+        text: Restricción UNIQUE en PostgreSQL para el identificador del hueco (slot_id).,
+        verdict: solución,
+        why: 'La propia base de datos impide repetir el hueco, da igual desde qué instancia llegue cada petición.',
+      }
+    - {
+        id: D,
+        text: Transacción con SELECT FOR UPDATE.,
+        why: 'Sirve si cada hueco ya tiene su fila. Si la fila se crea al reservar, no hay nada que bloquear.',
+      }
+    - {
+        id: E,
+        text: Cola de reservas secuencial.,
+        verdict: 'posible, pero menos sencilla y robusta',
+        why: 'Procesa las reservas en orden, con más espera e infraestructura. Quien escriba sin pasar por la cola se la salta.',
+      }
 keyLesson: 'Una invariante es una condición que debe cumplirse siempre: un asiento no se vende dos veces; una cita no tiene dos reservas activas. Mantenerla lo más cerca posible de los datos.'
 concepts:
   - invariante
@@ -55,10 +77,10 @@ Esta restricción supone que hay una sola fila por hueco. Si las reservas cancel
 
 La cola también podría evitar la reserva doble, con un consumidor que procese las peticiones de una en una. A cambio, hay que mantener más infraestructura, gestionar reintentos y duplicados, y aceptar más espera y un posible cuello de botella. Además, solo protege las reservas que pasan por ella: cualquier otro proceso que escriba en la tabla se la salta.
 
-| Alternativa | Evaluación |
-| --- | --- |
-| Mutex local | No cubre varias instancias. |
-| Redis Lock | Posible, pero excesivo para esta invariante. |
-| UNIQUE | Excelente para un slot único. |
+| Alternativa       | Evaluación                                             |
+| ----------------- | ------------------------------------------------------ |
+| Mutex local       | No cubre varias instancias.                            |
+| Redis Lock        | Posible, pero excesivo para esta invariante.           |
+| UNIQUE            | Excelente para un slot único.                          |
 | SELECT FOR UPDATE | Útil en operaciones complejas sobre filas que existen. |
-| Cola | Posible, más compleja. |
+| Cola              | Posible, más compleja.                                 |

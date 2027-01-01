@@ -14,7 +14,11 @@ const width = Math.max(...trail.map((row) => row.length)) * CELL;
 const height = trail.length * CELL;
 
 const cells = trail
-	.flatMap((row, y) => [...row].map((mark, x) => (mark === '#' ? `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z` : '')))
+	.flatMap((row, y) =>
+		[...row].map((mark, x) =>
+			mark === '#' ? `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z` : '',
+		),
+	)
 	.join('');
 
 const layers = [
@@ -23,20 +27,29 @@ const layers = [
 ].map((layer) => ({ ...layer, patternId: `${layer.name}-${crypto.randomUUID()}` }));
 ---
 
-<div aria-hidden="true" class="relative my-16 -mr-6 flex h-16 items-center md:my-24 md:-mr-16 print:hidden">
-	{
-		layers.map(({ class: className, patternId }) => (
-			<svg aria-hidden="true" width="100%" height={height} class:list={['absolute', className]} shape-rendering="crispEdges">
-				<defs>
-					<pattern id={patternId} width={width} height={height} patternUnits="userSpaceOnUse">
-						<path d={cells} />
-					</pattern>
-				</defs>
-				<rect width="100%" height="100%" fill={`url(#${patternId})`} />
-			</svg>
-		))
-	}
-	<div class="crossing-head absolute inset-0 flex justify-end">
-		<div class="bg-void pl-4"><Pixels rows={getLessonIcon(id).active} /></div>
+<div
+	aria-hidden="true"
+	class="relative my-16 -mr-6 flex h-16 items-center md:my-24 md:-mr-16 print:hidden"
+>
+	{layers.map(({ class: className, patternId }) => (
+		<svg
+			aria-hidden="true"
+			width="100%"
+			height={height}
+			class:list={['absolute', className]}
+			shape-rendering="crispEdges"
+		>
+			<defs>
+				<pattern id={patternId} width={width} height={height} patternUnits="userSpaceOnUse">
+					<path d={cells} />
+				</pattern>
+			</defs>
+			<rect width="100%" height="100%" fill={`url(#${patternId})`} />
+		</svg>
+	))}
+	<div class="absolute inset-0 flex crossing-head justify-end">
+		<div class="bg-void pl-4">
+			<Pixels rows={getLessonIcon(id).active} />
+		</div>
 	</div>
 </div>

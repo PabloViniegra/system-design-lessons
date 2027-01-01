@@ -10,51 +10,73 @@ const { view } = Astro.props;
 const solved = view === 'solution';
 const mistaken = view === 'mistake';
 const replicas = ['left-[62%]', 'left-[24%]', 'left-[44%]'];
-const hits = ['top-1/4 left-1/3 [--at:300ms]', 'top-1/2 left-3/4 [--at:420ms]', 'top-3/4 left-[15%] [--at:540ms]'];
+
+const hits = [
+	'top-1/4 left-1/3 [--at:300ms]',
+	'top-1/2 left-3/4 [--at:420ms]',
+	'top-3/4 left-[15%] [--at:540ms]',
+];
 ---
 
 <div class="grid grid-rows-[auto_1fr_auto] gap-6 py-6">
 	<div class="flex flex-wrap items-end justify-between gap-6 pr-6 md:pr-16">
-		{
-			solved ? (
-				<Actor kind="database" label="Elasticsearch" note="El índice lleva al resultado sin recorrer el catálogo" />
-			) : (
-				<Actor
-					kind="database"
-					label={mistaken ? 'tres réplicas' : 'PostgreSQL'}
-					note={mistaken ? 'Se reparten las 2.000 búsquedas por segundo' : '2.000 búsquedas por segundo con ILIKE'}
-					state={mistaken ? undefined : { kind: 'failure', label: 'CPU al 92 %' }}
-				/>
-			)
-		}
+		{solved ? (
+			<Actor
+				kind="database"
+				label="Elasticsearch"
+				note="El índice lleva al resultado sin recorrer el catálogo"
+			/>
+		) : (
+			<Actor
+				kind="database"
+				label={mistaken ? 'tres réplicas' : 'PostgreSQL'}
+				note={
+					mistaken
+						? 'Se reparten las 2.000 búsquedas por segundo'
+						: '2.000 búsquedas por segundo con ILIKE'
+				}
+				state={mistaken ? undefined : { kind: 'failure', label: 'CPU al 92 %' }}
+			/>
+		)}
 		{view === 'problem' && <p class="font-pixel text-label-lg">P95 de 3.200 ms</p>}
 	</div>
-	<div aria-hidden="true" class:list={['relative min-h-64 overflow-clip', mistaken && 'grid grid-rows-3 gap-6']}>
-		{!mistaken && <div class:list={['dots absolute inset-0', solved ? 'text-dust-far' : 'text-dust-mid']} />}
-		{
-			solved ? (
-				hits.map((position) => <span class={`absolute size-12 bg-signal forced-colors:forced-color-adjust-none playing:animate-scene-stamp ${position}`} />)
-			) : mistaken ? (
-				replicas.map((position) => (
-					<div class="relative overflow-clip">
-						<div class="dots absolute inset-0 text-dust-mid" />
-						<span class={`absolute inset-y-0 w-24 bg-signal forced-colors:forced-color-adjust-none drifting:animate-scene-scan ${position}`} />
-					</div>
-				))
-			) : (
-				<span class="absolute inset-y-0 left-[62%] w-24 bg-signal forced-colors:forced-color-adjust-none drifting:animate-scene-scan" />
-			)
-		}
-	</div>
-	{
-		solved ? (
-			<div class="grid gap-6 pr-6 xl:grid-cols-3 md:pr-16">
-				<Actor kind="database" label="PostgreSQL" note="Fuente de verdad" />
-				<Actor kind="queue" label="cambios" note="Salen de PostgreSQL" />
-				<Actor kind="database" label="índice" note="Se actualiza después, con algo de retraso" />
-			</div>
+	<div
+		aria-hidden="true"
+		class:list={['relative min-h-64 overflow-clip', mistaken && 'grid grid-rows-3 gap-6']}
+	>
+		{!mistaken && (
+			<div class:list={['absolute inset-0 dots', solved ? 'text-dust-far' : 'text-dust-mid']} />
+		)}
+		{solved ? (
+			hits.map((position) => (
+				<span
+					class={`absolute size-12 bg-signal forced-colors:forced-color-adjust-none playing:animate-scene-stamp ${position}`}
+				/>
+			))
+		) : mistaken ? (
+			replicas.map((position) => (
+				<div class="relative overflow-clip">
+					<div class="absolute inset-0 text-dust-mid dots" />
+					<span
+						class={`absolute inset-y-0 w-24 bg-signal forced-colors:forced-color-adjust-none drifting:animate-scene-scan ${position}`}
+					/>
+				</div>
+			))
 		) : (
-			<p class="pr-6 font-pixel text-label">{mistaken ? 'Cada búsqueda sigue recorriendo diez millones de productos' : 'Diez millones de productos, recorridos en cada búsqueda'}</p>
-		)
-	}
+			<span class="absolute inset-y-0 left-[62%] w-24 bg-signal forced-colors:forced-color-adjust-none drifting:animate-scene-scan" />
+		)}
+	</div>
+	{solved ? (
+		<div class="grid gap-6 pr-6 md:pr-16 xl:grid-cols-3">
+			<Actor kind="database" label="PostgreSQL" note="Fuente de verdad" />
+			<Actor kind="queue" label="cambios" note="Salen de PostgreSQL" />
+			<Actor kind="database" label="índice" note="Se actualiza después, con algo de retraso" />
+		</div>
+	) : (
+		<p class="pr-6 font-pixel text-label">
+			{mistaken
+				? 'Cada búsqueda sigue recorriendo diez millones de productos'
+				: 'Diez millones de productos, recorridos en cada búsqueda'}
+		</p>
+	)}
 </div>

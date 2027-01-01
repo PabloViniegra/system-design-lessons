@@ -33,9 +33,11 @@ const base = original.map((row) => row.replaceAll('o', '.'));
 
 <div class="grid items-end gap-8 py-6 pr-6 md:grid-cols-[3fr_1fr_2fr] md:pr-16">
 	<div class="flex flex-col gap-6">
-		<div class="grid max-w-[64svh] max-md:max-w-56 *:[grid-area:1/1]">
+		<div class="grid max-w-[64svh] *:[grid-area:1/1] max-md:max-w-56">
 			<Pixels rows={base} cell={48} />
-			<div class="[--at:300ms] playing:animate-scene-stamp"><Pixels rows={appointment} cell={48} /></div>
+			<div class="[--at:300ms] playing:animate-scene-stamp">
+				<Pixels rows={appointment} cell={48} />
+			</div>
 		</div>
 		<Actor
 			kind="database"
@@ -45,24 +47,35 @@ const base = original.map((row) => row.replaceAll('o', '.'));
 		/>
 	</div>
 	<div class="self-center">
-		<div aria-hidden="true" class="dots dots-repeat h-8 text-dust-mid max-md:hidden drifting:animate-dots-right"></div>
+		<div
+			aria-hidden="true"
+			class="h-8 text-dust-mid dots dots-repeat max-md:hidden drifting:animate-dots-right"
+		></div>
 		<p class="font-pixel text-label md:mt-4">2 s de retraso</p>
 	</div>
 	<div class="flex flex-col gap-6">
 		<div class:list={['flex gap-4', !mistaken && 'max-md:max-w-32']}>
-			{replicas.map((delay) => <div class={`min-w-0 ${delay} playing:animate-scene-stamp`}><Pixels rows={copy} cell={36} /></div>)}
+			{replicas.map((delay) => (
+				<div class={`min-w-0 ${delay} playing:animate-scene-stamp`}>
+					<Pixels rows={copy} cell={36} />
+				</div>
+			))}
 		</div>
-		{
-			solved ? (
-				<Actor kind="database" label="réplicas" note="Sirven lo que tolera retraso, como el catálogo" />
-			) : (
-				<Actor
-					kind="database"
-					label={mistaken ? 'más réplicas' : 'réplica'}
-					note={mistaken ? 'Más capacidad de lectura, con el mismo retraso' : '«Mis reservas» lee de aquí'}
-					state={{ kind: 'failure', label: mistaken ? 'ninguna tiene la cita' : 'sin la cita' }}
-				/>
-			)
-		}
+		{solved ? (
+			<Actor
+				kind="database"
+				label="réplicas"
+				note="Sirven lo que tolera retraso, como el catálogo"
+			/>
+		) : (
+			<Actor
+				kind="database"
+				label={mistaken ? 'más réplicas' : 'réplica'}
+				note={
+					mistaken ? 'Más capacidad de lectura, con el mismo retraso' : '«Mis reservas» lee de aquí'
+				}
+				state={{ kind: 'failure', label: mistaken ? 'ninguna tiene la cita' : 'sin la cita' }}
+			/>
+		)}
 	</div>
 </div>

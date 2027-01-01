@@ -10,14 +10,10 @@ const { rest, active } = getLessonIcon(Astro.props.id);
 ---
 
 <span data-morph="icon" class="grid size-10 shrink-0 *:[grid-area:1/1]">
-	<span
-		class="group-hover/entry:invisible group-focus-visible/entry:invisible motion-safe:group-hover/entry:animate-frame-back motion-safe:group-focus-visible/entry:animate-frame-back"
-	>
+	<span class="group-hover/entry:invisible group-focus-visible/entry:invisible motion-safe:group-hover/entry:animate-frame-back motion-safe:group-focus-visible/entry:animate-frame-back">
 		<Pixels rows={rest} cell={5} />
 	</span>
-	<span
-		class="invisible group-hover/entry:visible group-focus-visible/entry:visible motion-safe:group-hover/entry:animate-frame motion-safe:group-focus-visible/entry:animate-frame"
-	>
+	<span class="invisible group-hover/entry:visible group-focus-visible/entry:visible motion-safe:group-hover/entry:animate-frame motion-safe:group-focus-visible/entry:animate-frame">
 		<Pixels rows={active} cell={5} />
 	</span>
 </span>

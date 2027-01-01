@@ -6,12 +6,38 @@ summary: El P95 pasa de 200 a 2.500 ms con la CPU y la memoria normales. Hay qu
 exercise:
   statement: 'Un sistema tiene ocho microservicios, Redis, PostgreSQL y dos proveedores externos. El P95 pasa de 200 a 2.500 ms, pero la CPU y la memoria están normales. ¿Cómo localizas la causa?'
   options:
-    - { id: A, text: Aumentar recursos., why: 'CPU y memoria están normales, así que ampliarlas no ataca la causa. El tiempo puede irse en conexiones agotadas, bloqueos o llamadas externas.' }
-    - { id: B, text: Logs individuales., why: 'Cada servicio cuenta su parte. Sin un identificador común cuesta seguir una petición de uno a otro.' }
-    - { id: C, text: Distributed Tracing., verdict: solución, why: 'La traza muestra en qué operación se va el tiempo.' }
-    - { id: D, text: Reiniciar servicios., why: 'Puede aliviar el síntoma un rato y borra pistas sobre la causa.' }
-    - { id: E, text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.', verdict: solución, why: 'Ayudan a explicar por qué se espera ahí, aunque la CPU esté normal.' }
-    - { id: F, text: Más instancias., why: 'Si el tiempo se va en una dependencia, más instancias le mandan más carga.' }
+    - {
+        id: A,
+        text: Aumentar recursos.,
+        why: 'CPU y memoria están normales, así que ampliarlas no ataca la causa. El tiempo puede irse en conexiones agotadas, bloqueos o llamadas externas.',
+      }
+    - {
+        id: B,
+        text: Logs individuales.,
+        why: 'Cada servicio cuenta su parte. Sin un identificador común cuesta seguir una petición de uno a otro.',
+      }
+    - {
+        id: C,
+        text: Distributed Tracing.,
+        verdict: solución,
+        why: 'La traza muestra en qué operación se va el tiempo.',
+      }
+    - {
+        id: D,
+        text: Reiniciar servicios.,
+        why: 'Puede aliviar el síntoma un rato y borra pistas sobre la causa.',
+      }
+    - {
+        id: E,
+        text: 'Métricas de dependencias, conexiones, bloqueos y tiempos de espera.',
+        verdict: solución,
+        why: 'Ayudan a explicar por qué se espera ahí, aunque la CPU esté normal.',
+      }
+    - {
+        id: F,
+        text: Más instancias.,
+        why: 'Si el tiempo se va en una dependencia, más instancias le mandan más carga.',
+      }
 concepts:
   - logs
   - metricas
@@ -49,10 +75,10 @@ Además hay que monitorizar los pools, las colas, la red y las dependencias. En 
 
 ## SLI, SLO y SLA
 
-| Concepto | Ejemplo |
-| --- | --- |
-| SLI | Disponibilidad medida: 99,95 % |
-| SLO | Objetivo interno: 99,9 % |
-| SLA | Compromiso contractual: 99,5 % |
+| Concepto | Ejemplo                        |
+| -------- | ------------------------------ |
+| SLI      | Disponibilidad medida: 99,95 % |
+| SLO      | Objetivo interno: 99,9 %       |
+| SLA      | Compromiso contractual: 99,5 % |
 
 El SLO deja un margen de fallo, el **Error Budget**. Con un objetivo del 99,9 % del tiempo, son 43,2 minutos cada 30 días; si ya se han consumido 20, quedan 23,2. Ese margen ayuda a decidir cuándo publicar funcionalidades nuevas y cuándo dedicar el esfuerzo a la fiabilidad.

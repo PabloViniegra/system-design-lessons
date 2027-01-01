@@ -9,10 +9,21 @@ import Scene from '../Scene.astro';
 >
 	<Flow
 		steps={[
-			{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'OLTP: pedidos, usuarios, pagos' },
+			{
+				kind: 'database',
+				label: 'PostgreSQL',
+				tech: ['postgresql'],
+				note: 'OLTP: pedidos, usuarios, pagos',
+			},
 			{ kind: 'service', label: 'CDC / ETL' },
 			{ kind: 'queue', label: 'Kafka / Pub/Sub', tech: ['kafka', 'pubsub'] },
-			{ kind: 'database', label: 'BigQuery', tech: ['bigquery'], note: 'OLAP: agregaciones y tendencias', focus: true },
+			{
+				kind: 'database',
+				label: 'BigQuery',
+				tech: ['bigquery'],
+				note: 'OLAP: agregaciones y tendencias',
+				focus: true,
+			},
 			{ kind: 'client', label: 'dashboards' },
 		]}
 	/>

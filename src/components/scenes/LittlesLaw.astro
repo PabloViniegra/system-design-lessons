@@ -10,8 +10,23 @@ import Scene from '../Scene.astro';
 	caption="Según la Ley de Little, L = λ × W. Con 1.000 peticiones por segundo y 0,2 segundos de tiempo medio, hay 200 peticiones simultáneas de media. Mueve el control: si el tiempo se duplica, también la concurrencia, aunque llegue el mismo tráfico."
 	simulation="little"
 >
-	<Range label="tiempo medio (ms)" min={50} max={600} step={50} value={200} name="time" text="200 ms" />
-	<Measure label="peticiones simultáneas" value="200" name="inside" rows={10} segments={[{ count: 100, plane: 'signal', name: 'inside' }]} traffic />
+	<Range
+		label="tiempo medio (ms)"
+		min={50}
+		max={600}
+		step={50}
+		value={200}
+		name="time"
+		text="200 ms"
+	/>
+	<Measure
+		label="peticiones simultáneas"
+		value="200"
+		name="inside"
+		rows={10}
+		segments={[{ count: 100, plane: 'signal', name: 'inside' }]}
+		traffic
+	/>
 </Scene>
 
 <script>

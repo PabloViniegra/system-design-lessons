@@ -13,12 +13,18 @@ const patternId = `corte-${view}`;
 ---
 
 <div class="relative grid grid-cols-2">
-	<div class="plate flex min-w-0 flex-col justify-between gap-8 py-6 pr-10 pl-4 [--dx:1.5rem] md:pr-20 md:pl-8 playing:animate-scene-move">
+	<div class="flex min-w-0 flex-col justify-between gap-8 plate py-6 pr-10 pl-4 [--dx:1.5rem] md:pr-20 md:pl-8 playing:animate-scene-move">
 		<p class="font-pixel text-label-lg max-md:text-label">Madrid</p>
 		<p class="font-pixel text-figure">{units}</p>
 		<div>
 			<p class="font-pixel text-label">{solved || mistaken ? 'vende la unidad' : 'cree tener 1'}</p>
-			<p>{solved ? 'Tiene autoridad sobre el inventario' : mistaken ? 'Decide sin consultar a Fráncfort' : 'Recibe una compra'}</p>
+			<p>
+				{solved
+					? 'Tiene autoridad sobre el inventario'
+					: mistaken
+						? 'Decide sin consultar a Fráncfort'
+						: 'Recibe una compra'}
+			</p>
 		</div>
 	</div>
 	<div
@@ -27,19 +33,44 @@ const patternId = `corte-${view}`;
 			!solved && 'plate',
 		]}
 	>
-		{solved && <div aria-hidden="true" class="plate opacity-0 absolute inset-0 [--at:700ms] playing:animate-scene-gone" />}
+		{solved && (
+			<div
+				aria-hidden="true"
+				class="absolute inset-0 plate opacity-0 [--at:700ms] playing:animate-scene-gone"
+			/>
+		)}
 		<p class="font-pixel text-label-lg max-md:text-label">Fráncfort</p>
-		<p class:list={['font-pixel text-figure', solved && 'text-dust-far']} aria-hidden={solved ? 'true' : undefined}>{units}</p>
+		<p
+			class:list={['font-pixel text-figure', solved && 'text-dust-far']}
+			aria-hidden={solved ? 'true' : undefined}
+		>
+			{units}
+		</p>
 		<div>
-			<p class="font-pixel text-label">{solved ? 'rechaza la compra' : mistaken ? 'vende la misma' : 'cree tener 1'}</p>
-			<p>{solved ? 'Sigue mostrando el catálogo' : mistaken ? 'Decide sin consultar a Madrid' : 'Recibe otra compra'}</p>
+			<p class="font-pixel text-label">
+				{solved ? 'rechaza la compra' : mistaken ? 'vende la misma' : 'cree tener 1'}
+			</p>
+			<p>
+				{solved
+					? 'Sigue mostrando el catálogo'
+					: mistaken
+						? 'Decide sin consultar a Madrid'
+						: 'Recibe otra compra'}
+			</p>
 		</div>
 	</div>
-	<svg aria-hidden="true" class="absolute inset-y-0 left-1/2 h-full w-12 -translate-x-1/2 md:w-24" shape-rendering="crispEdges">
+	<svg
+		aria-hidden="true"
+		class="absolute inset-y-0 left-1/2 h-full w-12 -translate-x-1/2 md:w-24"
+		shape-rendering="crispEdges"
+	>
 		<defs>
 			<pattern id={patternId} width="100%" height="96" patternUnits="userSpaceOnUse">
 				<svg viewBox="0 0 6 6" width="100%" height="96" preserveAspectRatio="none">
-					<path class="fill-void" d="M0 0h3v1h1v1h1v1h1v1h-1v1h-1v1h-4v-1h1v-1h1v-1h-1v-1h-1z"></path>
+					<path
+						class="fill-void"
+						d="M0 0h3v1h1v1h1v1h1v1h-1v1h-1v1h-4v-1h1v-1h1v-1h-1v-1h-1z"
+					></path>
 					<path class="fill-signal" d="M2 0h1v1h1v1h1v2h-1v1h-1v1h-1v-1h1v-1h1v-2h-1v-1h-1z"></path>
 				</svg>
 			</pattern>

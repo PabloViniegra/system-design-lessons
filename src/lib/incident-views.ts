@@ -25,7 +25,9 @@ export function setUpIncidentViews() {
 
 	const nameMistake = () => {
 		if (mistakeLabel) {
-			mistakeLabel.textContent = option?.checked ? `con tu opción, la ${mistake}` : `con la opción ${mistake}`;
+			mistakeLabel.textContent = option?.checked
+				? `con tu opción, la ${mistake}`
+				: `con la opción ${mistake}`;
 		}
 	};
 

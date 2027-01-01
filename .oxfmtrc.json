@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "useTabs": true,
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles/global.css",
+    "attributes": ["class:list"]
+  },
+  "overrides": [
+    {
+      "files": ["*.json"],
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2
+      }
+    }
+  ],
+  "ignorePatterns": [".impeccable/**", "tools/oxlint/anti-slop/**"]
+}

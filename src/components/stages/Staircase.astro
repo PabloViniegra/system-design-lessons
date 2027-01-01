@@ -28,32 +28,41 @@ const calls = [
 
 <div class="relative grid grid-rows-[1fr_auto] gap-6 py-6">
 	<ol class="grid grid-rows-4 gap-4">
-		{
-			calls.map(({ label, ms, start, width }, index) => {
-				const isLast = index === calls.length - 1;
+		{calls.map(({ label, ms, start, width }, index) => {
+			const isLast = index === calls.length - 1;
 
-				return (
-					<li
-						class="flex flex-col gap-1"
-						style={`--start: ${(start / TOTAL) * 100}%; --width: ${(width / TOTAL) * 100}%; --at: ${start * 5}ms; --time: ${width * 5}ms`}
+			return (
+				<li
+					class="flex flex-col gap-1"
+					style={`--start: ${(start / TOTAL) * 100}%; --width: ${(width / TOTAL) * 100}%; --at: ${start * 5}ms; --time: ${width * 5}ms`}
+				>
+					<p
+						class:list={[
+							'font-pixel text-label',
+							start > TOTAL / 2 ? 'max-md:pr-4 max-md:text-right md:pl-(--start)' : 'pl-(--start)',
+						]}
 					>
-						<p class:list={['font-pixel text-label', start > TOTAL / 2 ? 'max-md:pr-4 max-md:text-right md:pl-(--start)' : 'pl-(--start)']}>
-							{label} <span class="text-bone">{mistaken ? 'gRPC' : `${ms} ms`}</span>
-						</p>
-						<div
-							aria-hidden="true"
-							class:list={[
-								'ml-(--start) w-(--width) grow [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
-								isLast && !solved ? 'plate-signal' : 'plate',
-							]}
-						/>
-					</li>
-				);
-			})
-		}
+						{label} <span class="text-bone">{mistaken ? 'gRPC' : `${ms} ms`}</span>
+					</p>
+					<div
+						aria-hidden="true"
+						class:list={[
+							'ml-(--start) w-(--width) grow [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
+							isLast && !solved ? 'plate-signal' : 'plate',
+						]}
+					/>
+				</li>
+			);
+		})}
 	</ol>
 	<div class="flex flex-col items-start gap-6 pr-6 md:pr-16 xl:absolute xl:top-6 xl:right-0">
-		<p class:list={['font-pixel', mistaken ? 'text-title' : 'text-figure']}>{solved ? '300 ms' : mistaken ? 'en fila' : '700 ms'}</p>
-		{solved ? <State kind="success" label="sin reseñas, la página sale" /> : <State kind="failure" label="falla una y falla la página" />}
+		<p class:list={['font-pixel', mistaken ? 'text-title' : 'text-figure']}>
+			{solved ? '300 ms' : mistaken ? 'en fila' : '700 ms'}
+		</p>
+		{solved ? (
+			<State kind="success" label="sin reseñas, la página sale" />
+		) : (
+			<State kind="failure" label="falla una y falla la página" />
+		)}
 	</div>
 </div>

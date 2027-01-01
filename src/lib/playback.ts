@@ -13,14 +13,22 @@ function playFlows(scene: HTMLElement) {
 	const flows = scene.querySelectorAll('[data-flow]:not([data-inactive] *)');
 	let stepCount = 0;
 
-	timeline.to(scene.querySelectorAll('[data-pending]:not([data-inactive] *)'), { opacity: PENDING_OPACITY });
+	timeline.to(scene.querySelectorAll('[data-pending]:not([data-inactive] *)'), {
+		opacity: PENDING_OPACITY,
+	});
 
 	for (const flow of flows) {
 		let isParallel = false;
 
-		for (const part of flow.querySelectorAll<HTMLElement | SVGElement>('[data-step], [data-arrow]')) {
+		for (const part of flow.querySelectorAll<HTMLElement | SVGElement>(
+			'[data-step], [data-arrow]',
+		)) {
 			if (part.dataset.arrow === undefined) {
-				timeline.to(part.querySelectorAll('[data-pending]'), { opacity: 1 }, isParallel ? '<' : '>');
+				timeline.to(
+					part.querySelectorAll('[data-pending]'),
+					{ opacity: 1 },
+					isParallel ? '<' : '>',
+				);
 
 				if (!isParallel) {
 					stepCount += 1;
@@ -71,7 +79,11 @@ export function setUpPlayback(scenes: HTMLElement[]) {
 	gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 		const listeners = new AbortController();
 		const { signal } = listeners;
-		const timelines = new Map<HTMLElement, { timeline: gsap.core.Timeline; stepCount: number; currentStep: number }>();
+
+		const timelines = new Map<
+			HTMLElement,
+			{ timeline: gsap.core.Timeline; stepCount: number; currentStep: number }
+		>();
 
 		const setStepStatus = (scene: HTMLElement, text: string) => {
 			const status = scene.querySelector<HTMLElement>('[data-step-status]');

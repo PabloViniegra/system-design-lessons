@@ -16,7 +16,9 @@ import { getSceneTitles } from '../lib/scenes';
 import { normalize, searchTerms } from '../lib/search';
 import { technologyIds } from '../lib/technologies';
 
-const incidentTitles = new Map((await getCollection('incidents')).map(({ id, data }) => [id, data.title]));
+const incidentTitles = new Map(
+	(await getCollection('incidents')).map(({ id, data }) => [id, data.title]),
+);
 
 const patternTexts = (await getCollection('patterns')).flatMap(({ data }) => [
 	...data.names.map(({ label }) => label),
@@ -52,7 +54,9 @@ const parts = await Promise.all(
 );
 
 const titles = Object.fromEntries(
-	parts.flatMap((part) => part.lessons.map(({ id, data }) => [`${import.meta.env.BASE_URL}${id}/`, data.title])),
+	parts.flatMap((part) =>
+		part.lessons.map(({ id, data }) => [`${import.meta.env.BASE_URL}${id}/`, data.title]),
+	),
 );
 
 const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => data.exercise);
@@ -65,21 +69,29 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 	<main id="contenido" class="overflow-x-clip px-6 pt-4 pb-16 md:px-16">
 		<div class="flex min-h-svh flex-col">
 			<div class="@container">
-				<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">System Design Lessons</h1>
+				<h1 class="font-pixel text-display lowercase xl:text-display-line xl:whitespace-nowrap">
+					System Design Lessons
+				</h1>
 			</div>
 			<Flood>
 				<p class="mb-4 max-w-reading">
-					Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un
-					manual de arquitectura y referencia.
+					Diecinueve ejercicios de diseño de sistemas con la solución comentada. Después, un manual
+					de arquitectura y referencia.
 				</p>
-				{
-					firstExercise && (
-						<a href={`${import.meta.env.BASE_URL}${firstExercise.id}/`} data-resume class="group font-pixel text-label">
-							<span class="block text-bone" data-resume-label>empezar por el primer ejercicio</span>
-							<span class="group-hover:bg-signal group-hover:text-on-signal" data-resume-title>{firstExercise.data.title}</span>
-						</a>
-					)
-				}
+				{firstExercise && (
+					<a
+						href={`${import.meta.env.BASE_URL}${firstExercise.id}/`}
+						data-resume
+						class="group font-pixel text-label"
+					>
+						<span class="block text-bone" data-resume-label>
+							empezar por el primer ejercicio
+						</span>
+						<span class="group-hover:bg-signal group-hover:text-on-signal" data-resume-title>
+							{firstExercise.data.title}
+						</span>
+					</a>
+				)}
 				{/* En línea y junto al enlace: si cambiara con la página ya pintada, la movería. */}
 				<script is:inline define:vars={{ titles }}>
 					const resume = document.querySelector('[data-resume]');
@@ -111,15 +123,13 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 			<div data-filter-extra>
 				<nav aria-label="Partes">
 					<ul class="flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
-						{
-							[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
-								<li>
-									<TextLink href={`#${id}`} class="lowercase">
-										{title}
-									</TextLink>
-								</li>
-							))
-						}
+						{[...parts, { id: 'tecnologias', title: 'Tecnologías' }].map(({ id, title }) => (
+							<li>
+								<TextLink href={`#${id}`} class="lowercase">
+									{title}
+								</TextLink>
+							</li>
+						))}
 						<li>
 							<TextLink href={`${import.meta.env.BASE_URL}glosario/`} class="lowercase">
 								Glosario
@@ -130,44 +140,64 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 			</div>
 		</div>
 
-		{
-			parts.map((part) => (
-				<IndexSection id={part.id} title={part.title} data-filter-section>
-					<Mural slot="opening" ids={part.lessons.map(({ id }) => id)} />
-					<p slot="controls" data-visit-count hidden class="flex items-baseline gap-2 font-pixel text-label text-bone">
-						<span aria-hidden="true" class="size-cell bg-ivory forced-colors:forced-color-adjust-none" />
-						<span data-visit-total />
-					</p>
-					{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
-					<ol class="gap-x-16 md:columns-2">
-						{part.lessons.map(({ id, data, search }) => (
-							<li
-								class="group/item relative break-inside-avoid pb-8 pl-6"
-								data-title={normalize(data.title)}
-								data-search={search}
-							>
-								<DottedLine class="absolute top-6 left-0 h-full stroke-dust-mid stroke-dot-mid group-[:not(:has(~_li:not([hidden])))]/item:hidden" />
-								<span aria-hidden="true" class="absolute top-4 left-0 size-cell border-2 border-dust-mid bg-void" />
-								<a href={`${import.meta.env.BASE_URL}${id}/`} class="group/entry flex gap-4">
-									<LessonIcon id={id} />
-									<span>
-										<span class="block py-1 font-pixel text-label">
-											<span class="text-bone">{data.order}</span>{' '}
-											<span data-morph="title" class="group-hover/entry:bg-signal group-hover/entry:text-on-signal">{data.title}</span>
-											<Visited id={id} stop />
+		{parts.map((part) => (
+			<IndexSection id={part.id} title={part.title} data-filter-section>
+				<Mural slot="opening" ids={part.lessons.map(({ id }) => id)} />
+				<p
+					slot="controls"
+					data-visit-count
+					hidden
+					class="flex items-baseline gap-2 font-pixel text-label text-bone"
+				>
+					<span
+						aria-hidden="true"
+						class="size-cell bg-ivory forced-colors:forced-color-adjust-none"
+					/>
+					<span data-visit-total />
+				</p>
+				{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
+				<ol class="gap-x-16 md:columns-2">
+					{part.lessons.map(({ id, data, search }) => (
+						<li
+							class="group/item relative break-inside-avoid pb-8 pl-6"
+							data-title={normalize(data.title)}
+							data-search={search}
+						>
+							<DottedLine class="absolute top-6 left-0 h-full stroke-dust-mid stroke-dot-mid group-[:not(:has(~_li:not([hidden])))]/item:hidden" />
+							<span
+								aria-hidden="true"
+								class="absolute top-4 left-0 size-cell border-2 border-dust-mid bg-void"
+							/>
+							<a href={`${import.meta.env.BASE_URL}${id}/`} class="group/entry flex gap-4">
+								<LessonIcon id={id} />
+								<span>
+									<span class="block py-1 font-pixel text-label">
+										<span class="text-bone">{data.order}</span>{' '}
+										<span
+											data-morph="title"
+											class="group-hover/entry:bg-signal group-hover/entry:text-on-signal"
+										>
+											{data.title}
 										</span>
-										<span class="mt-1 block max-w-reading max-md:hidden text-bone">{data.summary}</span>
+										<Visited id={id} stop />
 									</span>
-								</a>
-							</li>
-						))}
-					</ol>
-				</IndexSection>
-			))
-		}
+									<span class="mt-1 block max-w-reading text-bone max-md:hidden">
+										{data.summary}
+									</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</IndexSection>
+		))}
 
 		<IndexSection id="tecnologias" title="Tecnologías" data-filter-extra>
-			<TextLink slot="controls" href={`${import.meta.env.BASE_URL}tecnologias/`} class="font-pixel text-label lowercase">
+			<TextLink
+				slot="controls"
+				href={`${import.meta.env.BASE_URL}tecnologias/`}
+				class="font-pixel text-label lowercase"
+			>
 				ver índice completo
 			</TextLink>
 			<TechnologyList ids={technologyIds} label="Lecciones por tecnología" />

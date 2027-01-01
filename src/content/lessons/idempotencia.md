@@ -6,11 +6,32 @@ summary: El relay cae antes de marcar un evento como publicado, lo repite y el c
 exercise:
   statement: 'El relay publica AppointmentCreated, pero cae antes de marcarlo como publicado. Al reiniciarse lo publica otra vez y el correo se envía dos veces. ¿Cómo evitas el correo duplicado?'
   options:
-    - { id: A, text: Eliminar reintentos., why: 'Evita duplicados y pierde correos: tras un fallo temporal, nadie vuelve a intentarlo.' }
-    - { id: B, text: Marcar publicado antes de enviarlo., why: 'Si cae entre marcar y enviar, el evento no se publica nunca.' }
-    - { id: C, text: Identificador único de evento y detección de procesados., verdict: solución, why: 'El identificador no cambia en los reenvíos, así que el consumidor reconoce el evento repetido y lo descarta.' }
-    - { id: D, text: Deduplicación con Redis., why: 'Es una forma de aplicar C. Si la clave expira o Redis la pierde, el correo puede repetirse.' }
-    - { id: E, text: Más workers., why: 'El duplicado aparece porque el relay repite la publicación. Más workers no lo detectan, y dos de ellos podrían procesar las dos copias a la vez.' }
+    - {
+        id: A,
+        text: Eliminar reintentos.,
+        why: 'Evita duplicados y pierde correos: tras un fallo temporal, nadie vuelve a intentarlo.',
+      }
+    - {
+        id: B,
+        text: Marcar publicado antes de enviarlo.,
+        why: 'Si cae entre marcar y enviar, el evento no se publica nunca.',
+      }
+    - {
+        id: C,
+        text: Identificador único de evento y detección de procesados.,
+        verdict: solución,
+        why: 'El identificador no cambia en los reenvíos, así que el consumidor reconoce el evento repetido y lo descarta.',
+      }
+    - {
+        id: D,
+        text: Deduplicación con Redis.,
+        why: 'Es una forma de aplicar C. Si la clave expira o Redis la pierde, el correo puede repetirse.',
+      }
+    - {
+        id: E,
+        text: Más workers.,
+        why: 'El duplicado aparece porque el relay repite la publicación. Más workers no lo detectan, y dos de ellos podrían procesar las dos copias a la vez.',
+      }
 keyLesson: 'En sistemas distribuidos: at-least-once + consumidores idempotentes suele ser una opción práctica.'
 concepts:
   - idempotencia
@@ -58,8 +79,8 @@ La clave incluye el tipo de correo porque un mismo evento puede generar varios.
 
 ## Garantías de entrega
 
-| Entrega | Garantía |
-| --- | --- |
-| At-most-once | Sin duplicados de entrega; puede perderse. |
-| At-least-once | Se reintenta bajo las condiciones del sistema; puede duplicarse. |
-| Exactly-once | Garantía delimitada por el sistema; no implica que todo efecto externo ocurra una sola vez. |
+| Entrega       | Garantía                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| At-most-once  | Sin duplicados de entrega; puede perderse.                                                  |
+| At-least-once | Se reintenta bajo las condiciones del sistema; puede duplicarse.                            |
+| Exactly-once  | Garantía delimitada por el sistema; no implica que todo efecto externo ocurra una sola vez. |

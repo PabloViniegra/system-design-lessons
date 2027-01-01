@@ -7,14 +7,14 @@ summary: Pasar de usuarios diarios a peticiones, ancho de banda y concurrencia c
 
 ## De usuarios a megabits
 
-| Ejemplo | Resultado |
-| --- | --- |
-| 100.000 DAU × 50 peticiones/día | 5 millones de peticiones/día |
-| × 30 días | 150 millones/mes |
-| 5 millones / 86.400 | 57,9 RPS medios |
-| Pico 10× | 579 RPS |
-| 25 KB por respuesta × 150 millones | 3.750 GB/mes (decimal) |
-| 579 RPS × 25 KB × 8 | 115,8 Mbps pico |
+| Ejemplo                            | Resultado                    |
+| ---------------------------------- | ---------------------------- |
+| 100.000 DAU × 50 peticiones/día    | 5 millones de peticiones/día |
+| × 30 días                          | 150 millones/mes             |
+| 5 millones / 86.400                | 57,9 RPS medios              |
+| Pico 10×                           | 579 RPS                      |
+| 25 KB por respuesta × 150 millones | 3.750 GB/mes (decimal)       |
+| 579 RPS × 25 KB × 8                | 115,8 Mbps pico              |
 
 La estimación no incluye compresión, caché ni transferencias adicionales, y hay que validarla con pruebas.
 

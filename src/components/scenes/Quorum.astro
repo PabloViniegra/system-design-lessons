@@ -16,38 +16,40 @@ const clusters = [
 	simulation="quorum"
 >
 	<ul class="flex flex-col gap-8">
-		{
-			clusters.map(({ size, quorum }) => (
-				<li data-quorum={quorum}>
-					<p class="font-pixel text-label">
-						{size} nodos <span class="text-bone">quorum {quorum}</span>
+		{clusters.map(({ size, quorum }) => (
+			<li data-quorum={quorum}>
+				<p class="font-pixel text-label">
+					{size} nodos <span class="text-bone">quorum {quorum}</span>
+				</p>
+				<div
+					role="group"
+					aria-label={`Clúster de ${size} nodos`}
+					class="mt-4 flex flex-wrap gap-cell"
+				>
+					{Array.from({ length: size }, (_, index) => (
+						<button
+							type="button"
+							aria-label={`nodo ${index + 1} caído`}
+							aria-pressed={index === size - 1 ? 'true' : 'false'}
+							class="group/node flex size-9 cursor-pointer items-center justify-center bg-ivory hover:bg-signal aria-pressed:bg-dust-mid aria-pressed:hover:bg-signal forced-colors:forced-color-adjust-none"
+						>
+							<span class="hidden size-5 bg-void group-aria-pressed/node:block" />
+						</button>
+					))}
+				</div>
+				<div role="status" class="mt-4 flex flex-wrap gap-x-4">
+					<p data-outcome="quorum">
+						<State kind="success" label="hay quorum" />
 					</p>
-					<div role="group" aria-label={`Clúster de ${size} nodos`} class="mt-4 flex flex-wrap gap-cell">
-						{Array.from({ length: size }, (_, index) => (
-							<button
-								type="button"
-								aria-label={`nodo ${index + 1} caído`}
-								aria-pressed={index === size - 1 ? 'true' : 'false'}
-								class="group/node flex size-9 cursor-pointer items-center justify-center bg-ivory hover:bg-signal aria-pressed:bg-dust-mid aria-pressed:hover:bg-signal forced-colors:forced-color-adjust-none"
-							>
-								<span class="hidden size-5 bg-void group-aria-pressed/node:block" />
-							</button>
-						))}
-					</div>
-					<div role="status" class="mt-4 flex flex-wrap gap-x-4">
-						<p data-outcome="quorum">
-							<State kind="success" label="hay quorum" />
-						</p>
-						<p data-outcome="lost" hidden>
-							<State kind="failure" label="sin quorum" />
-						</p>
-						<p class="font-pixel text-label text-bone" data-alive>
-							responden {size - 1} de {size}
-						</p>
-					</div>
-				</li>
-			))
-		}
+					<p data-outcome="lost" hidden>
+						<State kind="failure" label="sin quorum" />
+					</p>
+					<p class="font-pixel text-label text-bone" data-alive>
+						responden {size - 1} de {size}
+					</p>
+				</div>
+			</li>
+		))}
 	</ul>
 </Scene>
 

@@ -10,7 +10,14 @@ interface Props extends HTMLAttributes<'section'> {
 	anchorClass?: string;
 }
 
-const { id, title, region = true, anchorClass = 'scroll-mt-8', class: className, ...attributes } = Astro.props;
+const {
+	id,
+	title,
+	region = true,
+	anchorClass = 'scroll-mt-8',
+	class: className,
+	...attributes
+} = Astro.props;
 ---
 
 <section
@@ -18,11 +25,17 @@ const { id, title, region = true, anchorClass = 'scroll-mt-8', class: className,
 	class:list={['mt-24 grid gap-x-16 gap-y-8 xl:grid-cols-[1fr_3fr]', className]}
 	{...attributes}
 >
-	{Astro.slots.has('opening') && <div class="xl:col-span-2"><slot name="opening" /></div>}
+	{Astro.slots.has('opening') && (
+		<div class="xl:col-span-2">
+			<slot name="opening" />
+		</div>
+	)}
 	{/* El ancla va fuera del bloque fijo: dentro, un salto hacia arriba se detendría al final de la sección. */}
 	<div id={id} class={anchorClass}>
 		<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 xl:sticky xl:top-8 xl:flex-col xl:items-start">
-			<h2 id={`${id}-titulo`} class="font-pixel text-label-lg">{title}</h2>
+			<h2 id={`${id}-titulo`} class="font-pixel text-label-lg">
+				{title}
+			</h2>
 			<slot name="controls" />
 		</div>
 	</div>

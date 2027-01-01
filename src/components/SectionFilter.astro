@@ -11,7 +11,17 @@ interface Props {
 	class?: string;
 }
 
-const { id, label, placeholder, sectionSelector, entrySelector, singular, plural, emptyText, class: className } = Astro.props;
+const {
+	id,
+	label,
+	placeholder,
+	sectionSelector,
+	entrySelector,
+	singular,
+	plural,
+	emptyText,
+	class: className,
+} = Astro.props;
 ---
 
 <search
@@ -23,7 +33,9 @@ const { id, label, placeholder, sectionSelector, entrySelector, singular, plural
 	data-empty-text={emptyText}
 	class:list={['hidden max-w-reading in-data-review:block', className]}
 >
-	<label for={id} class="font-pixel text-label">{label}</label>
+	<label for={id} class="font-pixel text-label">
+		{label}
+	</label>
 	<input
 		id={id}
 		type="search"
@@ -47,10 +59,13 @@ const { id, label, placeholder, sectionSelector, entrySelector, singular, plural
 			continue;
 		}
 
-		const sections = Array.from(document.querySelectorAll<HTMLElement>(sectionSelector), (section) => ({
-			section,
-			entries: [...section.querySelectorAll<HTMLElement>(entrySelector)],
-		}));
+		const sections = Array.from(
+			document.querySelectorAll<HTMLElement>(sectionSelector),
+			(section) => ({
+				section,
+				entries: [...section.querySelectorAll<HTMLElement>(entrySelector)],
+			}),
+		);
 
 		const update = () => {
 			const words = normalize(input.value).split(' ').filter(Boolean);

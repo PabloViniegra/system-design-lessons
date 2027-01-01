@@ -8,28 +8,31 @@ interface Props {
 const { name, legend, options } = Astro.props;
 ---
 
-<fieldset data-choice={name} class="hidden flex-wrap gap-x-8 in-data-review:flex gap-y-4 font-pixel text-label">
+<fieldset
+	data-choice={name}
+	class="hidden flex-wrap gap-x-8 gap-y-4 font-pixel text-label in-data-review:flex"
+>
 	<legend class="mb-2 font-sans text-body text-bone">{legend}</legend>
-	{
-		options.map(({ value, label }, index) => (
-			<label class="flex cursor-pointer items-center gap-2 py-2 text-bone hover:text-ivory has-checked:text-ivory">
-				<input
-					type="radio"
-					name={name}
-					value={value}
-					checked={index === 0}
-					autocomplete="off"
-					class="size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid bg-clip-content p-1 checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none"
-				/>
-				<span>{label}</span>
-			</label>
-		))
-	}
+	{options.map(({ value, label }, index) => (
+		<label class="flex cursor-pointer items-center gap-2 py-2 text-bone hover:text-ivory has-checked:text-ivory">
+			<input
+				type="radio"
+				name={name}
+				value={value}
+				checked={index === 0}
+				autocomplete="off"
+				class="size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid bg-clip-content p-1 checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none"
+			/>
+			<span>{label}</span>
+		</label>
+	))}
 </fieldset>
 
 <script>
 	for (const choice of document.querySelectorAll<HTMLElement>('[data-choice]')) {
-		const views = document.querySelectorAll<HTMLElement>(`[data-view-of="${choice.dataset.choice}"]`);
+		const views = document.querySelectorAll<HTMLElement>(
+			`[data-view-of="${choice.dataset.choice}"]`,
+		);
 
 		choice.addEventListener('change', ({ target }) => {
 			if (!(target instanceof HTMLInputElement) || views.length === 0) {

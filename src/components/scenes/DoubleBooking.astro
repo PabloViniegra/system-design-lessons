@@ -17,7 +17,13 @@ import Variant from '../Variant.astro';
 						{ kind: 'service', label: 'instancia 1', note: 'Ve libre las 17:00' },
 						{ kind: 'service', label: 'instancia 2', note: 'También, a la vez' },
 					],
-					{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], focus: true, state: { kind: 'failure', label: 'dos reservas' } },
+					{
+						kind: 'database',
+						label: 'PostgreSQL',
+						tech: ['postgresql'],
+						focus: true,
+						state: { kind: 'failure', label: 'dos reservas' },
+					},
 				]}
 			/>
 		</Variant>
@@ -25,10 +31,26 @@ import Variant from '../Variant.astro';
 			<Flow
 				steps={[
 					[
-						{ kind: 'service', label: 'instancia 1', note: 'Inserta', state: { kind: 'success', label: 'reservada' } },
-						{ kind: 'service', label: 'instancia 2', note: 'Inserta', state: { kind: 'failure', label: '409 Conflict' } },
+						{
+							kind: 'service',
+							label: 'instancia 1',
+							note: 'Inserta',
+							state: { kind: 'success', label: 'reservada' },
+						},
+						{
+							kind: 'service',
+							label: 'instancia 2',
+							note: 'Inserta',
+							state: { kind: 'failure', label: '409 Conflict' },
+						},
 					],
-					{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], focus: true, state: { kind: 'success', label: 'una reserva' } },
+					{
+						kind: 'database',
+						label: 'PostgreSQL',
+						tech: ['postgresql'],
+						focus: true,
+						state: { kind: 'success', label: 'una reserva' },
+					},
 				]}
 			/>
 		</Variant>

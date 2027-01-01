@@ -18,23 +18,23 @@ technologies: [postgresql, redis, cloud-run, vue, react, fastapi, spring-boot]
 
 ## Cuatro métricas
 
-| Métrica | Qué mide |
-| --- | --- |
-| Latencia | Tiempo de respuesta. P50 es la mediana; con P95, el 95 % de las solicitudes tarda como máximo ese valor; con P99, el 99 %. |
-| Throughput | Trabajo por unidad de tiempo: RPS, TPS, mensajes/s o MB/s. |
-| Disponibilidad | Proporción del tiempo en que el sistema está operativo. |
-| Escalabilidad | Capacidad para soportar más carga incorporando recursos. |
+| Métrica        | Qué mide                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Latencia       | Tiempo de respuesta. P50 es la mediana; con P95, el 95 % de las solicitudes tarda como máximo ese valor; con P99, el 99 %. |
+| Throughput     | Trabajo por unidad de tiempo: RPS, TPS, mensajes/s o MB/s.                                                                 |
+| Disponibilidad | Proporción del tiempo en que el sistema está operativo.                                                                    |
+| Escalabilidad  | Capacidad para soportar más carga incorporando recursos.                                                                   |
 
 La media puede ocultar las peticiones lentas, y por eso la latencia se mira en percentiles. Un mismo servicio puede tener un P50 de 80 ms, un P95 de 250 ms y un P99 de 1.200 ms: la mitad de las peticiones responde en 80 ms o menos, pero una de cada cien tarda 1.200 ms o más.
 
 ## Cuánta caída permite cada nueve
 
 | Disponibilidad | Caída máxima en 30 días |
-| --- | --- |
-| 99 % | 7 h 12 min |
-| 99,9 % | 43 min 12 s |
-| 99,99 % | 4 min 19 s |
-| 99,999 % | 26 s |
+| -------------- | ----------------------- |
+| 99 %           | 7 h 12 min              |
+| 99,9 %         | 43 min 12 s             |
+| 99,99 %        | 4 min 19 s              |
+| 99,999 %       | 26 s                    |
 
 ## Escalado vertical y horizontal
 

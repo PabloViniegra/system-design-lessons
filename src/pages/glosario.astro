@@ -34,7 +34,9 @@ const letters = [
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<h1 class="font-pixel text-title lowercase">Glosario</h1>
 			<div>
-				<p class="max-w-reading">{concepts.length} conceptos, con las lecciones que los tienen entre sus conceptos clave.</p>
+				<p class="max-w-reading">
+					{concepts.length} conceptos, con las lecciones que los tienen entre sus conceptos clave.
+				</p>
 				<p class="mt-4">
 					<TextLink href={import.meta.env.BASE_URL}>
 						volver al índice
@@ -55,56 +57,64 @@ const letters = [
 		/>
 		<nav id="letras" aria-label="Letras" class="sticky top-0 z-10 mt-8 scroll-mt-8 bg-void py-4">
 			<ul class="flex flex-wrap gap-x-6 gap-y-2 font-pixel text-label">
-				{
-					letters.map(({ letter, id }) => (
-						<li>
-							<TextLink href={`#${id}`} class="after:-inset-x-3">
-								{letter}
-							</TextLink>
-						</li>
-					))
-				}
+				{letters.map(({ letter, id }) => (
+					<li>
+						<TextLink href={`#${id}`} class="after:-inset-x-3">
+							{letter}
+						</TextLink>
+					</li>
+				))}
 			</ul>
 		</nav>
-		{
-			letters.map(({ letter, id, entries }) => (
-				<IndexSection id={id} title={letter} region={false} anchorClass="scroll-mt-32 md:scroll-mt-24" data-glossary-section>
-					<a slot="controls" href="#letras" class="tap-area text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory">
-						volver a las letras
-					</a>
-					<dl class="gap-x-16 md:columns-2">
-						{entries.map((concept) => (
-							<div
-								id={concept.id}
-								data-glossary-entry
-								data-search={normalize(`${concept.term} ${concept.definition} ${concept.lessons.map((l) => l.data.title).join(' ')}`)}
-								class="group scroll-mt-32 break-inside-avoid pb-8 md:scroll-mt-24"
-							>
-								<dt class="font-pixel text-label group-target:text-signal">
-									<dfn class="not-italic">{concept.term}</dfn>
-								</dt>
-								<dd class="mt-2 max-w-reading">{concept.definition}</dd>
-								{concept.lessons.length > 0 && (
-									<dd class="mt-2 text-bone">
-										<ul aria-label={`Lecciones sobre ${concept.term}`}>
-											{concept.lessons.map((lesson) => (
-												<li class="pl-4 -indent-4">
-													<a
-														href={`${import.meta.env.BASE_URL}${lesson.id}/`}
-														class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
-													>
-														{lesson.data.title}
-													</a>
-												</li>
-											))}
-										</ul>
-									</dd>
-								)}
-							</div>
-						))}
-					</dl>
-				</IndexSection>
-			))
-		}
+		{letters.map(({ letter, id, entries }) => (
+			<IndexSection
+				id={id}
+				title={letter}
+				region={false}
+				anchorClass="scroll-mt-32 md:scroll-mt-24"
+				data-glossary-section
+			>
+				<a
+					slot="controls"
+					href="#letras"
+					class="tap-area text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory"
+				>
+					volver a las letras
+				</a>
+				<dl class="gap-x-16 md:columns-2">
+					{entries.map((concept) => (
+						<div
+							id={concept.id}
+							data-glossary-entry
+							data-search={normalize(
+								`${concept.term} ${concept.definition} ${concept.lessons.map((l) => l.data.title).join(' ')}`,
+							)}
+							class="group scroll-mt-32 break-inside-avoid pb-8 md:scroll-mt-24"
+						>
+							<dt class="font-pixel text-label group-target:text-signal">
+								<dfn class="not-italic">{concept.term}</dfn>
+							</dt>
+							<dd class="mt-2 max-w-reading">{concept.definition}</dd>
+							{concept.lessons.length > 0 && (
+								<dd class="mt-2 text-bone">
+									<ul aria-label={`Lecciones sobre ${concept.term}`}>
+										{concept.lessons.map((lesson) => (
+											<li class="pl-4 -indent-4">
+												<a
+													href={`${import.meta.env.BASE_URL}${lesson.id}/`}
+													class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
+												>
+													{lesson.data.title}
+												</a>
+											</li>
+										))}
+									</ul>
+								</dd>
+							)}
+						</div>
+					))}
+				</dl>
+			</IndexSection>
+		))}
 	</main>
 </BaseLayout>

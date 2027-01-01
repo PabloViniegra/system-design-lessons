@@ -6,13 +6,13 @@ omitted:
   - section: rounded
     reason: El sistema no usa esquinas redondeadas.
 colors:
-  signal: "#ffab1a"
-  void: "#000000"
-  ivory: "#e9e1cf"
-  bone: "#b9b2a4"
-  ash: "#8a857c"
-  dust-mid: "#7d7871"
-  dust-far: "#3d3b38"
+  signal: '#ffab1a'
+  void: '#000000'
+  ivory: '#e9e1cf'
+  bone: '#b9b2a4'
+  ash: '#8a857c'
+  dust-mid: '#7d7871'
+  dust-far: '#3d3b38'
 typography:
   pixel:
     fontFamily: Jersey 10
@@ -70,16 +70,16 @@ motion:
     timingFunction: steps
 components:
   dot-far:
-    backgroundColor: "{colors.dust-far}"
+    backgroundColor: '{colors.dust-far}'
     size: 1.6px
   dot-mid:
-    backgroundColor: "{colors.dust-mid}"
+    backgroundColor: '{colors.dust-mid}'
     size: 2px
   dot-front:
-    backgroundColor: "{colors.ivory}"
+    backgroundColor: '{colors.ivory}'
     size: 2.6px
   reading-dot:
-    backgroundColor: "{colors.signal}"
+    backgroundColor: '{colors.signal}'
     size: 12px
   lesson-icon:
     size: 40px
@@ -88,11 +88,11 @@ components:
   tech-icon-catalog:
     size: 48px
   state-cell:
-    backgroundColor: "{colors.ivory}"
-    size: "{spacing.cell}"
+    backgroundColor: '{colors.ivory}'
+    size: '{spacing.cell}'
   state-failure:
-    backgroundColor: "{colors.ivory}"
-    textColor: "{colors.void}"
+    backgroundColor: '{colors.ivory}'
+    textColor: '{colors.void}'
 ---
 
 ## Overview
@@ -216,7 +216,7 @@ Los botones y enlaces de texto amplían su zona de pulsación con `tap-area`, si
 
 Los iconos de tecnología (`TechIcon`) son versiones en píxeles de cada producto, en `@src/lib/technologies.ts`: rejilla de 12 × 12, solo marfil, celda de 3 px junto a un rótulo y de 4 px en `/tecnologias/`. Van siempre con su nombre. Las tecnologías de una lección se listan al final de la página. En un flujo acompañan al rótulo y no sustituyen al icono del papel (cliente, servicio, caché, base de datos, cola). Solo hay icono para lo que nombran las lecciones. `/tecnologias/` es un índice de consulta: enlaza las lecciones aunque las soluciones estén ocultas.
 
-Los bloques de código llevan encima el nombre del lenguaje y el botón de copiar, en `label`; un árbol de carpetas no lleva ninguno de los dos. La línea clave se indica en el Markdown (```` ```python {2} ````) y es la que explica la solución; el código que ilustra un fallo no se marca. En móvil, el código llega hasta los bordes de la pantalla.
+Los bloques de código llevan encima el nombre del lenguaje y el botón de copiar, en `label`; un árbol de carpetas no lleva ninguno de los dos. La línea clave se indica en el Markdown (` ```python {2} `) y es la que explica la solución; el código que ilustra un fallo no se marca. En móvil, el código llega hasta los bordes de la pantalla.
 
 Los diagramas son SVG inline hechos con código.
 

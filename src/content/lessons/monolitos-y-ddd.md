@@ -7,14 +7,14 @@ summary: Qué se gana y qué se paga al separar módulos, despliegues y datos.
 
 ## Tres formas de organizar el sistema
 
-| Característica | Monolito | Monolito modular | Microservicios |
-| --- | --- | --- | --- |
-| Despliegue | Único | Único | Independiente |
-| Desarrollo inicial | Sencillo | Sencillo-medio | Complejo |
-| Escalado por dominio | Limitado | Limitado | Sí |
-| Depuración | Sencilla | Sencilla | Distribuida |
-| Transacciones | Locales | Generalmente locales | Distribuidas |
-| Coste operativo | Bajo | Bajo | Mayor |
+| Característica       | Monolito | Monolito modular     | Microservicios |
+| -------------------- | -------- | -------------------- | -------------- |
+| Despliegue           | Único    | Único                | Independiente  |
+| Desarrollo inicial   | Sencillo | Sencillo-medio       | Complejo       |
+| Escalado por dominio | Limitado | Limitado             | Sí             |
+| Depuración           | Sencilla | Sencilla             | Distribuida    |
+| Transacciones        | Locales  | Generalmente locales | Distribuidas   |
+| Coste operativo      | Bajo     | Bajo                 | Mayor          |
 
 Para la mayoría de proyectos personales conviene empezar por un monolito modular. Mantiene un solo despliegue y, como los módulos ya tienen límites, se pueden extraer servicios más adelante, cuando haya necesidades reales de escala o de autonomía de equipos.
 

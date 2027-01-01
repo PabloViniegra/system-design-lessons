@@ -20,14 +20,36 @@ const action =
 <details class="group/everyday mt-8" data-everyday>
 	<summary class="group/summary flex w-fit cursor-pointer list-none items-center gap-4 py-2 [&::-webkit-details-marker]:hidden">
 		<span class="shrink-0 group-open/everyday:hidden">
-			<Pixels rows={['...##...', '...##...', '...##...', '########', '########', '...##...', '...##...', '...##...']} cell={3} />
+			<Pixels
+				rows={[
+					'...##...',
+					'...##...',
+					'...##...',
+					'########',
+					'########',
+					'...##...',
+					'...##...',
+					'...##...',
+				]}
+				cell={3}
+			/>
 		</span>
 		<span class="hidden shrink-0 group-open/everyday:block">
-			<Pixels rows={['........', '........', '........', '########', '########', '........', '........', '........']} cell={3} />
+			<Pixels
+				rows={[
+					'........',
+					'........',
+					'........',
+					'########',
+					'########',
+					'........',
+					'........',
+					'........',
+				]}
+				cell={3}
+			/>
 		</span>
-		<span
-			class="font-pixel text-label underline underline-offset-4 group-hover/summary:bg-signal group-hover/summary:text-on-signal group-hover/summary:forced-color-adjust-none"
-		>
+		<span class="font-pixel text-label underline underline-offset-4 group-hover/summary:bg-signal group-hover/summary:text-on-signal group-hover/summary:forced-color-adjust-none">
 			explícamelo para dummies
 		</span>
 	</summary>
@@ -35,52 +57,59 @@ const action =
 	<section aria-labelledby="para-dummies" class="pt-8 pb-16">
 		<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 			<div class="max-w-reading">
-				<h2 id="para-dummies" class="scroll-mt-8 font-pixel text-label-lg">{title}</h2>
+				<h2 id="para-dummies" class="scroll-mt-8 font-pixel text-label-lg">
+					{title}
+				</h2>
 				<p class="mt-4 text-lead">{story}</p>
 			</div>
 			<table class="w-full max-w-reading table-fixed self-start text-left">
 				<caption class="sr-only">Qué representa cada parte de la escena</caption>
 				<thead class="font-pixel text-label text-bone">
 					<tr>
-						<th scope="col" class="pr-4 font-normal">escena</th>
-						<th scope="col" class="font-normal">sistema</th>
+						<th scope="col" class="pr-4 font-normal">
+							escena
+						</th>
+						<th scope="col" class="font-normal">
+							sistema
+						</th>
 					</tr>
 				</thead>
 				<tbody>
-					{
-						pairs.map(({ icon, life, system: meaning }) => (
-							<tr class="align-top">
-								<th scope="row" class="pt-4 pr-4 font-normal">
-									<span class="flex flex-col gap-2 md:flex-row md:gap-4">
-										<span class="size-10 shrink-0">
-											<Pixels rows={everydayIcons[icon]} cell={4} />
-										</span>
-										<span class="min-w-0 wrap-break-word">{life}</span>
+					{pairs.map(({ icon, life, system: meaning }) => (
+						<tr class="align-top">
+							<th scope="row" class="pt-4 pr-4 font-normal">
+								<span class="flex flex-col gap-2 md:flex-row md:gap-4">
+									<span class="size-10 shrink-0">
+										<Pixels rows={everydayIcons[icon]} cell={4} />
 									</span>
-								</th>
-								<td class="pt-16 wrap-break-word md:pt-4">{meaning}</td>
-							</tr>
-						))
-					}
+									<span class="min-w-0 wrap-break-word">{life}</span>
+								</span>
+							</th>
+							<td class="pt-16 wrap-break-word md:pt-4">{meaning}</td>
+						</tr>
+					))}
 				</tbody>
 			</table>
 		</div>
 
-		{
-			hasExercise && (
-				<div class="mt-8 hidden max-w-reading in-data-[review=on]:block">
-					<p>Cómo se arregla y la pregunta para comprobar si lo has entendido adelantan la respuesta del ejercicio.</p>
-					<button type="button" data-everyday-reveal class:list={['mt-4', action]}>
-						ver también la solución
-					</button>
-				</div>
-			)
-		}
+		{hasExercise && (
+			<div class="mt-8 hidden max-w-reading in-data-[review=on]:block">
+				<p>
+					Cómo se arregla y la pregunta para comprobar si lo has entendido adelantan la respuesta
+					del ejercicio.
+				</p>
+				<button type="button" data-everyday-reveal class:list={['mt-4', action]}>
+					ver también la solución
+				</button>
+			</div>
+		)}
 
 		<div class:list={['mt-16', solution]}>
 			<div class="grid gap-x-16 gap-y-8 xl:grid-cols-2">
 				<div class="max-w-reading">
-					<h3 class="font-pixel text-label" tabindex="-1" data-everyday-fix>{hasExercise ? 'Cómo se arregla' : 'En la práctica'}</h3>
+					<h3 class="font-pixel text-label" tabindex="-1" data-everyday-fix>
+						{hasExercise ? 'Cómo se arregla' : 'En la práctica'}
+					</h3>
 					<p class="mt-2">{fix}</p>
 					<p class="mt-4">{system}</p>
 				</div>
@@ -96,32 +125,37 @@ const action =
 					<span class="mt-2 block">{check.question}</span>
 				</legend>
 				<div class="mt-4 flex flex-col gap-4">
-					{
-						check.options.map(({ text, why, right }) => (
-							<div class="group/option">
-								<label class="flex cursor-pointer gap-4">
-									<input
-										type="radio"
-										name="para-dummies"
-										autocomplete="off"
-										class="mt-1 size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid bg-clip-content p-1 checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none"
+					{check.options.map(({ text, why, right }) => (
+						<div class="group/option">
+							<label class="flex cursor-pointer gap-4">
+								<input
+									type="radio"
+									name="para-dummies"
+									autocomplete="off"
+									class="mt-1 size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid bg-clip-content p-1 checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none"
+								/>
+								{text}
+							</label>
+							<div aria-live="polite" class="pl-10">
+								<div class="hidden pt-2 group-has-checked/option:block">
+									<State
+										kind={right ? 'success' : 'failure'}
+										label={right ? 'eso es' : 'prueba otra'}
 									/>
-									{text}
-								</label>
-								<div aria-live="polite" class="pl-10">
-									<div class="hidden pt-2 group-has-checked/option:block">
-										<State kind={right ? 'success' : 'failure'} label={right ? 'eso es' : 'prueba otra'} />
-										<p class="mt-2 text-bone">{why}</p>
-									</div>
+									<p class="mt-2 text-bone">{why}</p>
 								</div>
 							</div>
-						))
-					}
+						</div>
+					))}
 				</div>
 			</fieldset>
 		</div>
 
-		<button type="button" data-everyday-close class:list={['mt-16 hidden in-data-review:block', action]}>
+		<button
+			type="button"
+			data-everyday-close
+			class:list={['mt-16 hidden in-data-review:block', action]}
+		>
 			cerrar la explicación
 		</button>
 	</section>

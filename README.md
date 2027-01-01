@@ -33,14 +33,14 @@ bun run dev
 
 The development server runs at `http://localhost:4321/system-design-lessons/`.
 
-| Command | Action |
-| --- | --- |
-| `bun run dev` | Start the development server |
-| `bun run build` | Build the static site into `dist/` |
-| `bun run preview` | Preview the production build locally |
-| `bun run lint` | Lint with Oxlint and the vendored anti-slop rules |
-| `bun run check` | Type-check with `astro check` |
-| `bun run og` | Regenerate the share images in `public/og/` (needs the dev server and Google Chrome; accepts lesson ids) |
+| Command           | Action                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `bun run dev`     | Start the development server                                                                             |
+| `bun run build`   | Build the static site into `dist/`                                                                       |
+| `bun run preview` | Preview the production build locally                                                                     |
+| `bun run lint`    | Lint with Oxlint and the vendored anti-slop rules                                                        |
+| `bun run check`   | Type-check with `astro check`                                                                            |
+| `bun run og`      | Regenerate the share images in `public/og/` (needs the dev server and Google Chrome; accepts lesson ids) |
 
 Use `bun run build`, not `bun build`, which runs Bun's own bundler.
 
@@ -64,6 +64,7 @@ tools/oxlint/           Vendored lint rules
 ```
 
 <!-- graphify:start -->
+
 ## Graphify — AI Knowledge Graph
 
 This project uses [Graphify](https://github.com/Graphify-Labs/graphify) to generate a
@@ -96,4 +97,5 @@ python -m graphify query "where is the projects store?"
 python -m graphify path "ModuleA" "ModuleB"
 python -m graphify explain "concept-name"
 ```
+
 <!-- graphify:end -->

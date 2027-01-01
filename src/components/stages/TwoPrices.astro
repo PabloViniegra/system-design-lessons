@@ -16,11 +16,20 @@ const mistaken = view === 'mistake';
 		<Actor kind="database" label="PostgreSQL" note="El administrador cambia el precio" />
 		<p class="grid font-pixel text-figure whitespace-nowrap *:[grid-area:1/1]">
 			<span class:list={[!solved && '[--at:1s] playing:animate-scene-wipe']}>150 €</span>
-			{!solved && <span aria-hidden="true" class="opacity-0 [--at:400ms] playing:animate-scene-gone">100 €</span>}
+			{!solved && (
+				<span aria-hidden="true" class="opacity-0 [--at:400ms] playing:animate-scene-gone">
+					100 €
+				</span>
+			)}
 		</p>
 	</div>
 	<div class:list={['relative flex flex-col justify-between gap-8 p-6', !solved && 'plate-signal']}>
-		{solved && <div aria-hidden="true" class="plate-signal opacity-0 absolute inset-0 [--at:600ms] playing:animate-scene-gone" />}
+		{solved && (
+			<div
+				aria-hidden="true"
+				class="absolute inset-0 plate-signal opacity-0 [--at:600ms] playing:animate-scene-gone"
+			/>
+		)}
 		<Actor
 			kind="cache"
 			label="Redis"
@@ -36,7 +45,12 @@ const mistaken = view === 'mistake';
 			{solved ? (
 				<>
 					<span class="[--at:2.2s] playing:animate-scene-wipe">150 €</span>
-					<span aria-hidden="true" class="opacity-0 text-void [--at:600ms] playing:animate-scene-gone">100 €</span>
+					<span
+						aria-hidden="true"
+						class="text-void opacity-0 [--at:600ms] playing:animate-scene-gone"
+					>
+						100 €
+					</span>
 				</>
 			) : (
 				<span>100 €</span>

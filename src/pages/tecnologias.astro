@@ -6,7 +6,12 @@ import TextLink from '../components/TextLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getParts } from '../lib/lessons';
 import { normalize } from '../lib/search';
-import { technologies, technologyCategories, technologyIds, technologyMeta } from '../lib/technologies';
+import {
+	technologies,
+	technologyCategories,
+	technologyIds,
+	technologyMeta,
+} from '../lib/technologies';
 
 const parts = await getParts();
 const lessons = parts.flatMap((part) => part.lessons);
@@ -51,39 +56,39 @@ const groups = technologyCategories.map((category) => ({
 			emptyText="Ninguna tecnología coincide con esa búsqueda."
 			class="mt-16"
 		/>
-		{
-			groups.map(({ id: categoryId, title, items }) => (
-				<IndexSection id={`cat-${categoryId}`} title={title} region={false} data-tech-section>
-					<ul class="gap-x-16 md:columns-2">
-						{items.map(({ id, name, role, lessons: techLessons }) => (
-							<li
-								id={id}
-								data-tech-entry
-								data-search={normalize(`${name} ${role} ${title} ${techLessons.map((l) => l.data.title).join(' ')}`)}
-								class="group flex scroll-mt-8 break-inside-avoid gap-4 pb-8"
-							>
-								<TechIcon id={id} cell={4} />
-								<div class="min-w-0">
-									<h3 class="font-pixel text-label group-target:text-signal">{name}</h3>
-									<p class="mt-1 text-bone">{role}</p>
-									<ul class="mt-2 flex flex-col gap-1 text-bone">
-										{techLessons.map((lesson) => (
-											<li class="pl-4 -indent-4">
-												<a
-													href={`${import.meta.env.BASE_URL}${lesson.id}/`}
-													class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
-												>
-													{lesson.data.title}
-												</a>
-											</li>
-										))}
-									</ul>
-								</div>
-							</li>
-						))}
-					</ul>
-				</IndexSection>
-			))
-		}
+		{groups.map(({ id: categoryId, title, items }) => (
+			<IndexSection id={`cat-${categoryId}`} title={title} region={false} data-tech-section>
+				<ul class="gap-x-16 md:columns-2">
+					{items.map(({ id, name, role, lessons: techLessons }) => (
+						<li
+							id={id}
+							data-tech-entry
+							data-search={normalize(
+								`${name} ${role} ${title} ${techLessons.map((l) => l.data.title).join(' ')}`,
+							)}
+							class="group flex scroll-mt-8 break-inside-avoid gap-4 pb-8"
+						>
+							<TechIcon id={id} cell={4} />
+							<div class="min-w-0">
+								<h3 class="font-pixel text-label group-target:text-signal">{name}</h3>
+								<p class="mt-1 text-bone">{role}</p>
+								<ul class="mt-2 flex flex-col gap-1 text-bone">
+									{techLessons.map((lesson) => (
+										<li class="pl-4 -indent-4">
+											<a
+												href={`${import.meta.env.BASE_URL}${lesson.id}/`}
+												class="underline underline-offset-4 hover:bg-signal hover:text-on-signal"
+											>
+												{lesson.data.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						</li>
+					))}
+				</ul>
+			</IndexSection>
+		))}
 	</main>
 </BaseLayout>

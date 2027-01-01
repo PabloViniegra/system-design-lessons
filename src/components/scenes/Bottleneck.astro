@@ -11,12 +11,29 @@ import Track from '../Track.astro';
 	simulation="bottleneck"
 >
 	<div data-wide class="@container flex flex-col gap-8">
-		<Range label="llegan" min={200} max={10000} step={200} value={5000} name="incoming" text="5.000 RPS" />
+		<Range
+			label="llegan"
+			min={200}
+			max={10000}
+			step={200}
+			value={5000}
+			name="incoming"
+			text="5.000 RPS"
+		/>
 		<Track
 			from={{ kind: 'client', label: 'clientes' }}
 			hops={[
-				{ count: 50, name: 'balancer', to: { kind: 'service', label: 'balanceador', note: 'hasta 10.000 RPS' } },
-				{ count: 50, jam: 20, name: 'backend', to: { kind: 'service', label: 'backend', note: 'hasta 3.000 RPS' } },
+				{
+					count: 50,
+					name: 'balancer',
+					to: { kind: 'service', label: 'balanceador', note: 'hasta 10.000 RPS' },
+				},
+				{
+					count: 50,
+					jam: 20,
+					name: 'backend',
+					to: { kind: 'service', label: 'backend', note: 'hasta 3.000 RPS' },
+				},
 				{
 					count: 30,
 					jam: 22,
@@ -25,7 +42,9 @@ import Track from '../Track.astro';
 				},
 			]}
 		/>
-		<p role="status" class="font-pixel text-label" data-text="outcome">De 5.000 RPS, SQL atiende 800</p>
+		<p role="status" class="font-pixel text-label" data-text="outcome">
+			De 5.000 RPS, SQL atiende 800
+		</p>
 	</div>
 </Scene>
 
@@ -47,12 +66,19 @@ import Track from '../Track.astro';
 		for (const { name, capacity } of stages) {
 			const waiting = Math.max(0, arriving - capacity);
 
-			simulation.root.querySelector(`[data-stream="${name}"]`)?.setAttribute('d', streamPath(arriving / 100));
-			simulation.root.querySelector(`[data-jam="${name}"]`)?.setAttribute('d', dotPath(0, waiting / 100, 8));
+			simulation.root
+				.querySelector(`[data-stream="${name}"]`)
+				?.setAttribute('d', streamPath(arriving / 100));
+			simulation.root
+				.querySelector(`[data-jam="${name}"]`)
+				?.setAttribute('d', dotPath(0, waiting / 100, 8));
 			arriving -= waiting;
 		}
 
 		simulation.setText('incoming', `${formatNumber(incoming)} RPS`);
-		simulation.setText('outcome', `De ${formatNumber(incoming)} RPS, SQL atiende ${formatNumber(arriving)}`);
+		simulation.setText(
+			'outcome',
+			`De ${formatNumber(incoming)} RPS, SQL atiende ${formatNumber(arriving)}`,
+		);
 	});
 </script>

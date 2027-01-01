@@ -8,13 +8,13 @@ technologies: [vue, fastapi, spring-boot, graphql, grpc]
 
 ## REST, GraphQL y gRPC
 
-| REST | GraphQL | gRPC |
-| --- | --- | --- |
-| Recursos | Consultas | Operaciones RPC |
-| APIs públicas | Interfaces complejas | Comunicación interna |
-| JSON habitual | JSON habitual | Protobuf habitual |
+| REST                | GraphQL              | gRPC                     |
+| ------------------- | -------------------- | ------------------------ |
+| Recursos            | Consultas            | Operaciones RPC          |
+| APIs públicas       | Interfaces complejas | Comunicación interna     |
+| JSON habitual       | JSON habitual        | Protobuf habitual        |
 | Caché HTTP sencilla | Estrategias a medida | No se usa igual que REST |
-| OpenAPI | Schema | .proto |
+| OpenAPI             | Schema               | .proto                   |
 
 Para una aplicación en Vue con FastAPI o Spring Boot, REST suele ser un buen punto de partida. gRPC encaja cuando los servicios internos se comunican de forma intensiva. GraphQL compensa cuando la interfaz necesita componer datos y elegir campos lo bastante como para justificar su uso.
 
@@ -34,13 +34,13 @@ Si se ordena por fecha, varias filas pueden compartir el mismo valor. Ordenar po
 
 ## El resto del contrato
 
-| Concepto | Uso |
-| --- | --- |
-| Versioning | Evolucionar contratos sin romper consumidores |
-| Idempotency Keys | Evitar duplicados al reintentar |
-| API Gateway | Políticas y enrutamiento |
-| BFF | Adaptar la respuesta a la interfaz |
-| Request Validation | Rechazar datos incorrectos |
-| Correlation ID | Correlación de operaciones |
-| OpenAPI | Contratos y documentación |
-| Rate Limiting | Control de capacidad |
+| Concepto           | Uso                                           |
+| ------------------ | --------------------------------------------- |
+| Versioning         | Evolucionar contratos sin romper consumidores |
+| Idempotency Keys   | Evitar duplicados al reintentar               |
+| API Gateway        | Políticas y enrutamiento                      |
+| BFF                | Adaptar la respuesta a la interfaz            |
+| Request Validation | Rechazar datos incorrectos                    |
+| Correlation ID     | Correlación de operaciones                    |
+| OpenAPI            | Contratos y documentación                     |
+| Rate Limiting      | Control de capacidad                          |

@@ -10,33 +10,46 @@ const { view } = Astro.props;
 const solved = view === 'solution';
 const mistaken = view === 'mistake';
 
-const question = { author: 'A', text: '¿Vamos al cine?', clock: '.300', turn: '1', isQuestion: true };
+const question = {
+	author: 'A',
+	text: '¿Vamos al cine?',
+	clock: '.300',
+	turn: '1',
+	isQuestion: true,
+};
+
 const answer = { author: 'B', text: '¡Claro que sí!', clock: '.200', turn: '2', isQuestion: false };
 const messages = solved ? [question, answer] : [answer, question];
 ---
 
 <ol class="grid grid-rows-2 gap-4 py-6">
-	{
-		messages.map(({ author, text, clock, turn, isQuestion }, index) => (
-			<li
-				class:list={[
-					'grid content-between gap-4 p-6 md:grid-cols-[1fr_auto] md:items-end playing:animate-scene-move',
-					mistaken ? '[--at:2.4s]' : '[--at:900ms]',
-					index === 0 ? '[--dy:calc(100%+1rem)]' : '[--dy:calc(-100%-1rem)]',
-					isQuestion ? 'mr-[12%]' : 'ml-[12%]',
-					isQuestion && !solved ? 'plate-signal' : 'plate',
-				]}
-			>
-				<div>
-					<p class="font-pixel text-label">{author} {isQuestion ? 'pregunta' : 'responde'}</p>
-					<p class="mt-2 text-key font-medium">{text}</p>
-					{mistaken && <p class="mt-2"><State kind="wait" label="retenido antes de ordenar" /></p>}
-					{view === 'problem' && <p class="mt-2">{isQuestion ? 'A las .100 reales, con el reloj 200 ms adelantado' : 'A las .200 reales'}</p>}
-				</div>
-				<p class="font-pixel text-figure max-md:text-title">
-					{solved ? turn : clock}
+	{messages.map(({ author, text, clock, turn, isQuestion }, index) => (
+		<li
+			class:list={[
+				'grid content-between gap-4 p-6 md:grid-cols-[1fr_auto] md:items-end playing:animate-scene-move',
+				mistaken ? '[--at:2.4s]' : '[--at:900ms]',
+				index === 0 ? '[--dy:calc(100%+1rem)]' : '[--dy:calc(-100%-1rem)]',
+				isQuestion ? 'mr-[12%]' : 'ml-[12%]',
+				isQuestion && !solved ? 'plate-signal' : 'plate',
+			]}
+		>
+			<div>
+				<p class="font-pixel text-label">
+					{author} {isQuestion ? 'pregunta' : 'responde'}
 				</p>
-			</li>
-		))
-	}
+				<p class="mt-2 text-key font-medium">{text}</p>
+				{mistaken && (
+					<p class="mt-2">
+						<State kind="wait" label="retenido antes de ordenar" />
+					</p>
+				)}
+				{view === 'problem' && (
+					<p class="mt-2">
+						{isQuestion ? 'A las .100 reales, con el reloj 200 ms adelantado' : 'A las .200 reales'}
+					</p>
+				)}
+			</div>
+			<p class="font-pixel text-figure max-md:text-title">{solved ? turn : clock}</p>
+		</li>
+	))}
 </ol>

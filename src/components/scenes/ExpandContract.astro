@@ -9,11 +9,37 @@ import Scene from '../Scene.astro';
 >
 	<Flow
 		steps={[
-			{ kind: 'database', label: '1 expandir', note: 'full_name, first_name y last_name', state: { kind: 'success', label: 'v1 sigue igual' } },
-			{ kind: 'database', label: '2 sincronizar', note: 'Cada escritura cubre ambos formatos', state: { kind: 'success', label: 'v1 y v2' } },
-			{ kind: 'database', label: '3 backfill', note: 'Datos históricos, por lotes', state: { kind: 'success', label: 'v1 y v2' } },
-			{ kind: 'database', label: '4 cambiar lecturas', note: 'Se lee de las columnas nuevas', state: { kind: 'success', label: 'v1 y v2' } },
-			{ kind: 'database', label: '5 contraer', note: 'Solo first_name y last_name', focus: true, state: { kind: 'failure', label: 'v1 ya no sirve' } },
+			{
+				kind: 'database',
+				label: '1 expandir',
+				note: 'full_name, first_name y last_name',
+				state: { kind: 'success', label: 'v1 sigue igual' },
+			},
+			{
+				kind: 'database',
+				label: '2 sincronizar',
+				note: 'Cada escritura cubre ambos formatos',
+				state: { kind: 'success', label: 'v1 y v2' },
+			},
+			{
+				kind: 'database',
+				label: '3 backfill',
+				note: 'Datos históricos, por lotes',
+				state: { kind: 'success', label: 'v1 y v2' },
+			},
+			{
+				kind: 'database',
+				label: '4 cambiar lecturas',
+				note: 'Se lee de las columnas nuevas',
+				state: { kind: 'success', label: 'v1 y v2' },
+			},
+			{
+				kind: 'database',
+				label: '5 contraer',
+				note: 'Solo first_name y last_name',
+				focus: true,
+				state: { kind: 'failure', label: 'v1 ya no sirve' },
+			},
 		]}
 	/>
 </Scene>

@@ -6,11 +6,34 @@ summary: El pedido existe y el stock está reservado, pero el pago falla y no ha
 exercise:
   statement: 'En una compra, Order Service crea el pedido, Inventory Service reserva el stock y Payment Service rechaza el cobro. Cada microservicio tiene su propia base de datos, así que no hay un rollback SQL global. ¿Cómo dejas el sistema en un estado coherente?'
   options:
-    - { id: A, text: Compartir la base de datos., why: 'Pedido y stock cabrían en una transacción. El proveedor de pagos quedaría fuera, y los servicios, acoplados.' }
-    - { id: B, text: 'Compensar: liberar el stock y cancelar el pedido.', verdict: solución, why: 'No hay un rollback que abarque las tres bases de datos, así que lo hecho se deshace con operaciones nuevas.' }
-    - { id: C, text: Reintentar el cobro indefinidamente., why: 'Un cobro rechazado, por ejemplo por falta de saldo, puede rechazarse una y otra vez. Mientras se insiste, el stock queda retenido.' }
-    - { id: D, text: Coordinador de pasos y compensaciones., verdict: 'una forma de coordinar B', main: true, why: 'Lleva el estado de la saga y lanza las compensaciones. La otra forma es la coreografía.' }
-    - { id: E, text: Two-Phase Commit (2PC)., why: 'Los recursos quedan bloqueados hasta que el coordinador decide. Una API de pagos externa no suele participar.' }
+    - {
+        id: A,
+        text: Compartir la base de datos.,
+        why: 'Pedido y stock cabrían en una transacción. El proveedor de pagos quedaría fuera, y los servicios, acoplados.',
+      }
+    - {
+        id: B,
+        text: 'Compensar: liberar el stock y cancelar el pedido.',
+        verdict: solución,
+        why: 'No hay un rollback que abarque las tres bases de datos, así que lo hecho se deshace con operaciones nuevas.',
+      }
+    - {
+        id: C,
+        text: Reintentar el cobro indefinidamente.,
+        why: 'Un cobro rechazado, por ejemplo por falta de saldo, puede rechazarse una y otra vez. Mientras se insiste, el stock queda retenido.',
+      }
+    - {
+        id: D,
+        text: Coordinador de pasos y compensaciones.,
+        verdict: 'una forma de coordinar B',
+        main: true,
+        why: 'Lleva el estado de la saga y lanza las compensaciones. La otra forma es la coreografía.',
+      }
+    - {
+        id: E,
+        text: Two-Phase Commit (2PC).,
+        why: 'Los recursos quedan bloqueados hasta que el coordinador decide. Una API de pagos externa no suele participar.',
+      }
 concepts:
   - saga
   - transaccion-local
@@ -37,13 +60,13 @@ Si la llamada de pago agota el tiempo de espera, el cobro puede haberse hecho. A
 
 Two-Phase Commit coordina a los participantes en dos pasos: primero todos se preparan y después todos confirman o deshacen. Mientras el coordinador no decide, puede dejar recursos bloqueados. Además, todos los participantes tienen que ser compatibles con el protocolo, y una API de pagos externa no suele serlo.
 
-| Aspecto | 2PC | Saga |
-| --- | --- | --- |
-| Atomicidad | Global bajo el protocolo | No global |
-| Recursos | Puede bloquear | Transacciones locales |
-| Recuperación | Rollback coordinado | Compensaciones |
-| Sistemas externos | Limitados | Más flexible |
-| Complejidad | Técnica | Técnica y de negocio |
+| Aspecto           | 2PC                      | Saga                  |
+| ----------------- | ------------------------ | --------------------- |
+| Atomicidad        | Global bajo el protocolo | No global             |
+| Recursos          | Puede bloquear           | Transacciones locales |
+| Recuperación      | Rollback coordinado      | Compensaciones        |
+| Sistemas externos | Limitados                | Más flexible          |
+| Complejidad       | Técnica                  | Técnica y de negocio  |
 
 ## Orquestación o coreografía
 

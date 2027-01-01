@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
 	--color-*: initial;
@@ -204,13 +204,15 @@
 	--animate-mural-rest: frame 6s linear var(--delay) infinite reverse;
 
 	/* `--at` es el momento en que empieza cada pieza y `--time`, lo que dura. */
-	--animate-scene-move: scene-move var(--time, 900ms) cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) backwards;
+	--animate-scene-move: scene-move var(--time, 900ms) cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s)
+		backwards;
 	--animate-scene-wipe: scene-wipe var(--time, 720ms) steps(24) var(--at, 0s) backwards;
 	--animate-scene-gone: scene-gone var(--time, 720ms) steps(24) var(--at, 0s) backwards;
 	--animate-scene-show: scene-show 160ms steps(2) var(--at, 0s) backwards;
 	--animate-scene-stamp: scene-stamp 240ms cubic-bezier(0.23, 1, 0.32, 1) var(--at, 0s) backwards;
 	--animate-scene-tear: scene-tear 900ms cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) backwards;
-	--animate-scene-hammer: scene-hammer var(--time, 640ms) cubic-bezier(0.77, 0, 0.175, 1) var(--at, 0s) infinite;
+	--animate-scene-hammer: scene-hammer var(--time, 640ms) cubic-bezier(0.77, 0, 0.175, 1)
+		var(--at, 0s) infinite;
 	--animate-scene-scan: scene-scan 8s linear infinite;
 	--animate-scene-probe: scene-probe 9.6s linear var(--at, 0s) infinite;
 }
@@ -226,7 +228,7 @@
 
 @custom-variant drifting {
 	@media (prefers-reduced-motion: no-preference) {
-		[data-drift="on"] & {
+		[data-drift='on'] & {
 			@slot;
 		}
 	}
@@ -234,19 +236,19 @@
 
 @custom-variant flow-row {
 	@container (width >= 28rem) {
-		&:where([data-flow="short"], [data-flow="short"] *) {
+		&:where([data-flow='short'], [data-flow='short'] *) {
 			@slot;
 		}
 	}
 
 	@container (width >= 40rem) {
-		&:where([data-flow="medium"], [data-flow="medium"] *) {
+		&:where([data-flow='medium'], [data-flow='medium'] *) {
 			@slot;
 		}
 	}
 
 	@container (width >= 68rem) {
-		&:where([data-flow="long"], [data-flow="long"] *) {
+		&:where([data-flow='long'], [data-flow='long'] *) {
 			@slot;
 		}
 	}
@@ -260,7 +262,8 @@
 
 /* Campo de puntos del color del texto. `round` ajusta el paso para no cortar ninguno en los bordes. */
 @utility dots {
-	background: radial-gradient(circle, currentColor 0.25rem, transparent 0.28rem) 0 0 / 1rem 1rem var(--dots-repeat, round);
+	background: radial-gradient(circle, currentColor 0.25rem, transparent 0.28rem) 0 0 / 1rem 1rem
+		var(--dots-repeat, round);
 }
 
 /* Para los campos que avanzan un paso exacto. */
@@ -302,7 +305,7 @@
 	background: linear-gradient(var(--color-signal), var(--color-signal)) no-repeat 0 0 / 100% 100%;
 
 	/* Sobre ámbar, la selección ámbar no se vería. Al repasar no se aplica: delataría la respuesta. */
-	:root:not([data-review="on"]) &::selection {
+	:root:not([data-review='on']) &::selection {
 		background-color: var(--color-ivory);
 	}
 
@@ -313,14 +316,14 @@
 	}
 
 	@media (forced-colors: active) {
-		:root:not([data-review="on"]) & {
+		:root:not([data-review='on']) & {
 			forced-color-adjust: none;
 			color: HighlightText;
 		}
 	}
 
 	/* Sin relleno: un texto desplazado delataría la respuesta. */
-	:where([data-review="on"]) & {
+	:where([data-review='on']) & {
 		padding-inline: 0;
 		color: inherit;
 		background-size: 0 100%;
@@ -355,7 +358,7 @@
 	position: relative;
 
 	&::after {
-		content: "";
+		content: '';
 		position: absolute;
 		inset: -0.5rem 0;
 	}
@@ -365,7 +368,7 @@
 @utility crossing-head {
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {
-			:root:not([data-drift="off"]) & {
+			:root:not([data-drift='off']) & {
 				animation: crossing-head linear both;
 				animation-timeline: view();
 				animation-range: cover 10% cover 75%;
@@ -377,7 +380,7 @@
 @utility crossing-trail {
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {
-			:root:not([data-drift="off"]) & {
+			:root:not([data-drift='off']) & {
 				animation: crossing-trail linear both;
 				animation-timeline: view();
 				animation-range: cover 10% cover 75%;
@@ -459,7 +462,7 @@
 }
 
 /* Espera en su primer fotograma hasta que se ve. */
-[data-playing="armed"] * {
+[data-playing='armed'] * {
 	animation-play-state: paused !important;
 }
 

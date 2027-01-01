@@ -14,9 +14,19 @@ fundamentos:
   check:
     question: 'Abres un segundo mostrador, pero en cada uno apuntan los encargos en su propia libreta. ¿Qué pasa cuando alguien vuelve a por su tarta?'
     options:
-      - { text: 'Tiene que volver al mismo mostrador.', right: true, why: 'Su encargo depende de un mostrador concreto. Pasa lo mismo cuando una sesión vive en la memoria de una sola instancia.' }
-      - { text: 'Recibe la tarta en cualquiera de los dos.', why: 'En el otro mostrador no saben nada de su tarta, porque está apuntada en una libreta que no tienen.' }
-      - { text: 'Espera la mitad.', why: 'Hay más manos, pero si le toca el mostrador equivocado no pueden ayudarle.' }
+      - {
+          text: 'Tiene que volver al mismo mostrador.',
+          right: true,
+          why: 'Su encargo depende de un mostrador concreto. Pasa lo mismo cuando una sesión vive en la memoria de una sola instancia.',
+        }
+      - {
+          text: 'Recibe la tarta en cualquiera de los dos.',
+          why: 'En el otro mostrador no saben nada de su tarta, porque está apuntada en una libreta que no tienen.',
+        }
+      - {
+          text: 'Espera la mitad.',
+          why: 'Hay más manos, pero si le toca el mostrador equivocado no pueden ayudarle.',
+        }
 
 cuellos-de-botella:
   title: 'Una cocina lenta y más camareros'
@@ -31,9 +41,19 @@ cuellos-de-botella:
   check:
     question: 'Un taller entrega tarde los coches porque solo hay un elevador y siempre está ocupado. ¿Qué miras primero?'
     options:
-      - { text: 'Contratar a otra persona en recepción.', why: 'Entrarían más coches a la misma cola del elevador.' }
-      - { text: 'Abrir otro taller.', why: 'Puede llegar a hacer falta, pero es caro y el elevador seguiría usándose igual de mal.' }
-      - { text: 'Qué se hace en el elevador y cuánto tarda.', right: true, why: 'La espera está ahí. Si parte del trabajo se puede hacer en el suelo o más rápido, salen más coches sin comprar nada.' }
+      - {
+          text: 'Contratar a otra persona en recepción.',
+          why: 'Entrarían más coches a la misma cola del elevador.',
+        }
+      - {
+          text: 'Abrir otro taller.',
+          why: 'Puede llegar a hacer falta, pero es caro y el elevador seguiría usándose igual de mal.',
+        }
+      - {
+          text: 'Qué se hace en el elevador y cuánto tarda.',
+          right: true,
+          why: 'La espera está ahí. Si parte del trabajo se puede hacer en el suelo o más rápido, salen más coches sin comprar nada.',
+        }
 
 consistencia-e-invalidacion:
   title: 'El precio de la pizarra'
@@ -41,16 +61,30 @@ consistencia-e-invalidacion:
   pairs:
     - { icon: register, life: 'El ordenador de la caja', system: 'PostgreSQL, la fuente de verdad' }
     - { icon: board, life: 'La pizarra', system: 'Redis, la caché' }
-    - { icon: people, life: 'Quien lee la pizarra', system: 'Los clientes que ven el precio antiguo' }
+    - {
+        icon: people,
+        life: 'Quien lee la pizarra',
+        system: 'Los clientes que ven el precio antiguo',
+      }
   fix: 'Primero se cambia el precio en la caja y después se borra la pizarra. Quien venga y la vea vacía preguntará en la caja y apuntará el precio bueno para los siguientes.'
   system: 'Eso es invalidar: se confirma el cambio en PostgreSQL, se borra la clave de Redis y la siguiente lectura la reconstruye.'
   limit: 'En el bar, un despiste se arregla al momento. En un sistema, alguien puede haber leído el precio viejo justo antes del cambio y escribirlo en la pizarra después de que se borre. Por eso se mantiene también la caducidad.'
   check:
     question: 'Cambias la hora de una cena en tu agenda. La nota de la nevera sigue con la hora antigua y ahora no puedes reescribirla bien. ¿Qué haces?'
     options:
-      - { text: 'La dejo; ya se dará cuenta alguien.', why: 'Quien la lea llegará a la hora equivocada, convencido de que es la buena.' }
-      - { text: 'La quito.', right: true, why: 'Sin nota, quien quiera saber la hora te preguntará y tendrá la correcta. Una copia que falta se rehace; una equivocada engaña.' }
-      - { text: 'Dejo de usar notas.', why: 'Nadie leería una hora vieja, pero te preguntarían siempre a ti. Es quitar la caché.' }
+      - {
+          text: 'La dejo; ya se dará cuenta alguien.',
+          why: 'Quien la lea llegará a la hora equivocada, convencido de que es la buena.',
+        }
+      - {
+          text: 'La quito.',
+          right: true,
+          why: 'Sin nota, quien quiera saber la hora te preguntará y tendrá la correcta. Una copia que falta se rehace; una equivocada engaña.',
+        }
+      - {
+          text: 'Dejo de usar notas.',
+          why: 'Nadie leería una hora vieja, pero te preguntarían siempre a ti. Es quitar la caché.',
+        }
 
 concurrencia-y-reservas:
   title: 'Dos llamadas para la misma mesa'
@@ -65,9 +99,19 @@ concurrencia-y-reservas:
   check:
     question: 'En casa quedáis en no comprar leche dos veces. ¿Qué lo evita de verdad, aunque salgáis dos a la vez?'
     options:
-      - { text: 'Mirar la nevera antes de salir.', why: 'Los dos podéis mirarla a la vez, ver que no hay leche y comprarla.' }
-      - { text: 'Que cada uno se lo apunte en su móvil.', why: 'El otro no ve tu nota. Es lo que le pasa a un bloqueo local cuando hay varias instancias.' }
-      - { text: 'Que haya un único vale para la leche y se lo lleve quien va.', right: true, why: 'Solo una persona puede llevarse el vale. La regla la impone el propio vale, sin depender de quién miró antes.' }
+      - {
+          text: 'Mirar la nevera antes de salir.',
+          why: 'Los dos podéis mirarla a la vez, ver que no hay leche y comprarla.',
+        }
+      - {
+          text: 'Que cada uno se lo apunte en su móvil.',
+          why: 'El otro no ve tu nota. Es lo que le pasa a un bloqueo local cuando hay varias instancias.',
+        }
+      - {
+          text: 'Que haya un único vale para la leche y se lo lleve quien va.',
+          right: true,
+          why: 'Solo una persona puede llevarse el vale. La regla la impone el propio vale, sin depender de quién miró antes.',
+        }
 
 asincronia-y-outbox:
   title: 'La tintorería que no te suelta'
@@ -82,15 +126,29 @@ asincronia-y-outbox:
   check:
     question: 'Pides una pizza por teléfono. ¿Qué tiene que terminar antes de que puedas colgar?'
     options:
-      - { text: 'Que hayan apuntado el pedido.', right: true, why: 'Con el pedido apuntado ya no se pierde. Ese es el camino crítico; el resto va detrás.' }
-      - { text: 'Que la pizza esté en el horno.', why: 'No necesitas esperar a eso. Puede hacerse cuando ya has colgado.' }
-      - { text: 'Que hayan avisado al repartidor.', why: 'Es trabajo pendiente. Si ahora no contesta, se le avisa luego y tu pedido sigue en pie.' }
+      - {
+          text: 'Que hayan apuntado el pedido.',
+          right: true,
+          why: 'Con el pedido apuntado ya no se pierde. Ese es el camino crítico; el resto va detrás.',
+        }
+      - {
+          text: 'Que la pizza esté en el horno.',
+          why: 'No necesitas esperar a eso. Puede hacerse cuando ya has colgado.',
+        }
+      - {
+          text: 'Que hayan avisado al repartidor.',
+          why: 'Es trabajo pendiente. Si ahora no contesta, se le avisa luego y tu pedido sigue en pie.',
+        }
 
 idempotencia:
   title: 'La carta que llega dos veces'
   story: 'Una asociación manda por correo la petición «ingresad 50 € a la imprenta». Quien la envía no recuerda si llegó a echarla al buzón y, por si acaso, manda otra igual. A tesorería llegan dos cartas idénticas y se paga dos veces.'
   pairs:
-    - { icon: envelope, life: 'Las dos cartas iguales', system: 'El mismo evento, publicado dos veces' }
+    - {
+        icon: envelope,
+        life: 'Las dos cartas iguales',
+        system: 'El mismo evento, publicado dos veces',
+      }
     - { icon: person, life: 'Quien las envía', system: 'El relay' }
     - { icon: register, life: 'Tesorería', system: 'El consumidor' }
   fix: 'Cada petición lleva un número, y la copia lleva el mismo. En tesorería hay una lista con los números ya pagados. Llega la segunda carta, su número está en la lista y se archiva sin pagar.'
@@ -99,26 +157,54 @@ idempotencia:
   check:
     question: 'El botón del ascensor no se ilumina y lo pulsas tres veces. ¿Por qué no pasa nada raro?'
     options:
-      - { text: 'Porque el ascensor viene tres veces.', why: 'Viene una vez. Tres viajes serían justo el problema de los correos repetidos.' }
-      - { text: 'Porque pulsar tres veces deja lo mismo que pulsar una.', right: true, why: 'Eso es ser idempotente. Con «sube un piso más» no funcionaría: cada pulsación cambiaría el resultado.' }
-      - { text: 'Porque solo se puede pulsar una vez.', why: 'Se puede pulsar cuantas veces quieras. Lo que no cambia es el resultado.' }
+      - {
+          text: 'Porque el ascensor viene tres veces.',
+          why: 'Viene una vez. Tres viajes serían justo el problema de los correos repetidos.',
+        }
+      - {
+          text: 'Porque pulsar tres veces deja lo mismo que pulsar una.',
+          right: true,
+          why: 'Eso es ser idempotente. Con «sube un piso más» no funcionaría: cada pulsación cambiaría el resultado.',
+        }
+      - {
+          text: 'Porque solo se puede pulsar una vez.',
+          why: 'Se puede pulsar cuantas veces quieras. Lo que no cambia es el resultado.',
+        }
 
 resiliencia:
   title: 'Llamar a quien no contesta'
   story: 'Una clínica tiene que confirmar citas con un laboratorio, y hoy el laboratorio no coge el teléfono. Cada persona de recepción se queda medio minuto oyendo el tono, cuelga y vuelve a marcar al instante. Al rato, toda la recepción está al teléfono y nadie atiende el mostrador.'
   pairs:
-    - { icon: phone, life: 'El laboratorio que no contesta', system: 'El proveedor de correo caído' }
+    - {
+        icon: phone,
+        life: 'El laboratorio que no contesta',
+        system: 'El proveedor de correo caído',
+      }
     - { icon: people, life: 'Recepción', system: 'Los workers' }
-    - { icon: clock, life: 'Volver a marcar al instante', system: 'Reintentos inmediatos, el Retry Storm' }
+    - {
+        icon: clock,
+        life: 'Volver a marcar al instante',
+        system: 'Reintentos inmediatos, el Retry Storm',
+      }
   fix: 'Se cuelga antes si no contestan. Entre llamada y llamada se espera cada vez más, y no todos el mismo rato, para no volver a marcar a la vez. Tras varios fallos se deja de llamar y cada tanto una sola persona prueba si ya responden. Lo que no se ha podido confirmar se apunta en una lista para revisarlo.'
   system: 'Colgar antes es el timeout. Esperar cada vez más es el Exponential Backoff, y que cada uno espere distinto, el jitter. Dejar de llamar es el Circuit Breaker, y la lista, la Dead Letter Queue.'
   limit: 'Si una llamada se corta, puedes preguntar «¿te llegó?». Un sistema no siempre lo sabe, así que solo conviene reintentar lo que se puede repetir sin hacer daño.'
   check:
     question: 'Se va la luz en el barrio y, al volver, todo el mundo enciende la calefacción en el mismo segundo. La luz se vuelve a ir. ¿Qué idea lo evitaría?'
     options:
-      - { text: 'Que cada casa la encienda tras un rato distinto.', right: true, why: 'Eso hace el jitter: reparte los reintentos para que no lleguen todos juntos.' }
-      - { text: 'Que todas esperen exactamente cinco minutos.', why: 'El pico sería igual de grande, cinco minutos más tarde.' }
-      - { text: 'Que lo intenten más veces.', why: 'Cada intento a la vez vuelve a tirar la red. Es el Retry Storm.' }
+      - {
+          text: 'Que cada casa la encienda tras un rato distinto.',
+          right: true,
+          why: 'Eso hace el jitter: reparte los reintentos para que no lleguen todos juntos.',
+        }
+      - {
+          text: 'Que todas esperen exactamente cinco minutos.',
+          why: 'El pico sería igual de grande, cinco minutos más tarde.',
+        }
+      - {
+          text: 'Que lo intenten más veces.',
+          why: 'Cada intento a la vez vuelve a tirar la red. Es el Retry Storm.',
+        }
 
 replicacion:
   title: 'La fotocopia del tablón'
@@ -133,9 +219,19 @@ replicacion:
   check:
     question: 'Acabas de cambiar tu dirección en la oficina del club. ¿Dónde compruebas que ha quedado bien?'
     options:
-      - { text: 'En la fotocopia, pasados dos minutos.', why: 'Puede que ya esté actualizada o puede que no. El rato que tarda no es siempre el mismo.' }
-      - { text: 'En otra fotocopia de otro vestuario.', why: 'También es una copia y también puede ir atrasada. Añadir réplicas no quita el retraso.' }
-      - { text: 'En la oficina.', right: true, why: 'Allí está la lista en la que se hizo el cambio. Es leer de la primaria.' }
+      - {
+          text: 'En la fotocopia, pasados dos minutos.',
+          why: 'Puede que ya esté actualizada o puede que no. El rato que tarda no es siempre el mismo.',
+        }
+      - {
+          text: 'En otra fotocopia de otro vestuario.',
+          why: 'También es una copia y también puede ir atrasada. Añadir réplicas no quita el retraso.',
+        }
+      - {
+          text: 'En la oficina.',
+          right: true,
+          why: 'Allí está la lista en la que se hizo el cambio. Es leer de la primaria.',
+        }
 
 cap-y-pacelc:
   title: 'La última entrada y el teléfono cortado'
@@ -150,9 +246,19 @@ cap-y-pacelc:
   check:
     question: 'Dos hermanos comparten un presupuesto de 20 €. Cada uno lo lleva en su libreta y hoy no pueden hablar entre ellos. Los dos quieren gastar 20 €. Si gastar de más no es una opción, ¿qué toca?'
     options:
-      - { text: 'Que gasten los dos y ya se arreglará.', why: 'Es elegir disponibilidad. Vale cuando pasarse se puede compensar, y aquí no se puede.' }
-      - { text: 'Que solo uno tenga permiso para gastar mientras no puedan hablar.', right: true, why: 'El otro se queda sin comprar, y a cambio nunca se gasta de más.' }
-      - { text: 'Que cada uno mire su libreta antes de pagar.', why: 'En las dos pone 20 € y ninguna refleja lo que hace el otro. Es el mismo problema del principio.' }
+      - {
+          text: 'Que gasten los dos y ya se arreglará.',
+          why: 'Es elegir disponibilidad. Vale cuando pasarse se puede compensar, y aquí no se puede.',
+        }
+      - {
+          text: 'Que solo uno tenga permiso para gastar mientras no puedan hablar.',
+          right: true,
+          why: 'El otro se queda sin comprar, y a cambio nunca se gasta de más.',
+        }
+      - {
+          text: 'Que cada uno mire su libreta antes de pagar.',
+          why: 'En las dos pone 20 € y ninguna refleja lo que hace el otro. Es el mismo problema del principio.',
+        }
 
 sharding:
   title: 'Seis ventanillas y un famoso'
@@ -167,9 +273,19 @@ sharding:
   check:
     question: 'En una biblioteca, todos quieren el mismo libro, que está en la planta 3. ¿Qué reduce la cola?'
     options:
-      - { text: 'Construir otra planta.', why: 'El libro seguiría en una sola planta y la cola estaría donde estaba.' }
-      - { text: 'Ordenar los libros por título en vez de por autor.', why: 'Cambia en qué planta cae el libro, pero sigue siendo una sola.' }
-      - { text: 'Poner varios ejemplares en la entrada.', right: true, why: 'La mayoría no llega a subir. Es lo que hace la caché con una foto viral.' }
+      - {
+          text: 'Construir otra planta.',
+          why: 'El libro seguiría en una sola planta y la cola estaría donde estaba.',
+        }
+      - {
+          text: 'Ordenar los libros por título en vez de por autor.',
+          why: 'Cambia en qué planta cae el libro, pero sigue siendo una sola.',
+        }
+      - {
+          text: 'Poner varios ejemplares en la entrada.',
+          right: true,
+          why: 'La mayoría no llega a subir. Es lo que hace la caché con una foto viral.',
+        }
 
 cache-stampede:
   title: 'Se acaba la tortilla'
@@ -184,15 +300,29 @@ cache-stampede:
   check:
     question: 'Se acaba el café en la oficina y hay ocho personas delante de la cafetera. ¿Qué se parece a Singleflight?'
     options:
-      - { text: 'Que una la prepare y las demás esperen a ese café.', right: true, why: 'Se trabaja una vez y se aprovecha ocho.' }
-      - { text: 'Que cada una prepare su propia cafetera.', why: 'Son ocho cafeteras para lo mismo. Eso es la estampida.' }
-      - { text: 'Comprar una cafetera más grande.', why: 'Aguantaría mejor el momento, pero las ocho seguirían haciendo el mismo café.' }
+      - {
+          text: 'Que una la prepare y las demás esperen a ese café.',
+          right: true,
+          why: 'Se trabaja una vez y se aprovecha ocho.',
+        }
+      - {
+          text: 'Que cada una prepare su propia cafetera.',
+          why: 'Son ocho cafeteras para lo mismo. Eso es la estampida.',
+        }
+      - {
+          text: 'Comprar una cafetera más grande.',
+          why: 'Aguantaría mejor el momento, pero las ocho seguirían haciendo el mismo café.',
+        }
 
 comunicacion-entre-servicios:
   title: 'La cena, plato a plato'
   story: 'Preparas una cena. Pones a cocer la pasta y te quedas mirando. Cuando termina, empiezas la salsa. Después, la ensalada. Al final, el postre. Tardas la suma de todo y, si el postre se quema, anulas la cena entera.'
   pairs:
-    - { icon: pot, life: 'Cada plato', system: 'Un servicio: producto, stock, reseñas, recomendaciones' }
+    - {
+        icon: pot,
+        life: 'Cada plato',
+        system: 'Un servicio: producto, stock, reseñas, recomendaciones',
+      }
     - { icon: clock, life: 'Hacerlos uno tras otro', system: 'Llamadas en fila' }
     - { icon: plate, life: 'La cena servida', system: 'La página de producto' }
   fix: 'Los platos no dependen unos de otros, así que se ponen todos en marcha a la vez y la cena está lista cuando termina el más lento. Si el postre se quema o tarda demasiado, se cena sin postre.'
@@ -201,9 +331,19 @@ comunicacion-entre-servicios:
   check:
     question: 'La lavadora tarda 40 minutos y el lavavajillas, 60. Pones los dos a la vez. ¿Cuándo está todo?'
     options:
-      - { text: 'A los 100 minutos.', why: 'Eso sería poniendo uno y esperando a que acabe para poner el otro.' }
-      - { text: 'A los 60 minutos.', right: true, why: 'Manda el más lento. Con cuatro servicios en paralelo pasa lo mismo.' }
-      - { text: 'A los 40 minutos.', why: 'A esa hora acaba la lavadora, pero falta el lavavajillas.' }
+      - {
+          text: 'A los 100 minutos.',
+          why: 'Eso sería poniendo uno y esperando a que acabe para poner el otro.',
+        }
+      - {
+          text: 'A los 60 minutos.',
+          right: true,
+          why: 'Manda el más lento. Con cuatro servicios en paralelo pasa lo mismo.',
+        }
+      - {
+          text: 'A los 40 minutos.',
+          why: 'A esa hora acaba la lavadora, pero falta el lavavajillas.',
+        }
 
 saga:
   title: 'El viaje que se queda sin hotel'
@@ -218,9 +358,19 @@ saga:
   check:
     question: 'Pagas el hotel y la página se queda cargando sin decir nada. ¿Qué haces primero?'
     options:
-      - { text: 'Comprobar si el pago se ha hecho.', right: true, why: 'No recibir respuesta es distinto de recibir un rechazo. Solo se compensa cuando consta que no se cobró.' }
-      - { text: 'Cancelar el tren y el coche.', why: 'Si el pago entró, te quedas con hotel y sin forma de llegar.' }
-      - { text: 'Pagar otra vez.', why: 'Podrías pagar dos veces. Solo es seguro si la web reconoce que es el mismo pago.' }
+      - {
+          text: 'Comprobar si el pago se ha hecho.',
+          right: true,
+          why: 'No recibir respuesta es distinto de recibir un rechazo. Solo se compensa cuando consta que no se cobró.',
+        }
+      - {
+          text: 'Cancelar el tren y el coche.',
+          why: 'Si el pago entró, te quedas con hotel y sin forma de llegar.',
+        }
+      - {
+          text: 'Pagar otra vez.',
+          why: 'Podrías pagar dos veces. Solo es seguro si la web reconoce que es el mismo pago.',
+        }
 
 observabilidad:
   title: 'El paquete que tarda una semana'
@@ -235,9 +385,19 @@ observabilidad:
   check:
     question: 'Llegas tarde al trabajo todos los días y no sabes por qué. ¿Qué te da la respuesta más directa?'
     options:
-      - { text: 'Comprar un coche más rápido.', why: 'Si pierdes el rato buscando aparcamiento, no cambia nada.' }
-      - { text: 'Mirar si el coche tiene algún aviso encendido.', why: 'Puede estar perfecto y pasarse veinte minutos parado en un atasco.' }
-      - { text: 'Apuntar a qué hora empieza y acaba cada tramo del camino.', right: true, why: 'Verás en qué tramo se te va el tiempo. Es tu propia traza.' }
+      - {
+          text: 'Comprar un coche más rápido.',
+          why: 'Si pierdes el rato buscando aparcamiento, no cambia nada.',
+        }
+      - {
+          text: 'Mirar si el coche tiene algún aviso encendido.',
+          why: 'Puede estar perfecto y pasarse veinte minutos parado en un atasco.',
+        }
+      - {
+          text: 'Apuntar a qué hora empieza y acaba cada tramo del camino.',
+          right: true,
+          why: 'Verás en qué tramo se te va el tiempo. Es tu propia traza.',
+        }
 
 despliegues-seguros:
   title: 'La receta nueva'
@@ -252,9 +412,19 @@ despliegues-seguros:
   check:
     question: 'Quieres pintar la casa de un color que no has probado. ¿Qué se parece a un canary?'
     options:
-      - { text: 'Pintarla entera de noche, para que nadie la vea.', why: 'Si el color queda mal, tienes la casa entera mal. Es desplegar de madrugada.' }
-      - { text: 'Pintar un trozo de pared y mirarlo unos días.', right: true, why: 'Si no te gusta, repintas un trozo. El error ha salido barato.' }
-      - { text: 'Comprar pintura de sobra.', why: 'Ayuda a seguir pintando, pero no a descubrir pronto que el color no funciona.' }
+      - {
+          text: 'Pintarla entera de noche, para que nadie la vea.',
+          why: 'Si el color queda mal, tienes la casa entera mal. Es desplegar de madrugada.',
+        }
+      - {
+          text: 'Pintar un trozo de pared y mirarlo unos días.',
+          right: true,
+          why: 'Si no te gusta, repintas un trozo. El error ha salido barato.',
+        }
+      - {
+          text: 'Comprar pintura de sobra.',
+          why: 'Ayuda a seguir pintando, pero no a descubrir pronto que el color no funciona.',
+        }
 
 expand-and-contract:
   title: 'Cambiar la cerradura con gente dentro'
@@ -262,33 +432,65 @@ expand-and-contract:
   pairs:
     - { icon: key, life: 'La llave', system: 'La columna full_name' }
     - { icon: card, life: 'La tarjeta', system: 'Las columnas first_name y last_name' }
-    - { icon: people, life: 'Quien usa llave y quien usa tarjeta', system: 'Las versiones v1 y v2, a la vez' }
+    - {
+        icon: people,
+        life: 'Quien usa llave y quien usa tarjeta',
+        system: 'Las versiones v1 y v2, a la vez',
+      }
   fix: 'Se instala el lector de tarjetas al lado de la cerradura y durante un tiempo funcionan los dos. Quien entra nuevo recibe llave y tarjeta. Después se reparten tarjetas a quienes ya vivían allí. Cuando nadie usa la llave y nadie va a necesitar volver a ella, se quita la cerradura.'
   system: 'Poner el lector es expandir. Dar llave y tarjeta a los nuevos es escribir en los dos formatos, y repartir tarjetas a los antiguos, el backfill. Quitar la cerradura es contraer.'
   limit: 'Llave y tarjeta abren la misma puerta sin estorbarse. Dos columnas con el mismo dato pueden acabar diciendo cosas distintas, así que hay que mantenerlas sincronizadas.'
   check:
     question: 'Cambias de número de teléfono. ¿Cuándo das de baja el antiguo?'
     options:
-      - { text: 'El mismo día que tienes el nuevo.', why: 'Quien solo tenga el antiguo ya no podrá localizarte.' }
-      - { text: 'Antes de avisar a nadie, para obligar a cambiar.', why: 'Romperías el contacto con todo el mundo a la vez. Es hacer el DROP al principio.' }
-      - { text: 'Cuando todos usan el nuevo y no piensas volver atrás.', right: true, why: 'Es el último paso, contraer. Hasta entonces conviven los dos.' }
+      - {
+          text: 'El mismo día que tienes el nuevo.',
+          why: 'Quien solo tenga el antiguo ya no podrá localizarte.',
+        }
+      - {
+          text: 'Antes de avisar a nadie, para obligar a cambiar.',
+          why: 'Romperías el contacto con todo el mundo a la vez. Es hacer el DROP al principio.',
+        }
+      - {
+          text: 'Cuando todos usan el nuevo y no piensas volver atrás.',
+          right: true,
+          why: 'Es el último paso, contraer. Hasta entonces conviven los dos.',
+        }
 
 cqrs-y-cdc:
   title: 'Buscar una receta hoja por hoja'
   story: 'Tienes un armario con miles de recetas en carpetas, muy bien ordenadas por fecha. Alguien pregunta por las que llevan calabaza. No queda otra que abrir carpeta por carpeta y leerlas todas, y mientras tanto nadie puede archivar recetas nuevas con comodidad.'
   pairs:
     - { icon: drawer, life: 'El armario de recetas', system: 'PostgreSQL' }
-    - { icon: person, life: 'Leer todas las hojas', system: 'Una consulta ILIKE sobre las descripciones' }
-    - { icon: people, life: 'Quien espera para archivar', system: 'El resto de operaciones, con la CPU al 92 %' }
+    - {
+        icon: person,
+        life: 'Leer todas las hojas',
+        system: 'Una consulta ILIKE sobre las descripciones',
+      }
+    - {
+        icon: people,
+        life: 'Quien espera para archivar',
+        system: 'El resto de operaciones, con la CPU al 92 %',
+      }
   fix: 'Se hace un índice aparte, como el del final de un libro: «calabaza: recetas 12, 80 y 214». Las búsquedas van al índice. Las recetas se siguen guardando en el armario y, cada vez que entra o cambia una, se anota en el índice un poco después.'
   system: 'El índice es un buscador como Elasticsearch, con su índice invertido. Separar dónde se escribe y dónde se busca es CQRS. Avisar al índice de cada cambio lo hace el CDC.'
   limit: 'El índice de un libro no cambia. Este sí, y puede ir algo atrasado, así que el precio y el stock se comprueban en PostgreSQL al comprar.'
   check:
     question: 'El índice dice que la receta 80 lleva calabaza, pero ayer la cambiaste y en el armario ya no. ¿A cuál haces caso para cocinar?'
     options:
-      - { text: 'A la receta del armario.', right: true, why: 'Es la fuente de verdad. El índice sirve para llegar hasta ella.' }
-      - { text: 'Al índice, que es más rápido.', why: 'Es rápido para encontrar recetas, pero puede ir por detrás del armario.' }
-      - { text: 'A ninguno; hay que rehacer las recetas.', why: 'Las recetas están bien. Como mucho se rehace el índice, que sale de ellas.' }
+      - {
+          text: 'A la receta del armario.',
+          right: true,
+          why: 'Es la fuente de verdad. El índice sirve para llegar hasta ella.',
+        }
+      - {
+          text: 'Al índice, que es más rápido.',
+          why: 'Es rápido para encontrar recetas, pero puede ir por detrás del armario.',
+        }
+      - {
+          text: 'A ninguno; hay que rehacer las recetas.',
+          why: 'Las recetas están bien. Como mucho se rehace el índice, que sale de ellas.',
+        }
 
 batch-y-backpressure:
   title: 'El fregadero se llena'
@@ -303,16 +505,30 @@ batch-y-backpressure:
   check:
     question: 'Tienes que subir 30 libros a un cuarto piso. ¿Qué se parece a procesar en lotes?'
     options:
-      - { text: 'Subirlos de uno en uno, pero corriendo.', why: 'Sigues pagando treinta viajes, que es donde se va el tiempo.' }
-      - { text: 'Subirlos en cajas de diez.', right: true, why: 'Tres viajes en lugar de treinta. El coste del viaje se reparte entre diez libros.' }
-      - { text: 'Dejarlos en el portal, que hay sitio.', why: 'Es ampliar el almacenamiento: se acumulan, pero no suben.' }
+      - {
+          text: 'Subirlos de uno en uno, pero corriendo.',
+          why: 'Sigues pagando treinta viajes, que es donde se va el tiempo.',
+        }
+      - {
+          text: 'Subirlos en cajas de diez.',
+          right: true,
+          why: 'Tres viajes en lugar de treinta. El coste del viaje se reparte entre diez libros.',
+        }
+      - {
+          text: 'Dejarlos en el portal, que hay sitio.',
+          why: 'Es ampliar el almacenamiento: se acumulan, pero no suben.',
+        }
 
 websockets:
   title: 'Un recado para otra recepción'
   story: 'Un hotel tiene cuatro edificios, y cada recepción solo puede llamar a las habitaciones del suyo. Desde el edificio 1 quieres dejar un recado a alguien del edificio 4. Tu recepcionista lo apunta, pero no tiene línea con esa habitación y el recado se queda en su mesa.'
   pairs:
     - { icon: shop, life: 'Las cuatro recepciones', system: 'Los cuatro backends' }
-    - { icon: phone, life: 'La línea con cada habitación', system: 'El WebSocket abierto con cada usuario' }
+    - {
+        icon: phone,
+        life: 'La línea con cada habitación',
+        system: 'El WebSocket abierto con cada usuario',
+      }
     - { icon: note, life: 'El recado', system: 'El mensaje de A para B' }
   fix: 'Las recepciones se conectan por una emisora interna. La tuya dice «recado para la 412». La recepción que tiene a ese huésped está pendiente de ese número, lo oye y llama a la habitación.'
   system: 'La emisora es Redis Pub/Sub, y el número de habitación, el canal. El backend 1 publica, y el 4, que está suscrito, entrega el mensaje por su WebSocket.'
@@ -320,9 +536,19 @@ websockets:
   check:
     question: 'El huésped no estaba cuando sonó el aviso. ¿Cómo se entera al volver?'
     options:
-      - { text: 'Pregunta en recepción, donde quedó apuntado.', right: true, why: 'Es pedir el historial al reconectar. La emisora avisa; el libro conserva.' }
-      - { text: 'La emisora se lo repite.', why: 'La emisora no guarda nada. Lo que no se oye en el momento se pierde.' }
-      - { text: 'Se aloja siempre en el mismo edificio.', why: 'Son las Sticky Sessions. No sirven para recuperar un aviso perdido.' }
+      - {
+          text: 'Pregunta en recepción, donde quedó apuntado.',
+          right: true,
+          why: 'Es pedir el historial al reconectar. La emisora avisa; el libro conserva.',
+        }
+      - {
+          text: 'La emisora se lo repite.',
+          why: 'La emisora no guarda nada. Lo que no se oye en el momento se pierde.',
+        }
+      - {
+          text: 'Se aloja siempre en el mismo edificio.',
+          why: 'Son las Sticky Sessions. No sirven para recuperar un aviso perdido.',
+        }
 
 ordenacion-y-relojes:
   title: 'Dos relojes en la pared'
@@ -337,9 +563,19 @@ ordenacion-y-relojes:
   check:
     question: 'Pones en hora los dos relojes cada mañana. ¿Basta para ordenar bien las notas?'
     options:
-      - { text: 'Sí, ya marcan lo mismo.', why: 'Se parecen mucho, pero vuelven a separarse un poco. Dos notas muy seguidas pueden salir al revés.' }
-      - { text: 'Sí, si se espera un rato antes de ordenarlas.', why: 'Esperar no cambia la hora que ya está escrita en cada nota.' }
-      - { text: 'No del todo; el turno sigue siendo más seguro.', right: true, why: 'Poner los relojes en hora es lo que hace NTP: reduce la diferencia y no la elimina.' }
+      - {
+          text: 'Sí, ya marcan lo mismo.',
+          why: 'Se parecen mucho, pero vuelven a separarse un poco. Dos notas muy seguidas pueden salir al revés.',
+        }
+      - {
+          text: 'Sí, si se espera un rato antes de ordenarlas.',
+          why: 'Esperar no cambia la hora que ya está escrita en cada nota.',
+        }
+      - {
+          text: 'No del todo; el turno sigue siendo más seguro.',
+          right: true,
+          why: 'Poner los relojes en hora es lo que hace NTP: reduce la diferencia y no la elimina.',
+        }
 
 monolitos-y-ddd:
   title: 'Un piso, habitaciones o casas separadas'
@@ -354,9 +590,19 @@ monolitos-y-ddd:
   check:
     question: 'Montas una tienda pequeña con dos personas. ¿Qué se parece más a empezar por un monolito modular?'
     options:
-      - { text: 'Tres locales, uno para cada tarea.', why: 'Pagas tres alquileres y paseas entre ellos antes de necesitarlo.' }
-      - { text: 'Un local con zonas de venta, almacén y caja.', right: true, why: 'Hay un solo local que mantener y cada cosa tiene su sitio. Si el almacén crece, se puede llevar fuera.' }
-      - { text: 'Un local con todo amontonado.', why: 'Es sencillo al principio, pero separar algo después cuesta mucho más.' }
+      - {
+          text: 'Tres locales, uno para cada tarea.',
+          why: 'Pagas tres alquileres y paseas entre ellos antes de necesitarlo.',
+        }
+      - {
+          text: 'Un local con zonas de venta, almacén y caja.',
+          right: true,
+          why: 'Hay un solo local que mantener y cada cosa tiene su sitio. Si el almacén crece, se puede llevar fuera.',
+        }
+      - {
+          text: 'Un local con todo amontonado.',
+          why: 'Es sencillo al principio, pero separar algo después cuesta mucho más.',
+        }
 
 redes:
   title: 'La recepción de un edificio de oficinas'
@@ -371,9 +617,19 @@ redes:
   check:
     question: 'Quieres que las visitas de facturación vayan a unos despachos y las de soporte, a otros. ¿Qué recepción necesitas?'
     options:
-      - { text: 'La que solo mira a qué puerta vienen.', why: 'Si todas entran por la misma puerta, no puede distinguirlas. Es lo que le pasa a L4 con la URL.' }
-      - { text: 'Ninguna; que prueben despachos.', why: 'Cada visita tendría que conocer el edificio por dentro, que es lo que la recepción evita.' }
-      - { text: 'La que pregunta a qué vienen.', right: true, why: 'Hay que entender el contenido de la visita. Es el balanceo L7.' }
+      - {
+          text: 'La que solo mira a qué puerta vienen.',
+          why: 'Si todas entran por la misma puerta, no puede distinguirlas. Es lo que le pasa a L4 con la URL.',
+        }
+      - {
+          text: 'Ninguna; que prueben despachos.',
+          why: 'Cada visita tendría que conocer el edificio por dentro, que es lo que la recepción evita.',
+        }
+      - {
+          text: 'La que pregunta a qué vienen.',
+          right: true,
+          why: 'Hay que entender el contenido de la visita. Es el balanceo L7.',
+        }
 
 apis:
   title: 'Tres formas de pedir en un restaurante'
@@ -388,8 +644,15 @@ apis:
   check:
     question: 'Dejas una novela por la página 400. ¿Cómo la retomas si haces lo mismo que un cursor?'
     options:
-      - { text: 'Abro por el marcapáginas.', right: true, why: 'Vas directamente al sitio, estés en la página 4 o en la 400.' }
-      - { text: 'Cuento 400 hojas desde el principio.', why: 'Es el offset. Cuanto más avanzada va la lectura, más cuesta retomarla.' }
+      - {
+          text: 'Abro por el marcapáginas.',
+          right: true,
+          why: 'Vas directamente al sitio, estés en la página 4 o en la 400.',
+        }
+      - {
+          text: 'Cuento 400 hojas desde el principio.',
+          why: 'Es el offset. Cuanto más avanzada va la lectura, más cuesta retomarla.',
+        }
       - { text: 'La empiezo de nuevo.', why: 'Llegarías, pero releyendo todo lo anterior.' }
 
 bases-de-datos:
@@ -405,9 +668,19 @@ bases-de-datos:
   check:
     question: 'Estás pasando 20 € al sobre del cine. Alguien lo cuenta con el billete ya dentro, pero anulas el cambio y lo sacas. ¿Qué ha ocurrido?'
     options:
-      - { text: 'Ha contado bien y puede fiarse de esa cifra.', why: 'El billete estaba dentro, pero el cambio seguía a medias y se anuló.' }
-      - { text: 'Ha contado un cambio que no llegó a confirmarse.', right: true, why: 'Es un Dirty Read: se leen datos de una operación que todavía se puede deshacer.' }
-      - { text: 'Se ha perdido un billete.', why: 'El billete lo tienes tú. Lo que está mal es la cuenta de la otra persona.' }
+      - {
+          text: 'Ha contado bien y puede fiarse de esa cifra.',
+          why: 'El billete estaba dentro, pero el cambio seguía a medias y se anuló.',
+        }
+      - {
+          text: 'Ha contado un cambio que no llegó a confirmarse.',
+          right: true,
+          why: 'Es un Dirty Read: se leen datos de una operación que todavía se puede deshacer.',
+        }
+      - {
+          text: 'Se ha perdido un billete.',
+          why: 'El billete lo tienes tú. Lo que está mal es la cuenta de la otra persona.',
+        }
 
 consenso:
   title: 'Quién manda en la excursión'
@@ -422,8 +695,15 @@ consenso:
   check:
     question: 'Sois cuatro y os separáis en dos parejas. ¿Quién puede elegir guía?'
     options:
-      - { text: 'Ninguna de las dos.', right: true, why: 'La mayoría de cuatro son tres. Por eso se suelen usar números impares: cuatro nodos soportan las mismas caídas que tres.' }
-      - { text: 'Las dos parejas.', why: 'Habría dos guías a la vez, que es lo que se quiere evitar.' }
+      - {
+          text: 'Ninguna de las dos.',
+          right: true,
+          why: 'La mayoría de cuatro son tres. Por eso se suelen usar números impares: cuatro nodos soportan las mismas caídas que tres.',
+        }
+      - {
+          text: 'Las dos parejas.',
+          why: 'Habría dos guías a la vez, que es lo que se quiere evitar.',
+        }
       - { text: 'La que lo diga primero.', why: 'La otra pareja no la oye y puede hacer lo mismo.' }
 
 seguridad:
@@ -432,7 +712,11 @@ seguridad:
   pairs:
     - { icon: card, life: 'Enseñar el carné', system: 'Autenticación: quién eres' }
     - { icon: key, life: 'La tarjeta de tu habitación', system: 'Autorización: qué puedes abrir' }
-    - { icon: door, life: 'El control de la entrada', system: 'El perímetro: WAF y control de tráfico' }
+    - {
+        icon: door,
+        life: 'El control de la entrada',
+        system: 'El perímetro: WAF y control de tráfico',
+      }
   fix: 'Quien limpia tiene una tarjeta para su planta y no para la caja. Y para que nadie acapare la piscina, cada habitación recibe unas fichas que se reponen poco a poco: puedes gastar varias seguidas, pero después toca esperar.'
   system: 'Dar solo el acceso necesario es Least Privilege. Las fichas son el Token Bucket, una forma de Rate Limiting que admite ráfagas sin dejar pasar todo.'
   limit: 'En un hotel, a quien ya está dentro se le suele dar por bueno. Con Zero Trust, estar en la red interna no basta para que un servicio se fíe de otro.'
@@ -440,8 +724,15 @@ seguridad:
     question: 'Alguien enseña un carné auténtico y pide entrar en una habitación que no es la suya. ¿Qué lo impide?'
     options:
       - { text: 'La autenticación.', why: 'Ya la ha pasado: es quien dice ser.' }
-      - { text: 'El límite de fichas.', why: 'Controla cuántas veces pide algo, no si tiene derecho a ello.' }
-      - { text: 'La autorización.', right: true, why: 'Se sabe quién es y también que esa habitación no le corresponde. Son dos preguntas distintas.' }
+      - {
+          text: 'El límite de fichas.',
+          why: 'Controla cuántas veces pide algo, no si tiene derecho a ello.',
+        }
+      - {
+          text: 'La autorización.',
+          right: true,
+          why: 'Se sabe quién es y también que esa habitación no le corresponde. Son dos preguntas distintas.',
+        }
 
 almacenamiento:
   title: 'El guardamuebles'
@@ -456,9 +747,19 @@ almacenamiento:
   check:
     question: 'El pase del guardamuebles no caduca nunca y vale para cualquier hueco. ¿Qué problema hay?'
     options:
-      - { text: 'Ninguno, es más cómodo.', why: 'También lo es para quien se lo encuentre en la calle.' }
-      - { text: 'Quien lo consiga puede entrar cuando quiera y donde quiera.', right: true, why: 'Por eso la URL firmada se limita a un archivo y a un tiempo corto.' }
-      - { text: 'El sofá tarda más en llegar.', why: 'El camino es el mismo. Lo que cambia es quién puede usarlo.' }
+      - {
+          text: 'Ninguno, es más cómodo.',
+          why: 'También lo es para quien se lo encuentre en la calle.',
+        }
+      - {
+          text: 'Quien lo consiga puede entrar cuando quiera y donde quiera.',
+          right: true,
+          why: 'Por eso la URL firmada se limita a un archivo y a un tiempo corto.',
+        }
+      - {
+          text: 'El sofá tarda más en llegar.',
+          why: 'El camino es el mismo. Lo que cambia es quién puede usarlo.',
+        }
 
 disaster-recovery:
   title: 'Se inunda el estudio'
@@ -473,9 +774,16 @@ disaster-recovery:
   check:
     question: 'Tu móvil sincroniza las fotos con la tableta. Borras un álbum por error y desaparece de los dos. ¿Qué te habría salvado?'
     options:
-      - { text: 'Sincronizar con un tercer aparato.', why: 'El borrado habría llegado también allí. Es otra réplica.' }
+      - {
+          text: 'Sincronizar con un tercer aparato.',
+          why: 'El borrado habría llegado también allí. Es otra réplica.',
+        }
       - { text: 'Sincronizar más rápido.', why: 'El borrado se habría copiado todavía antes.' }
-      - { text: 'Una copia de la semana pasada.', right: true, why: 'Es anterior al error y no cambia cuando borras algo. Eso es un backup.' }
+      - {
+          text: 'Una copia de la semana pasada.',
+          right: true,
+          why: 'Es anterior al error y no cambia cuando borras algo. Eso es un backup.',
+        }
 
 cloud-y-contenedores:
   title: 'Cuatro formas de comer pizza'
@@ -491,9 +799,19 @@ cloud-y-contenedores:
   check:
     question: 'Montas la infraestructura a mano y dentro de un mes necesitas otra igual. ¿Qué te habría ayudado?'
     options:
-      - { text: 'Haber escrito la receta y usarla para montarla.', right: true, why: 'Es Infrastructure as Code: se versiona, se revisa y se repite.' }
-      - { text: 'Tener buena memoria.', why: 'Algún paso se olvida, y nadie más puede repetirlo ni revisarlo.' }
-      - { text: 'Una cocina más grande.', why: 'Más capacidad no ayuda a recordar cómo estaba montada.' }
+      - {
+          text: 'Haber escrito la receta y usarla para montarla.',
+          right: true,
+          why: 'Es Infrastructure as Code: se versiona, se revisa y se repite.',
+        }
+      - {
+          text: 'Tener buena memoria.',
+          why: 'Algún paso se olvida, y nadie más puede repetirlo ni revisarlo.',
+        }
+      - {
+          text: 'Una cocina más grande.',
+          why: 'Más capacidad no ayuda a recordar cómo estaba montada.',
+        }
 
 datos-y-analitica:
   title: 'La caja y la contabilidad'
@@ -508,9 +826,19 @@ datos-y-analitica:
   check:
     question: 'Quieres detectar una tarjeta robada mientras se usa. ¿Cada cuánto llevas los tiques?'
     options:
-      - { text: 'Una vez al día, por la noche.', why: 'Te enterarías horas después de la compra. El batch encaja mejor con el informe diario.' }
-      - { text: 'Según salen de la caja.', right: true, why: 'Es streaming: menos espera para el resultado, a cambio de trabajar sin parar.' }
-      - { text: 'A fin de mes, con la contabilidad.', why: 'Sirve para ver tendencias, pero llega tarde para frenar un robo.' }
+      - {
+          text: 'Una vez al día, por la noche.',
+          why: 'Te enterarías horas después de la compra. El batch encaja mejor con el informe diario.',
+        }
+      - {
+          text: 'Según salen de la caja.',
+          right: true,
+          why: 'Es streaming: menos espera para el resultado, a cambio de trabajar sin parar.',
+        }
+      - {
+          text: 'A fin de mes, con la contabilidad.',
+          why: 'Sirve para ver tendencias, pero llega tarde para frenar un robo.',
+        }
 
 capacidad-y-costes:
   title: 'Cuántas mesas necesita un bar'
@@ -525,8 +853,15 @@ capacidad-y-costes:
   check:
     question: 'Entran las mismas personas por minuto, pero el servicio se vuelve el doble de lento. ¿Qué pasa con las mesas ocupadas?'
     options:
-      - { text: 'Son el doble.', right: true, why: 'L = λ × W: si W se duplica, L también. Así se agota un pool de conexiones sin que suba el tráfico.' }
-      - { text: 'Son las mismas, porque entra la misma gente.', why: 'Entran los mismos, pero cada uno ocupa la mesa el doble de tiempo.' }
+      - {
+          text: 'Son el doble.',
+          right: true,
+          why: 'L = λ × W: si W se duplica, L también. Así se agota un pool de conexiones sin que suba el tráfico.',
+        }
+      - {
+          text: 'Son las mismas, porque entra la misma gente.',
+          why: 'Entran los mismos, pero cada uno ocupa la mesa el doble de tiempo.',
+        }
       - { text: 'Son la mitad.', why: 'Sería así si el servicio fuera el doble de rápido.' }
 
 patrones:
@@ -542,27 +877,55 @@ patrones:
   check:
     question: 'Tu aplicación va bien y lees que una empresa enorme usa sharding. ¿Qué haces?'
     options:
-      - { text: 'Añadirlo, por si crezco.', why: 'Pagarías ya la complejidad de un problema que no tienes.' }
-      - { text: 'Añadirlo solo en una parte.', why: 'Sigue siendo una solución sin problema, aunque sea más pequeña.' }
-      - { text: 'Preguntarme qué problema resuelve y si lo tengo.', right: true, why: 'Es leer el catálogo por el lado correcto: primero el problema y después el patrón.' }
+      - {
+          text: 'Añadirlo, por si crezco.',
+          why: 'Pagarías ya la complejidad de un problema que no tienes.',
+        }
+      - {
+          text: 'Añadirlo solo en una parte.',
+          why: 'Sigue siendo una solución sin problema, aunque sea más pequeña.',
+        }
+      - {
+          text: 'Preguntarme qué problema resuelve y si lo tengo.',
+          right: true,
+          why: 'Es leer el catálogo por el lado correcto: primero el problema y después el patrón.',
+        }
 
 metodologia:
   title: 'Antes de levantar una casa'
   story: 'Nadie empieza una casa eligiendo los azulejos. Primero se pregunta quién va a vivir, cuántos son y cuánto pueden gastar. Después vienen el plano, las tuberías y la pregunta incómoda de qué pasa si se va la luz.'
   pairs:
-    - { icon: people, life: 'Quién va a vivir y qué necesita', system: 'Requisitos y capacity planning' }
+    - {
+        icon: people,
+        life: 'Quién va a vivir y qué necesita',
+        system: 'Requisitos y capacity planning',
+      }
     - { icon: paper, life: 'El plano', system: 'Datos, APIs y arquitectura de alto nivel' }
     - { icon: tap, life: 'Las tuberías y los enchufes', system: 'El diseño detallado' }
-    - { icon: door, life: 'Cerraduras, averías y factura', system: 'Fallos, seguridad, observabilidad y coste' }
+    - {
+        icon: door,
+        life: 'Cerraduras, averías y factura',
+        system: 'Fallos, seguridad, observabilidad y coste',
+      }
   fix: 'El orden evita rehacer trabajo. Mover una pared en el plano cuesta un minuto; en la casa hecha, semanas. Si a mitad descubres que serán ocho en vez de tres, vuelves al principio y corriges lo que depende de ese dato.'
   system: 'Por eso los requisitos y los números van antes que las cajas del diagrama. Elegir Kafka o Redis pertenece al diseño detallado, cuando ya sabes para qué lo quieres.'
   limit: 'Una casa se entrega y cambia poco. Un sistema sigue cambiando, así que el último paso, la evolución, te devuelve muchas veces al primero.'
   check:
     question: 'Te piden diseñar un chat. ¿Cuál es tu primera pregunta?'
     options:
-      - { text: '¿Qué base de datos uso?', why: 'Todavía no sabes qué hay que guardar, cuánto ni durante cuánto tiempo.' }
-      - { text: '¿Qué tiene que poder hacer y cuánta gente lo usará?', right: true, why: 'Son los requisitos. De ahí salen los números y casi todas las decisiones siguientes.' }
-      - { text: '¿Cuántos microservicios tendrá?', why: 'Es decidir el número de habitaciones sin saber quién va a vivir.' }
+      - {
+          text: '¿Qué base de datos uso?',
+          why: 'Todavía no sabes qué hay que guardar, cuánto ni durante cuánto tiempo.',
+        }
+      - {
+          text: '¿Qué tiene que poder hacer y cuánta gente lo usará?',
+          right: true,
+          why: 'Son los requisitos. De ahí salen los números y casi todas las decisiones siguientes.',
+        }
+      - {
+          text: '¿Cuántos microservicios tendrá?',
+          why: 'Es decidir el número de habitaciones sin saber quién va a vivir.',
+        }
 
 equivalencias-cloud:
   title: 'Tres supermercados'
@@ -577,9 +940,19 @@ equivalencias-cloud:
   check:
     question: 'Conoces Cloud Storage y ahora trabajas con AWS. ¿Qué haces?'
     options:
-      - { text: 'Dar por hecho que S3 funciona exactamente igual.', why: 'Son equivalencias orientativas. Las garantías pueden ser distintas.' }
-      - { text: 'Aprender AWS desde cero.', why: 'La idea de guardar objetos ya la tienes. Falta el nombre y los detalles.' }
-      - { text: 'Buscar la fila de Object Storage, ver que es S3 y leer en qué se diferencia.', right: true, why: 'Aprovechas lo que ya sabes y compruebas los detalles que cambian.' }
+      - {
+          text: 'Dar por hecho que S3 funciona exactamente igual.',
+          why: 'Son equivalencias orientativas. Las garantías pueden ser distintas.',
+        }
+      - {
+          text: 'Aprender AWS desde cero.',
+          why: 'La idea de guardar objetos ya la tienes. Falta el nombre y los detalles.',
+        }
+      - {
+          text: 'Buscar la fila de Object Storage, ver que es S3 y leer en qué se diferencia.',
+          right: true,
+          why: 'Aprovechas lo que ya sabes y compruebas los detalles que cambian.',
+        }
 
 principios:
   title: 'Hacer la maleta'
@@ -594,6 +967,16 @@ principios:
   check:
     question: 'Una consulta va lenta y alguien propone añadir tres componentes nuevos. ¿Qué principio va primero?'
     options:
-      - { text: 'Medir antes de optimizar.', right: true, why: 'Sin saber por qué es lenta, los tres componentes son ropa «por si acaso».' }
-      - { text: 'Diseñar para evolucionar.', why: 'Evolucionar es poder añadirlos cuando hagan falta. Todavía no se sabe si hacen falta.' }
-      - { text: 'Escalar todo el sistema.', why: 'El cuarto principio dice lo contrario: se escala el cuello de botella.' }
+      - {
+          text: 'Medir antes de optimizar.',
+          right: true,
+          why: 'Sin saber por qué es lenta, los tres componentes son ropa «por si acaso».',
+        }
+      - {
+          text: 'Diseñar para evolucionar.',
+          why: 'Evolucionar es poder añadirlos cuando hagan falta. Todavía no se sabe si hacen falta.',
+        }
+      - {
+          text: 'Escalar todo el sistema.',
+          why: 'El cuarto principio dice lo contrario: se escala el cuello de botella.',
+        }

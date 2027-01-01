@@ -13,7 +13,13 @@ interface Props {
 const { title, legend, caption, simulation, timed } = Astro.props;
 ---
 
-<figure data-scene data-timed={timed ? '' : undefined} aria-label={title} class="group scroll-mt-8 xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16" data-simulation={simulation}>
+<figure
+	data-scene
+	data-timed={timed ? '' : undefined}
+	aria-label={title}
+	class="group scroll-mt-8 xl:not-has-[[data-wide]]:grid xl:not-has-[[data-wide]]:grid-cols-[1fr_2fr] xl:not-has-[[data-wide]]:grid-rows-[auto_1fr] xl:not-has-[[data-wide]]:gap-x-16"
+	data-simulation={simulation}
+>
 	<div>
 		<h2 class="font-pixel text-label-lg">{title}</h2>
 		{legend && <p class="mt-2 max-w-reading text-bone">{legend}</p>}
@@ -21,14 +27,14 @@ const { title, legend, caption, simulation, timed } = Astro.props;
 			<button
 				type="button"
 				data-play
-				class="tap-area invisible hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
+				class="invisible tap-area hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block motion-safe:group-data-timed:block"
 			>
 				reproducir<span class="sr-only">: {title}</span>
 			</button>
 			<button
 				type="button"
 				data-step-next
-				class="tap-area invisible hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block"
+				class="invisible tap-area hidden cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory data-ready:visible motion-safe:group-has-data-flow:block"
 			>
 				paso a paso<span class="sr-only">: {title}</span>
 			</button>
@@ -36,14 +42,19 @@ const { title, legend, caption, simulation, timed } = Astro.props;
 			<DriftToggle />
 		</div>
 	</div>
-	<div data-diagram class="col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8 xl:group-not-has-[[data-wide]]:mt-0">
+	<div
+		data-diagram
+		class="col-start-2 row-span-2 row-start-1 mt-8 flex min-w-0 flex-col gap-8 xl:group-not-has-[[data-wide]]:mt-0"
+	>
 		<slot />
 	</div>
 	{caption && <figcaption class="mt-8 max-w-reading">{caption}</figcaption>}
 </figure>
 
 <script>
-	const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]:is([data-timed], :has([data-flow]))')];
+	const scenes = [
+		...document.querySelectorAll<HTMLElement>('[data-scene]:is([data-timed], :has([data-flow]))'),
+	];
 
 	if (scenes.length > 0) {
 		const { setUpPlayback } = await import('../lib/playback');

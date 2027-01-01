@@ -12,7 +12,12 @@ import Scene from '../Scene.astro';
 			{ kind: 'client', label: 'cliente' },
 			{ kind: 'service', label: 'Ingress / Gateway', note: 'Tráfico entrante' },
 			{ kind: 'service', label: 'Service', note: 'Acceso estable' },
-			{ kind: 'service', label: 'Pods', note: 'Réplicas del Deployment, escaladas por el HPA', focus: true },
+			{
+				kind: 'service',
+				label: 'Pods',
+				note: 'Réplicas del Deployment, escaladas por el HPA',
+				focus: true,
+			},
 		]}
 	/>
 </Scene>

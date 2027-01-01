@@ -4,7 +4,11 @@ cuellos-de-botella:
   title: 'La espera está en SQL'
   legend: 'El largo de cada bloque es tiempo, a escala.'
   problem: 'Cada petición tarda 200 ms, y 150 de ellos se van en SQL. Hay una sola instancia y se espera diez veces más tráfico.'
-  mistake: { option: B, caption: 'Cada instancia nueva manda más consultas a la misma base de datos, que es donde se va el tiempo. Ninguna petición se acorta: los 150 ms de SQL siguen ahí.' }
+  mistake:
+    {
+      option: B,
+      caption: 'Cada instancia nueva manda más consultas a la misma base de datos, que es donde se va el tiempo. Ninguna petición se acorta: los 150 ms de SQL siguen ahí.',
+    }
   solution: 'Si las consultas optimizadas bajan de 150 a 30 ms, la petición pasa de 200 a 80 ms sin añadir infraestructura.'
   trail: ['########........']
 
@@ -12,15 +16,30 @@ consistencia-e-invalidacion:
   title: 'Dos precios para un producto'
   legend: 'En ámbar, el precio que ya no vale.'
   problem: 'El precio ya es 150 € en PostgreSQL, pero los clientes leen de Redis, que conserva los 100 € durante cinco minutos.'
-  mistake: { option: A, caption: 'Con un TTL de 10 segundos, el precio antiguo dura menos y sigue apareciendo. A cambio, SQL recibe más consultas.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Con un TTL de 10 segundos, el precio antiguo dura menos y sigue apareciendo. A cambio, SQL recibe más consultas.',
+    }
   solution: 'Tras confirmar el precio en SQL se borra la clave de Redis. La siguiente lectura no la encuentra y la reconstruye con el valor actual.'
-  trail: ['###.............', '#.#.............', '###.....###.....', '........#.#.....', '........###.....']
+  trail:
+    [
+      '###.............',
+      '#.#.............',
+      '###.....###.....',
+      '........#.#.....',
+      '........###.....',
+    ]
 
 concurrencia-y-reservas:
   title: 'Dos clientes, la misma cita'
   legend: 'El hueco es la cita. Cada bloque es una reserva.'
   problem: 'Los dos comprueban a la vez la cita de las 17:00, cada uno desde una instancia. Ambos la ven libre y ambos intentan reservarla.'
-  mistake: { option: A, caption: 'Cada instancia tiene su propio mutex, y solo coordina los hilos de su proceso. Las dos peticiones llegan a instancias distintas, las dos lo consiguen y la cita se reserva dos veces.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Cada instancia tiene su propio mutex, y solo coordina los hilos de su proceso. Las dos peticiones llegan a instancias distintas, las dos lo consiguen y la cita se reserva dos veces.',
+    }
   solution: 'Con UNIQUE sobre slot_id, la base de datos acepta una sola inserción aunque lleguen dos a la vez. La otra petición recibe un 409.'
   trail: ['#.#.', '#.#.', '###.', '....']
 
@@ -28,7 +47,11 @@ asincronia-y-outbox:
   title: 'Cuatro tareas antes de responder'
   legend: 'El área de cada bloque es lo que tarda, a escala.'
   problem: 'Cada tarea empieza cuando acaba la anterior. Con los 150 ms de la analítica, el usuario espera 1.300 ms y, si falla el correo, recibe un error aunque su reserva exista.'
-  mistake: { option: A, caption: 'Con las cuatro tareas a la vez, la espera baja de 1.300 a unos 800 ms, lo que tarda el correo. Si el correo falla, el usuario sigue viendo un error.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Con las cuatro tareas a la vez, la espera baja de 1.300 a unos 800 ms, lo que tarda el correo. Si el correo falla, el usuario sigue viendo un error.',
+    }
   solution: 'La petición solo guarda la reserva y publica un evento: la respuesta puede bajar a unos 70 ms. El correo, el aviso al salón y la analítica se hacen después, sin que el usuario los espere.'
   trail: ['####....', '#..#.##.', '#..#.##.', '####....']
 
@@ -36,7 +59,11 @@ idempotencia:
   title: 'El mismo evento, dos veces'
   legend: 'Cada sobre es una entrega del mismo evento.'
   problem: 'El relay publica AppointmentCreated y cae antes de marcarlo como publicado. Al reiniciarse lo publica otra vez, y el correo se envía dos veces.'
-  mistake: { option: B, caption: 'El relay marca el evento como publicado y cae antes de enviarlo. Al reiniciarse no encuentra nada pendiente: no hay duplicado, pero tampoco correo.' }
+  mistake:
+    {
+      option: B,
+      caption: 'El relay marca el evento como publicado y cae antes de enviarlo. Al reiniciarse no encuentra nada pendiente: no hay duplicado, pero tampoco correo.',
+    }
   solution: 'El evento lleva un event_id que no cambia en los reenvíos. El consumidor registra los que ya ha procesado y descarta el repetido. Para el correo no basta: el consumidor puede caer después de enviarlo y antes de registrarlo. Esa deduplicación tiene que hacerla el proveedor, si admite una clave de idempotencia.'
   trail: ['########....', '##....##....', '#.#..#.#....', '#..##..#....', '########....']
 
@@ -44,7 +71,11 @@ resiliencia:
   title: 'El proveedor no responde'
   legend: 'Cada punto, o cada barra, es un intento de envío. La cantidad no está a escala.'
   problem: 'Llegan 100 correos por segundo. Cada intento tarda 30 segundos en fallar y se repite de inmediato, hasta cuatro por correo. Los reintentos se acumulan.'
-  mistake: { option: E, caption: 'Los workers nuevos también acaban esperando al proveedor, que recibe más peticiones y sigue sin responder.' }
+  mistake:
+    {
+      option: E,
+      caption: 'Los workers nuevos también acaban esperando al proveedor, que recibe más peticiones y sigue sin responder.',
+    }
   solution: 'Los reintentos se espacian con backoff y jitter, un timeout más corto libera antes a los workers y el circuit breaker deja de llamar mientras el proveedor falla. Lo que agota los intentos va a una Dead Letter Queue.'
   trail: ['#.#.#.#.........', '#.#.#.#.........', '#.#.#.#.........']
 
@@ -52,7 +83,11 @@ replicacion:
   title: 'La cita que no aparece'
   legend: 'En ámbar, la cita recién reservada.'
   problem: 'La reserva se guarda en la primaria. «Mis reservas» lee de una réplica que va dos segundos por detrás, y la cita todavía no ha llegado.'
-  mistake: { option: E, caption: 'Hay más capacidad de lectura, pero las réplicas nuevas van igual de retrasadas. La cita no aparece en ninguna.' }
+  mistake:
+    {
+      option: E,
+      caption: 'Hay más capacidad de lectura, pero las réplicas nuevas van igual de retrasadas. La cita no aparece en ninguna.',
+    }
   solution: 'Después de reservar, el usuario lee de la primaria, que ya tiene su cita. Lo que tolera retraso, como el catálogo de servicios, sigue en las réplicas.'
   trail: ['####........', '#..#..-.-...', '#..#........', '####..-.-...']
 
@@ -60,7 +95,11 @@ cap-y-pacelc:
   title: 'Una unidad, dos regiones incomunicadas'
   legend: 'Cada mitad es una región. El corte es la red.'
   problem: 'Solo queda una unidad y se corta la comunicación entre Madrid y Fráncfort. Las dos regiones creen tener stock y las dos reciben un intento de compra.'
-  mistake: { option: C, caption: 'Sin comunicación entre ellas, las dos regiones pueden vender la última unidad. El negocio no admite esa sobreventa.' }
+  mistake:
+    {
+      option: C,
+      caption: 'Sin comunicación entre ellas, las dos regiones pueden vender la última unidad. El negocio no admite esa sobreventa.',
+    }
   solution: 'Una sola región, aquí Madrid como ejemplo, tiene autoridad sobre el inventario. La otra rechaza las compras durante el corte y sigue mostrando el catálogo.'
   trail: ['##......', '..##....', '....##..', '..##....']
 
@@ -68,7 +107,11 @@ sharding:
   title: 'Una foto viral, un solo shard'
   legend: 'La altura de cada columna son sus consultas por segundo, a escala.'
   problem: 'Todas las consultas de la foto caen en el shard 4: 16.000 por segundo cuando soporta 10.000. Los otros cinco reciben entre 2.900 y 4.100.'
-  mistake: { option: A, caption: 'Aunque todo lo demás se repartiera por igual entre más shards, las lecturas de la foto siguen yendo a uno solo: 16.000 por segundo. El número de shards es un ejemplo.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Aunque todo lo demás se repartiera por igual entre más shards, las lecturas de la foto siguen yendo a uno solo: 16.000 por segundo. El número de shards es un ejemplo.',
+    }
   solution: 'La caché absorbe las lecturas repetidas. Con un 90 % de aciertos, los 16.000 RPS del shard 4 podrían bajar a 1.600.'
   trail: ['......##....', '......##....', '##.##.##.##.']
 
@@ -76,7 +119,11 @@ cache-stampede:
   title: 'La clave acaba de expirar'
   legend: 'Cada punto es una petición. La cantidad no está a escala.'
   problem: 'El producto recibe 10.000 RPS y su clave dura 60 segundos. Al expirar, la caché ya no responde y miles de peticiones consultan SQL a la vez.'
-  mistake: { option: E, caption: 'La base de datos aguanta un pico mayor y sigue repitiendo la misma consulta miles de veces.' }
+  mistake:
+    {
+      option: E,
+      caption: 'La base de datos aguanta un pico mayor y sigue repitiendo la misma consulta miles de veces.',
+    }
   solution: 'Una sola petición consulta SQL y reconstruye la caché. Las demás esperan ese resultado.'
   trail: ['#.#.....', '...#.#..', '#.#.....', '...#.#..']
 
@@ -84,7 +131,11 @@ comunicacion-entre-servicios:
   title: 'Cuatro llamadas en fila'
   legend: 'El largo de cada escalón es tiempo, a escala.'
   problem: 'La página llama a los cuatro servicios uno tras otro: 80, 120, 200 y 300 ms suman 700. Y si falla la última, Recommendations, falla la página entera.'
-  mistake: { option: A, caption: 'Cada llamada puede tardar menos, pero siguen en fila y el fallo de una tumba la página. Lo que se acorta cada escalón no está a escala.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Cada llamada puede tardar menos, pero siguen en fila y el fallo de una tumba la página. Lo que se acorta cada escalón no está a escala.',
+    }
   solution: 'Los cuatro servicios se llaman a la vez y la página depende de la llamada más lenta, no de la suma. Si fallan las reseñas o las recomendaciones, sale sin ellas.'
   trail: ['##......', '..##....', '....##..', '......##']
 
@@ -92,7 +143,11 @@ saga:
   title: 'Una compra a medias'
   legend: 'Cada bloque es un paso ya confirmado, salvo el ámbar.'
   problem: 'El pedido está creado y el stock, reservado, cada uno en su base de datos. El cobro se rechaza y no hay un rollback común que lo deshaga.'
-  mistake: { option: C, caption: 'Un cobro rechazado, por ejemplo por falta de saldo, puede rechazarse una y otra vez. Mientras se insiste, el stock queda retenido.' }
+  mistake:
+    {
+      option: C,
+      caption: 'Un cobro rechazado, por ejemplo por falta de saldo, puede rechazarse una y otra vez. Mientras se insiste, el stock queda retenido.',
+    }
   solution: 'El sistema deshace lo hecho con dos operaciones nuevas, en orden inverso: libera el stock y cancela el pedido, que se conserva en el historial.'
   trail: ['..####..', '........', '####....', '........', '####....']
 
@@ -100,7 +155,11 @@ observabilidad:
   title: 'Todo normal, todo lento'
   legend: 'Cada icono es un sitio donde puede irse el tiempo.'
   problem: 'El P95 ha pasado de 200 a 2.500 ms, pero la CPU y la memoria están normales. El tiempo puede irse en cualquiera de los ocho microservicios, en Redis, en PostgreSQL o en un proveedor externo.'
-  mistake: { option: F, caption: 'En este ejemplo el tiempo se va en la API externa. Con más instancias, esa dependencia recibe más carga y la espera sigue en el mismo sitio. El número de instancias es un ejemplo.' }
+  mistake:
+    {
+      option: F,
+      caption: 'En este ejemplo el tiempo se va en la API externa. Con más instancias, esa dependencia recibe más carga y la espera sigue en el mismo sitio. El número de instancias es un ejemplo.',
+    }
   solution: 'La traza sigue una petición por todos los servicios y muestra en qué operación se va el tiempo. En el ejemplo de abajo, 2.180 de los 2.500 ms están en la API externa.'
   trail: ['................', '......#.........', '................']
 
@@ -108,7 +167,11 @@ despliegues-seguros:
   title: 'Ocho instancias a la vez'
   legend: '1 punto = 1 % del tráfico. En ámbar, el que falla.'
   problem: 'La versión nueva falla en el 20 % de las solicitudes. Si sustituye a las ocho instancias a la vez, todos los usuarios quedan expuestos.'
-  mistake: { option: B, caption: 'La versión anterior queda lista y volver atrás es rápido. Hasta entonces, el 20 % de fallos afecta a todo el tráfico.' }
+  mistake:
+    {
+      option: B,
+      caption: 'La versión anterior queda lista y volver atrás es rápido. Hasta entonces, el 20 % de fallos afecta a todo el tráfico.',
+    }
   solution: 'Un canary envía a v2 solo el 5 % del tráfico. Si falla en el 20 % de sus peticiones, falla el 1 % del total, siempre que v1 no falle. Si las métricas empeoran, el tráfico vuelve a v1.'
   trail: ['##.##.##.##.....', '##.##.##.##.....']
 
@@ -116,7 +179,11 @@ expand-and-contract:
   title: 'Dos versiones, una tabla'
   legend: 'Cada bloque vertical es una columna de la tabla.'
   problem: 'Durante el canary conviven v1, que usa full_name, y v2, que usa first_name y last_name. Quitar full_name rompería v1 y dificultaría volver atrás.'
-  mistake: { option: F, caption: 'Cada versión encuentra sus columnas, pero lo que escribe una tiene que llegar a la otra. Sincronizar dos bases en ambos sentidos es más difícil que convivir en una tabla.' }
+  mistake:
+    {
+      option: F,
+      caption: 'Cada versión encuentra sus columnas, pero lo que escribe una tiene que llegar a la otra. Sincronizar dos bases en ambos sentidos es más difícil que convivir en una tabla.',
+    }
   solution: 'Primero se añaden las columnas nuevas y se sincronizan las dos formas. Cada versión encuentra las que usa, y full_name solo se elimina cuando ya nadie la necesita.'
   trail: ['#.#.#...', '#.#.#...', '#.#.#...', '#.#.#...']
 
@@ -124,7 +191,11 @@ cqrs-y-cdc:
   title: 'Buscar recorriendo el catálogo'
   legend: 'Cada punto es un producto. La cantidad no está a escala.'
   problem: 'Cada segundo llegan 2.000 búsquedas con ILIKE sobre diez millones de productos. El P95 es de 3.200 ms y la CPU de PostgreSQL está al 92 %.'
-  mistake: { option: F, caption: 'Repartir la carga puede bajar la latencia, pero cada ILIKE cuesta el mismo trabajo. Siguen faltando la tolerancia a errores y la relevancia. El número de réplicas es un ejemplo.' }
+  mistake:
+    {
+      option: F,
+      caption: 'Repartir la carga puede bajar la latencia, pero cada ILIKE cuesta el mismo trabajo. Siguen faltando la tolerancia a errores y la relevancia. El número de réplicas es un ejemplo.',
+    }
   solution: 'Las búsquedas pasan a Elasticsearch. PostgreSQL sigue siendo la fuente de verdad y envía los cambios al índice, que puede ir con algo de retraso.'
   trail: ['#.#.#.#.#.#.#...', '................', '#.#.#.#.#.#.#...']
 
@@ -132,7 +203,11 @@ batch-y-backpressure:
   title: 'Entra más de lo que sale'
   legend: 'El ancho de la entrada y de la salida del problema está a escala.'
   problem: 'Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. El retraso crece en 15.000 por segundo y llega a 54 millones tras una hora.'
-  mistake: { option: A, caption: 'Mientras entren 20.000 eventos por segundo y salgan 5.000, el retraso crece. El disco solo permite acumular más.' }
+  mistake:
+    {
+      option: A,
+      caption: 'Mientras entren 20.000 eventos por segundo y salgan 5.000, el retraso crece. El disco solo permite acumular más.',
+    }
   solution: 'Los consumidores envían los documentos a Elasticsearch en lotes, y muchos comparten el coste de una petición. Si aún entra más de lo que sale, se añaden consumidores y se limita la producción.'
   trail: ['###.###.........', '###.###.........', '###.###.........']
 
@@ -140,7 +215,11 @@ websockets:
   title: 'El destinatario está en otro backend'
   legend: 'Cada línea es una conexión abierta.'
   problem: 'A está conectado al backend 1 y B, al backend 4. El backend 1 no tiene el WebSocket de B, así que el mensaje se queda ahí.'
-  mistake: { option: E, caption: 'Con una sola instancia no hay nada que comunicar y el mensaje llega. Pero si cae, cae el chat entero, y no se puede repartir la carga.' }
+  mistake:
+    {
+      option: E,
+      caption: 'Con una sola instancia no hay nada que comunicar y el mensaje llega. Pero si cae, cae el chat entero, y no se puede repartir la carga.',
+    }
   solution: 'El backend 1 publica el mensaje en el canal de B. El backend 4 está suscrito a ese canal y lo entrega por el WebSocket que mantiene abierto.'
   trail: ['####....', '...#....', '...#####']
 
@@ -148,6 +227,10 @@ ordenacion-y-relojes:
   title: 'La respuesta sale antes que la pregunta'
   legend: 'Los mensajes salen en el orden en que los ve el chat.'
   problem: 'A pregunta primero, pero su reloj va 200 ms adelantado y marca .300. B responde después y marca .200. Al ordenar por esa marca, la respuesta queda delante.'
-  mistake: { option: F, caption: 'Esperar antes de ordenar no corrige las marcas: la pregunta sigue en .300 y la respuesta, en .200. El orden es el mismo y todos los mensajes llegan más tarde.' }
+  mistake:
+    {
+      option: F,
+      caption: 'Esperar antes de ordenar no corrige las marcas: la pregunta sigue en .300 y la respuesta, en .200. El orden es el mismo y todos los mensajes llegan más tarde.',
+    }
   solution: 'Una única autoridad asigna el siguiente número de la conversación a cada mensaje. El orden sale de ese número y no de la hora de cada backend.'
   trail: ['######......', '............', '....######..']

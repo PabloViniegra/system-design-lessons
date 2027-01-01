@@ -9,7 +9,9 @@ const { label, placeholder, tableSelector = '[data-prose] table' } = Astro.props
 ---
 
 <search data-table-filter={tableSelector} class="mt-16 hidden max-w-reading in-data-review:block">
-	<label for="filtrar-tabla" class="font-pixel text-label">{label}</label>
+	<label for="filtrar-tabla" class="font-pixel text-label">
+		{label}
+	</label>
 	<input
 		id="filtrar-tabla"
 		type="search"
@@ -27,7 +29,10 @@ const { label, placeholder, tableSelector = '[data-prose] table' } = Astro.props
 	const root = document.querySelector<HTMLElement>('[data-table-filter]');
 	const input = root?.querySelector<HTMLInputElement>('#filtrar-tabla');
 	const status = root?.querySelector<HTMLElement>('[data-table-status]');
-	const table = root?.dataset.tableFilter ? document.querySelector<HTMLTableElement>(root.dataset.tableFilter) : null;
+
+	const table = root?.dataset.tableFilter
+		? document.querySelector<HTMLTableElement>(root.dataset.tableFilter)
+		: null;
 
 	if (input && status && table) {
 		const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((row) => ({

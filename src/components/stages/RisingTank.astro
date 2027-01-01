@@ -13,60 +13,78 @@ const mistaken = view === 'mistake';
 
 <div class="grid grid-rows-[auto_1fr_auto]">
 	<div class="grid grid-cols-2">
-		<div aria-hidden="true" class="dots dots-repeat min-h-24 text-ivory drifting:animate-dots-down"></div>
-		<div class="p-4 md:px-6"><p class="font-pixel text-label">entran 20.000 por segundo</p></div>
+		<div
+			aria-hidden="true"
+			class="min-h-24 text-ivory dots dots-repeat drifting:animate-dots-down"
+		></div>
+		<div class="p-4 md:px-6">
+			<p class="font-pixel text-label">entran 20.000 por segundo</p>
+		</div>
 	</div>
 	<div class="relative min-h-80 bg-dust-far/40 md:min-h-[29rem]">
-		{
-			solved ? (
-				<>
-					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-0 h-1/4" />
-					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-1/4 h-[63%] opacity-0 [--time:1.8s] playing:animate-scene-gone" />
-					<Actor class="relative p-6" kind="queue" label="Kafka" note="Absorbe diferencias temporales" />
-				</>
-			) : mistaken ? (
-				<>
-					<div class="plate-signal absolute inset-x-0 bottom-0 flex h-full flex-col justify-between gap-6 p-6 [--time:3.2s] playing:animate-scene-wipe">
-						<Actor kind="queue" label="Kafka, con más disco" note="El lag sigue creciendo en 15.000 por segundo" />
-						<p class="font-pixel text-title">sigue subiendo</p>
-					</div>
-					<div class="absolute inset-x-0 top-1/2">
-						<div aria-hidden="true" class="dots h-4 text-void" />
-						<p class="mt-2 ml-6 w-fit bg-void px-4 font-pixel text-label">disco de antes</p>
-					</div>
-				</>
-			) : (
-				<div class="plate-signal absolute inset-x-0 bottom-0 flex h-[88%] flex-col justify-between gap-6 p-6 [--time:2.4s] playing:animate-scene-wipe">
-					<Actor kind="queue" label="Kafka" note="El lag crece en 15.000 por segundo" />
-					<p class="font-pixel text-figure max-md:text-title">
-						54 millones
-						<span class="block text-label">pendientes tras una hora</span>
-					</p>
+		{solved ? (
+			<>
+				<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1/4 plate-signal" />
+				<div
+					aria-hidden="true"
+					class="absolute inset-x-0 bottom-1/4 h-[63%] plate-signal opacity-0 [--time:1.8s] playing:animate-scene-gone"
+				/>
+				<Actor
+					class="relative p-6"
+					kind="queue"
+					label="Kafka"
+					note="Absorbe diferencias temporales"
+				/>
+			</>
+		) : mistaken ? (
+			<>
+				<div class="absolute inset-x-0 bottom-0 flex h-full flex-col justify-between gap-6 plate-signal p-6 [--time:3.2s] playing:animate-scene-wipe">
+					<Actor
+						kind="queue"
+						label="Kafka, con más disco"
+						note="El lag sigue creciendo en 15.000 por segundo"
+					/>
+					<p class="font-pixel text-title">sigue subiendo</p>
 				</div>
-			)
-		}
-	</div>
-	{
-		solved ? (
-			<div class="grid grid-cols-2">
-				<div aria-hidden="true" class="flex justify-between gap-2 pt-2">
-					{['[--at:900ms]', '[--at:1.2s]', '[--at:1.5s]'].map((delay) => (
-						<div class={`plate aspect-square max-h-32 min-w-0 grow [--dy:-100%] playing:animate-scene-move ${delay}`} />
-					))}
+				<div class="absolute inset-x-0 top-1/2">
+					<div aria-hidden="true" class="h-4 text-void dots" />
+					<p class="mt-2 ml-6 w-fit bg-void px-4 font-pixel text-label">disco de antes</p>
 				</div>
-				<div class="p-4 md:px-6">
-					<p class="font-pixel text-label">salen en lotes</p>
-					<p>Los consumidores usan la Bulk API de Elasticsearch</p>
-				</div>
-			</div>
+			</>
 		) : (
-			<div class="grid grid-cols-[1fr_7fr]">
-				<div aria-hidden="true" class="dots dots-repeat min-h-24 text-ivory drifting:animate-dots-down" />
-				<div class="p-4 md:px-6">
-					<p class="font-pixel text-label">salen 5.000 por segundo</p>
-					<p>Elasticsearch, sobrecargado</p>
-				</div>
+			<div class="absolute inset-x-0 bottom-0 flex h-[88%] flex-col justify-between gap-6 plate-signal p-6 [--time:2.4s] playing:animate-scene-wipe">
+				<Actor kind="queue" label="Kafka" note="El lag crece en 15.000 por segundo" />
+				<p class="font-pixel text-figure max-md:text-title">
+					54 millones
+					<span class="block text-label">pendientes tras una hora</span>
+				</p>
 			</div>
-		)
-	}
+		)}
+	</div>
+	{solved ? (
+		<div class="grid grid-cols-2">
+			<div aria-hidden="true" class="flex justify-between gap-2 pt-2">
+				{['[--at:900ms]', '[--at:1.2s]', '[--at:1.5s]'].map((delay) => (
+					<div
+						class={`aspect-square max-h-32 min-w-0 grow plate [--dy:-100%] playing:animate-scene-move ${delay}`}
+					/>
+				))}
+			</div>
+			<div class="p-4 md:px-6">
+				<p class="font-pixel text-label">salen en lotes</p>
+				<p>Los consumidores usan la Bulk API de Elasticsearch</p>
+			</div>
+		</div>
+	) : (
+		<div class="grid grid-cols-[1fr_7fr]">
+			<div
+				aria-hidden="true"
+				class="min-h-24 text-ivory dots dots-repeat drifting:animate-dots-down"
+			/>
+			<div class="p-4 md:px-6">
+				<p class="font-pixel text-label">salen 5.000 por segundo</p>
+				<p>Elasticsearch, sobrecargado</p>
+			</div>
+		</div>
+	)}
 </div>

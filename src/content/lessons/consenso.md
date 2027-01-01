@@ -16,10 +16,10 @@ Los nodos se ponen de acuerdo mediante un algoritmo de consenso, como Raft, Paxo
 Una decisión solo vale si la respalda la mayoría de los nodos, `floor(N/2) + 1`. Como no puede haber dos mayorías a la vez, tampoco puede haber dos decisiones contradictorias.
 
 | Nodos | Quorum | Caídas toleradas |
-| --- | --- | --- |
-| 3 | 2 | 1 |
-| 5 | 3 | 2 |
-| 7 | 4 | 3 |
+| ----- | ------ | ---------------- |
+| 3     | 2      | 1                |
+| 5     | 3      | 2                |
+| 7     | 4      | 3                |
 
 Estas caídas se toleran siempre que los nodos restantes puedan comunicarse entre sí.
 

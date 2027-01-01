@@ -35,37 +35,42 @@ function rowSize(count: number) {
 		class="flex flex-col flow-row:grid flow-row:auto-cols-[minmax(min-content,18rem)] flow-row:grid-flow-col flow-row:justify-start"
 		style={`--flow-axis: ${axis}`}
 	>
-		{
-			stages.map((stage, index) => {
-				const following = stages[index + 1];
+		{stages.map((stage, index) => {
+			const following = stages[index + 1];
 
-				return (
-					<li
-						class:list={[
-							'relative',
-							stage.length === 1 && 'flow-row:top-(--flow-axis) flow-row:self-start',
-							/* La flecha de un grupo cae a la altura de sus textos: necesita su propio hueco. */
-							stage.length > 1 && following ? 'flow-row:pr-20' : 'flow-row:pr-4',
-						]}
-					>
-						<div class="flex flex-col gap-8 flow-row:grid flow-row:auto-rows-fr">
-							{stage.map(({ kind, label, tech, note, state, focus }) => (
-								<StepView kind={kind} label={label} tech={tech} note={note} state={state} focus={focus} />
-							))}
-						</div>
-						{following && (
-							<Arrow
-								broken={following[0].broken}
-								class={
-									stage.length > 1
-										? 'flow-row:absolute flow-row:top-(--flow-axis) flow-row:right-0'
-										: 'flow-row:absolute flow-row:top-0 flow-row:right-0 flow-row:left-16 flow-row:mx-auto'
-								}
+			return (
+				<li
+					class:list={[
+						'relative',
+						stage.length === 1 && 'flow-row:top-(--flow-axis) flow-row:self-start',
+						/* La flecha de un grupo cae a la altura de sus textos: necesita su propio hueco. */
+						stage.length > 1 && following ? 'flow-row:pr-20' : 'flow-row:pr-4',
+					]}
+				>
+					<div class="flex flex-col gap-8 flow-row:grid flow-row:auto-rows-fr">
+						{stage.map(({ kind, label, tech, note, state, focus }) => (
+							<StepView
+								kind={kind}
+								label={label}
+								tech={tech}
+								note={note}
+								state={state}
+								focus={focus}
 							/>
-						)}
-					</li>
-				);
-			})
-		}
+						))}
+					</div>
+					{following && (
+						<Arrow
+							broken={following[0].broken}
+							class={
+								stage.length > 1
+									? 'flow-row:absolute flow-row:top-(--flow-axis) flow-row:right-0'
+									: 'flow-row:absolute flow-row:top-0 flow-row:right-0 flow-row:left-16 flow-row:mx-auto'
+							}
+						/>
+					)}
+				</li>
+			);
+		})}
 	</ol>
 </div>

@@ -6,12 +6,42 @@ summary: Cuatro servicios independientes se llaman en fila, y si falla el últim
 exercise:
   statement: 'Una página de producto llama uno tras otro a cuatro servicios independientes: Product Service (80 ms), Inventory (120 ms), Reviews (200 ms) y Recommendations (300 ms). En total tarda 700 ms y, si falla Recommendations, toda la página devuelve un error 500. ¿Qué harías?'
   options:
-    - { id: A, text: Sustituir REST por gRPC., verdict: 'optimiza el protocolo, no el flujo', why: 'Cada llamada puede tardar menos, pero siguen en fila y el fallo de una tumba la página.' }
-    - { id: B, text: Ejecutar las llamadas en paralelo., verdict: prioritaria, main: true, why: 'Los servicios son independientes: la página pasa a depender de la llamada más lenta, no de la suma.' }
-    - { id: C, text: Timeouts y respuestas parciales para servicios no críticos., verdict: prioritaria, main: true, why: 'Las reseñas y las recomendaciones no son imprescindibles. Si fallan o tardan demasiado, la página sale sin ellas.' }
-    - { id: D, text: Kafka para todas las comunicaciones., why: 'La página necesita los datos en ese momento. Pedirlos por un broker obliga a esperar y casar las respuestas.' }
-    - { id: E, text: Backend For Frontend (BFF)., verdict: centraliza la composición, why: 'Es un buen sitio para componer la página, pero el paralelismo y los timeouts hay que programarlos igual.' }
-    - { id: F, text: Fusionar microservicios., why: 'Ahorra saltos de red y quita independencia a los equipos. Este problema se arregla sin llegar a eso.' }
+    - {
+        id: A,
+        text: Sustituir REST por gRPC.,
+        verdict: 'optimiza el protocolo, no el flujo',
+        why: 'Cada llamada puede tardar menos, pero siguen en fila y el fallo de una tumba la página.',
+      }
+    - {
+        id: B,
+        text: Ejecutar las llamadas en paralelo.,
+        verdict: prioritaria,
+        main: true,
+        why: 'Los servicios son independientes: la página pasa a depender de la llamada más lenta, no de la suma.',
+      }
+    - {
+        id: C,
+        text: Timeouts y respuestas parciales para servicios no críticos.,
+        verdict: prioritaria,
+        main: true,
+        why: 'Las reseñas y las recomendaciones no son imprescindibles. Si fallan o tardan demasiado, la página sale sin ellas.',
+      }
+    - {
+        id: D,
+        text: Kafka para todas las comunicaciones.,
+        why: 'La página necesita los datos en ese momento. Pedirlos por un broker obliga a esperar y casar las respuestas.',
+      }
+    - {
+        id: E,
+        text: Backend For Frontend (BFF).,
+        verdict: centraliza la composición,
+        why: 'Es un buen sitio para componer la página, pero el paralelismo y los timeouts hay que programarlos igual.',
+      }
+    - {
+        id: F,
+        text: Fusionar microservicios.,
+        why: 'Ahorra saltos de red y quita independencia a los equipos. Este problema se arregla sin llegar a eso.',
+      }
 keyLesson: Optimizar el protocolo no sustituye a optimizar el flujo de comunicación.
 concepts:
   - llamadas-en-paralelo
@@ -66,13 +96,13 @@ Un Backend For Frontend (BFF) es un buen sitio para reunir estas llamadas. Vue l
 
 ## Qué usar para cada comunicación
 
-| Tecnología | Uso |
-| --- | --- |
-| REST | APIs públicas web |
-| gRPC | RPC y streaming interno |
-| WebSocket | Bidireccional persistente |
-| SSE | Eventos servidor → cliente |
-| Webhook | Callback HTTP |
-| RabbitMQ | Tareas y mensajes |
-| Kafka | Event streaming persistente |
-| Pub/Sub | Distribución de eventos |
+| Tecnología | Uso                         |
+| ---------- | --------------------------- |
+| REST       | APIs públicas web           |
+| gRPC       | RPC y streaming interno     |
+| WebSocket  | Bidireccional persistente   |
+| SSE        | Eventos servidor → cliente  |
+| Webhook    | Callback HTTP               |
+| RabbitMQ   | Tareas y mensajes           |
+| Kafka      | Event streaming persistente |
+| Pub/Sub    | Distribución de eventos     |

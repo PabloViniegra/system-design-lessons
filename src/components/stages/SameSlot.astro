@@ -15,22 +15,34 @@ const lock = getLessonIcon('seguridad').rest;
 ---
 
 <div class="relative grid grid-rows-[auto_1fr] py-6">
-	<div aria-hidden="true" class="dots absolute inset-0 text-dust-far"></div>
+	<div aria-hidden="true" class="absolute inset-0 text-dust-far dots"></div>
 	<p class="relative w-fit bg-void pr-6 pb-4 font-pixel text-figure">17:00</p>
 	<div class="relative grid bg-void md:mx-[16%]">
 		<div
 			class:list={[
-				'plate w-[84%] self-start p-6 [--dx:-110%] [grid-area:1/1] playing:animate-scene-move',
+				'w-[84%] self-start plate p-6 [--dx:-110%] [grid-area:1/1] playing:animate-scene-move',
 				solved ? 'min-h-full w-full' : 'min-h-[56%]',
 			]}
 		>
-			<Actor kind="client" label="cliente A" note="Desde la instancia 1" state={{ kind: solved ? 'success' : 'failure', label: 'reservada' }} />
-			{mistaken && <div class="mt-6 flex items-center gap-4"><Pixels rows={lock} cell={6} /><p>Mutex de la instancia 1</p></div>}
+			<Actor
+				kind="client"
+				label="cliente A"
+				note="Desde la instancia 1"
+				state={{ kind: solved ? 'success' : 'failure', label: 'reservada' }}
+			/>
+			{mistaken && (
+				<div class="mt-6 flex items-center gap-4">
+					<Pixels rows={lock} cell={6} />
+					<p>Mutex de la instancia 1</p>
+				</div>
+			)}
 		</div>
 		<div
 			class:list={[
-				'plate-signal w-[84%] self-end md:w-[68%] justify-self-end p-6 [--at:200ms] [grid-area:1/1] playing:animate-scene-move',
-				solved ? 'translate-x-[8%] translate-y-[16%] [--at:900ms] [--dx:-40%] md:translate-x-[24%]' : 'min-h-[56%] [--dx:110%]',
+				'w-[84%] self-end justify-self-end plate-signal p-6 [--at:200ms] [grid-area:1/1] md:w-[68%] playing:animate-scene-move',
+				solved
+					? 'translate-x-[8%] translate-y-[16%] [--at:900ms] [--dx:-40%] md:translate-x-[24%]'
+					: 'min-h-[56%] [--dx:110%]',
 				mistaken && 'max-md:[grid-area:2/1]',
 			]}
 		>
@@ -40,7 +52,12 @@ const lock = getLessonIcon('seguridad').rest;
 				note="Desde la instancia 2"
 				state={{ kind: 'failure', label: solved ? '409' : 'reservada' }}
 			/>
-			{mistaken && <div class="mt-6 flex items-center gap-4"><Pixels rows={lock} cell={6} /><p>Mutex de la instancia 2</p></div>}
+			{mistaken && (
+				<div class="mt-6 flex items-center gap-4">
+					<Pixels rows={lock} cell={6} />
+					<p>Mutex de la instancia 2</p>
+				</div>
+			)}
 		</div>
 	</div>
 </div>

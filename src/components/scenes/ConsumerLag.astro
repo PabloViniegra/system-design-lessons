@@ -11,8 +11,22 @@ import Scene from '../Scene.astro';
 		caption="Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. Cada segundo quedan 15.000 sin atender; tras una hora son 54 millones. La cola compra tiempo, pero no arregla un desequilibrio permanente."
 		simulation="lag"
 	>
-		<Range label="minutos de importación" min={0} max={60} step={5} value={20} name="minutes" text="20 minutos" />
-		<Measure label="eventos pendientes" value="18 millones" name="lag" segments={[{ count: 18, plane: 'signal', name: 'lag' }]} traffic />
+		<Range
+			label="minutos de importación"
+			min={0}
+			max={60}
+			step={5}
+			value={20}
+			name="minutes"
+			text="20 minutos"
+		/>
+		<Measure
+			label="eventos pendientes"
+			value="18 millones"
+			name="lag"
+			segments={[{ count: 18, plane: 'signal', name: 'lag' }]}
+			traffic
+		/>
 	</Scene>
 
 	<Scene
@@ -22,7 +36,12 @@ import Scene from '../Scene.astro';
 		caption="Enviar mil documentos de uno en uno cuesta mil peticiones y 5.100 ms. En lotes de cien son diez peticiones y 150 ms. En un único lote, 105 ms. Casi toda la mejora está en el primer salto."
 	>
 		<Measure label="lotes de 1" value="5.100 ms" rows={11} segments={[{ count: 340 }]} />
-		<Measure label="lotes de 100" value="150 ms" rows={11} segments={[{ count: 10, plane: 'signal' }]} />
+		<Measure
+			label="lotes de 100"
+			value="150 ms"
+			rows={11}
+			segments={[{ count: 10, plane: 'signal' }]}
+		/>
 		<Measure label="lote de 1.000" value="105 ms" rows={11} segments={[{ count: 7 }]} />
 	</Scene>
 </div>

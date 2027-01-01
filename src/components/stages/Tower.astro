@@ -20,29 +20,75 @@ const block = 'flex w-4/5 items-center px-3 py-4 md:w-1/2 md:p-6';
 
 <ol class="flex flex-col-reverse gap-2 py-6">
 	<li class="grid grow basis-0">
-		{solved && <div aria-hidden="true" class="dots w-4/5 text-dust-far [grid-area:1/1] md:w-1/2" />}
-		<div class:list={['plate [grid-area:1/1]', block, solved ? 'ml-[20%] md:ml-[24%] [--at:1.8s] [--dx:-25%] md:[--dx:-48%]' : '[--dy:-360%]', 'playing:animate-scene-move']}>
-			<Actor kind="service" label="Order" note={solved ? 'No se elimina' : undefined} state={{ kind: 'success', label: solved ? 'pedido cancelado' : 'pedido creado' }} class="max-md:gap-2" />
+		{solved && <div aria-hidden="true" class="w-4/5 text-dust-far [grid-area:1/1] dots md:w-1/2" />}
+		<div
+			class:list={[
+				'plate [grid-area:1/1]',
+				block,
+				solved ? 'ml-[20%] [--at:1.8s] [--dx:-25%] md:ml-[24%] md:[--dx:-48%]' : '[--dy:-360%]',
+				'playing:animate-scene-move',
+			]}
+		>
+			<Actor
+				kind="service"
+				label="Order"
+				note={solved ? 'No se elimina' : undefined}
+				state={{ kind: 'success', label: solved ? 'pedido cancelado' : 'pedido creado' }}
+				class="max-md:gap-2"
+			/>
 		</div>
 	</li>
 	<li class="grid grow basis-0">
-		{solved && <div aria-hidden="true" class="dots w-4/5 text-dust-far [grid-area:1/1] md:w-1/2" />}
-		<div class:list={['plate [grid-area:1/1]', block, solved ? 'ml-[20%] [--at:600ms] [--dx:-25%] md:ml-[44%] md:[--dx:-88%]' : '[--at:600ms] [--dy:-240%]', 'playing:animate-scene-move']}>
-			<Actor kind="service" label="Inventory" state={{ kind: mistaken ? 'wait' : 'success', label: solved ? 'stock liberado' : mistaken ? 'stock retenido' : 'stock reservado' }} class="max-md:gap-2" />
+		{solved && <div aria-hidden="true" class="w-4/5 text-dust-far [grid-area:1/1] dots md:w-1/2" />}
+		<div
+			class:list={[
+				'plate [grid-area:1/1]',
+				block,
+				solved
+					? 'ml-[20%] [--at:600ms] [--dx:-25%] md:ml-[44%] md:[--dx:-88%]'
+					: '[--at:600ms] [--dy:-240%]',
+				'playing:animate-scene-move',
+			]}
+		>
+			<Actor
+				kind="service"
+				label="Inventory"
+				state={{
+					kind: mistaken ? 'wait' : 'success',
+					label: solved ? 'stock liberado' : mistaken ? 'stock retenido' : 'stock reservado',
+				}}
+				class="max-md:gap-2"
+			/>
 		</div>
 	</li>
 	<li class="grid grow basis-0">
-		<div class:list={['[grid-area:1/1]', block, solved ? 'plate-signal' : 'plate-signal ml-[20%] md:ml-[24%] [--at:1.2s] [--dy:-120%]', !solved && 'playing:animate-scene-move']}>
-			<Actor kind="service" label="Payment" state={{ kind: 'failure', label: 'cobro rechazado' }} class="max-md:gap-2" />
+		<div
+			class:list={[
+				'[grid-area:1/1]',
+				block,
+				solved ? 'plate-signal' : 'ml-[20%] plate-signal [--at:1.2s] [--dy:-120%] md:ml-[24%]',
+				!solved && 'playing:animate-scene-move',
+			]}
+		>
+			<Actor
+				kind="service"
+				label="Payment"
+				state={{ kind: 'failure', label: 'cobro rechazado' }}
+				class="max-md:gap-2"
+			/>
 		</div>
 	</li>
-	{
-		mistaken && retries.map(({ attempt, place }) => (
+	{mistaken &&
+		retries.map(({ attempt, place }) => (
 			<li class="grid grow basis-0">
 				<div class:list={['plate-signal [--dy:-120%] playing:animate-scene-move', block, place]}>
-					<Actor kind="service" label={`Payment, intento ${attempt}`} state={{ kind: 'failure', label: 'cobro rechazado' }} class="max-md:gap-2" />
+					<Actor
+						kind="service"
+						label={`Payment, intento ${attempt}`}
+						state={{ kind: 'failure', label: 'cobro rechazado' }}
+						class="max-md:gap-2"
+					/>
 				</div>
 			</li>
-		))
-	}
+		))}
 </ol>

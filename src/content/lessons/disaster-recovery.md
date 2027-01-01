@@ -16,12 +16,12 @@ Una arquitectura multizona protege de determinados fallos locales, y una multirr
 
 En Active-Active, los dos entornos atienden tráfico. En Active-Passive, uno espera a que el otro falle.
 
-| Active-Active | Active-Passive |
-| --- | --- |
-| Ambos reciben tráfico | Uno atiende el tráfico principal |
-| Mejor utilización conjunta | Secundario en espera |
-| Mayor coordinación | Recuperación más sencilla |
-| Menor interrupción potencial | Necesita failover |
+| Active-Active                | Active-Passive                   |
+| ---------------------------- | -------------------------------- |
+| Ambos reciben tráfico        | Uno atiende el tráfico principal |
+| Mejor utilización conjunta   | Secundario en espera             |
+| Mayor coordinación           | Recuperación más sencilla        |
+| Menor interrupción potencial | Necesita failover                |
 
 ## Replicación y backup
 

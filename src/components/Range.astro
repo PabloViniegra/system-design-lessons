@@ -15,7 +15,9 @@ const { label, min, max, step, value, name, text } = Astro.props;
 <div class="max-w-3xl xl:max-w-5xl">
 	<div class="flex flex-wrap justify-between gap-x-4 font-pixel text-label">
 		<label for={name}>{label}</label>
-		<output for={name} aria-live="off" data-text={name}>{text}</output>
+		<output for={name} aria-live="off" data-text={name}>
+			{text}
+		</output>
 	</div>
 	<input
 		id={name}

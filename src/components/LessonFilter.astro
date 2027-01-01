@@ -1,6 +1,8 @@
 {/* Se ve desde antes de pintar, si hay JavaScript: si apareciera después, movería la página. */}
 <search data-filter class="hidden max-w-reading in-data-review:block">
-	<label for="buscar" class="font-pixel text-label">buscar</label>
+	<label for="buscar" class="font-pixel text-label">
+		buscar
+	</label>
 	<input
 		id="buscar"
 		name="q"
@@ -33,7 +35,13 @@
 </search>
 
 <script>
-	import { hasSearchShortcut, hasWord, normalize, setSearchShortcut, suggestWord } from '../lib/search';
+	import {
+		hasSearchShortcut,
+		hasWord,
+		normalize,
+		setSearchShortcut,
+		suggestWord,
+	} from '../lib/search';
 
 	const filter = document.querySelector<HTMLElement>('[data-filter]');
 	const input = filter?.querySelector('input');
@@ -42,23 +50,31 @@
 	const shortcut = filter?.querySelector<HTMLElement>('[data-search-key]');
 
 	if (filter && input && status && shortcut) {
-		const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-section]'), (section) => ({
-			section,
-			entries: [...section.querySelectorAll<HTMLElement>('[data-search]')],
-		}));
+		const sections = Array.from(
+			document.querySelectorAll<HTMLElement>('[data-filter-section]'),
+			(section) => ({
+				section,
+				entries: [...section.querySelectorAll<HTMLElement>('[data-search]')],
+			}),
+		);
 
 		const extras = document.querySelectorAll<HTMLElement>('[data-filter-extra]');
 
 		const describeEmpty = (words: string[]) => {
 			const missing = words.filter((word) =>
-				sections.every(({ entries }) => entries.every(({ dataset }) => !hasWord(dataset.search ?? '', word))),
+				sections.every(({ entries }) =>
+					entries.every(({ dataset }) => !hasWord(dataset.search ?? '', word)),
+				),
 			);
 
 			if (missing.length === 0) {
 				return 'Ninguna página reúne todas esas palabras.';
 			}
 
-			const pages = sections.flatMap(({ entries }) => entries.map(({ dataset }) => dataset.search ?? ''));
+			const pages = sections.flatMap(({ entries }) =>
+				entries.map(({ dataset }) => dataset.search ?? ''),
+			);
+
 			const suggestions = missing.flatMap((word) => suggestWord(word, pages) ?? []);
 
 			const advice =

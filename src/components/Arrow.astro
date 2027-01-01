@@ -18,20 +18,22 @@ const directions = {
 	aria-hidden="true"
 	data-arrow={broken ? 'broken' : ''}
 	viewBox="0 0 48 16"
-	class:list={['mx-2 my-6 h-4 w-12 shrink-0 rotate-90 overflow-visible fill-none', directions[direction], className]}
+	class:list={[
+		'mx-2 my-6 h-4 w-12 shrink-0 rotate-90 overflow-visible fill-none',
+		directions[direction],
+		className,
+	]}
 	stroke-linecap="round"
 >
 	<path d="M4 8h0M12 8h0" class="stroke-dust-mid stroke-dot-arrow" />
 	<path d={broken ? 'M20 8h0' : 'M20 8h0M28 8h0'} class="stroke-ivory stroke-dot-arrow" />
-	{
-		broken && (
-			<path
-				d="M30 2h4v4h-4zM38 2h4v4h-4zM34 6h4v4h-4zM30 10h4v4h-4zM38 10h4v4h-4z"
-				class="fill-ivory"
-				shape-rendering="crispEdges"
-			/>
-		)
-	}
+	{broken && (
+		<path
+			d="M30 2h4v4h-4zM38 2h4v4h-4zM34 6h4v4h-4zM30 10h4v4h-4zM38 10h4v4h-4z"
+			class="fill-ivory"
+			shape-rendering="crispEdges"
+		/>
+	)}
 	{!broken && <path d="M36 2h0M36 8h0M36 14h0M44 8h0" class="stroke-ivory stroke-dot-arrow" />}
 	<path d="M4 8h0" data-packet class="invisible stroke-signal stroke-packet" />
 </svg>

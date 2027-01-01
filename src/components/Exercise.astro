@@ -11,14 +11,20 @@ interface Props {
 
 const { exercise, mistake } = Astro.props;
 
-if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main && verdict !== 'solución')) {
+if (
+	!exercise.options.some(
+		({ id, verdict, main }) => id === mistake && !main && verdict !== 'solución',
+	)
+) {
 	throw new Error(`La opción «${mistake}» de incidents.yaml no existe o es la solución.`);
 }
 ---
 
 <section class="grid gap-x-16 gap-y-8 xl:grid-cols-2" data-exercise>
 	<div class="max-w-reading">
-		<h2 class="font-pixel text-label-lg" tabindex="-1" data-exercise-title>El ejercicio</h2>
+		<h2 class="font-pixel text-label-lg" tabindex="-1" data-exercise-title>
+			El ejercicio
+		</h2>
 		<p class="my-4">{exercise.statement}</p>
 		<ReviewToggle />
 	</div>
@@ -27,51 +33,53 @@ if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main &&
 			Marca una o varias opciones antes de ver la solución.
 		</legend>
 		<ol class="flex flex-col gap-4">
-			{
-				exercise.options.map(({ id, text, verdict, main, why }) => {
-					const isSolution = verdict === 'solución';
-					const isSelected = isSolution || main;
+			{exercise.options.map(({ id, text, verdict, main, why }) => {
+				const isSolution = verdict === 'solución';
+				const isSelected = isSolution || main;
 
-					return (
-						<li class="group/option flex gap-4">
-							<input
-								id={`opcion-${id}`}
-								type="checkbox"
-								autocomplete="off"
-								class="mt-1 hidden size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid checked:border-ivory checked:bg-ivory forced-colors:forced-color-adjust-none in-data-[review=on]:block in-data-[review=revealed]:block"
-							/>
-							<label for={`opcion-${id}`} class="w-6 shrink-0 font-pixel text-label">{id}</label>
-							<div class="min-w-0 grow">
-								<label
-									for={`opcion-${id}`}
-									class:list={[
-										'block in-data-[review=on]:cursor-pointer',
-										!verdict && 'text-bone in-data-[review=on]:text-ivory',
-										isSelected && '-ml-1 in-data-[review=on]:ml-0',
-									]}
-								>
-									{isSelected ? <span class="selected">{text}</span> : text}
-								</label>
-								<div class="mt-1 in-data-[review=on]:hidden">
-									<p class="hidden font-pixel text-label text-bone in-data-[review=revealed]:group-has-checked/option:block">tu elección</p>
-									{isSolution && <State kind="success" label={verdict} />}
-									{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
-									<p class="text-bone">{why}</p>
-									{id === mistake && (
-										<button
-											type="button"
-											data-show-mistake
-											class="tap-area mt-2 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-review:block"
-										>
-											verlo en el diagrama<span class="sr-only">: opción {id}</span>
-										</button>
-									)}
-								</div>
+				return (
+					<li class="group/option flex gap-4">
+						<input
+							id={`opcion-${id}`}
+							type="checkbox"
+							autocomplete="off"
+							class="mt-1 hidden size-6 shrink-0 cursor-pointer appearance-none border-2 border-dust-mid checked:border-ivory checked:bg-ivory in-data-[review=on]:block in-data-[review=revealed]:block forced-colors:forced-color-adjust-none"
+						/>
+						<label for={`opcion-${id}`} class="w-6 shrink-0 font-pixel text-label">
+							{id}
+						</label>
+						<div class="min-w-0 grow">
+							<label
+								for={`opcion-${id}`}
+								class:list={[
+									'block in-data-[review=on]:cursor-pointer',
+									!verdict && 'text-bone in-data-[review=on]:text-ivory',
+									isSelected && '-ml-1 in-data-[review=on]:ml-0',
+								]}
+							>
+								{isSelected ? <span class="selected">{text}</span> : text}
+							</label>
+							<div class="mt-1 in-data-[review=on]:hidden">
+								<p class="hidden font-pixel text-label text-bone in-data-[review=revealed]:group-has-checked/option:block">
+									tu elección
+								</p>
+								{isSolution && <State kind="success" label={verdict} />}
+								{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
+								<p class="text-bone">{why}</p>
+								{id === mistake && (
+									<button
+										type="button"
+										data-show-mistake
+										class="tap-area mt-2 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-review:block"
+									>
+										verlo en el diagrama<span class="sr-only">: opción {id}</span>
+									</button>
+								)}
 							</div>
-						</li>
-					);
-				})
-			}
+						</div>
+					</li>
+				);
+			})}
 		</ol>
 		<button
 			type="button"
@@ -79,7 +87,8 @@ if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main &&
 			aria-expanded="false"
 			class="tap-area mt-8 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-[review=on]:block in-data-[review=revealed]:block"
 		>
-			<span class="in-data-[review=revealed]:hidden">ver la solución</span>{' '}<span class="hidden in-data-[review=revealed]:inline">ocultar la solución</span>
+			<span class="in-data-[review=revealed]:hidden">ver la solución</span>{' '}
+			<span class="hidden in-data-[review=revealed]:inline">ocultar la solución</span>
 		</button>
 	</fieldset>
 </section>

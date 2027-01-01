@@ -6,17 +6,50 @@ const architectures = [
 	{
 		title: 'monolito',
 		note: 'Una aplicación y una base compartida.',
-		rows: ['#########', '#########', '#########', '#########', '#########', '#########', '#########', '.........', '---------', '---------'],
+		rows: [
+			'#########',
+			'#########',
+			'#########',
+			'#########',
+			'#########',
+			'#########',
+			'#########',
+			'.........',
+			'---------',
+			'---------',
+		],
 	},
 	{
 		title: 'monolito modular',
 		note: 'Una aplicación con límites entre módulos. Se despliega entera.',
-		rows: ['####.####', '####.####', '####.####', '....#....', '####.####', '####.####', '####.####', '.........', '---------', '---------'],
+		rows: [
+			'####.####',
+			'####.####',
+			'####.####',
+			'....#....',
+			'####.####',
+			'####.####',
+			'####.####',
+			'.........',
+			'---------',
+			'---------',
+		],
 	},
 	{
 		title: 'microservicios',
 		note: 'Servicios que se despliegan por separado, cada uno con sus datos.',
-		rows: ['####....####....####', '####....####....####', '####....####....####', '####....####....####', '....................', '....................', '....................', '....................', '----....----....----', '----....----....----'],
+		rows: [
+			'####....####....####',
+			'####....####....####',
+			'####....####....####',
+			'####....####....####',
+			'....................',
+			'....................',
+			'....................',
+			'....................',
+			'----....----....----',
+			'----....----....----',
+		],
 	},
 ];
 ---
@@ -27,14 +60,12 @@ const architectures = [
 	caption="El monolito es un bloque con una base. El modular conserva un único despliegue, pero separa los módulos con interfaces. Los microservicios separan despliegue y datos, y a cambio se comunican por red."
 >
 	<ul class="grid gap-16 md:grid-cols-3">
-		{
-			architectures.map(({ title, note, rows }) => (
-				<li>
-					<Pixels rows={rows} />
-					<h3 class="mt-4 font-pixel text-label">{title}</h3>
-					<p class="mt-2 text-bone">{note}</p>
-				</li>
-			))
-		}
+		{architectures.map(({ title, note, rows }) => (
+			<li>
+				<Pixels rows={rows} />
+				<h3 class="mt-4 font-pixel text-label">{title}</h3>
+				<p class="mt-2 text-bone">{note}</p>
+			</li>
+		))}
 	</ul>
 </Scene>

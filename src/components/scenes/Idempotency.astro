@@ -14,7 +14,13 @@ import Variant from '../Variant.astro';
 			<Flow
 				steps={[
 					{ kind: 'queue', label: 'broker', note: 'Entrega el evento dos veces' },
-					{ kind: 'service', label: 'email worker', note: 'Trata cada entrega como nueva', focus: true, state: { kind: 'failure', label: 'dos correos' } },
+					{
+						kind: 'service',
+						label: 'email worker',
+						note: 'Trata cada entrega como nueva',
+						focus: true,
+						state: { kind: 'failure', label: 'dos correos' },
+					},
 				]}
 			/>
 		</Variant>
@@ -22,7 +28,13 @@ import Variant from '../Variant.astro';
 			<Flow
 				steps={[
 					{ kind: 'queue', label: 'broker', note: 'Entrega el evento dos veces' },
-					{ kind: 'service', label: 'email worker', note: 'Reconoce la segunda entrega y la descarta', focus: true, state: { kind: 'success', label: 'un correo' } },
+					{
+						kind: 'service',
+						label: 'email worker',
+						note: 'Reconoce la segunda entrega y la descarta',
+						focus: true,
+						state: { kind: 'success', label: 'un correo' },
+					},
 				]}
 			/>
 		</Variant>

@@ -14,7 +14,12 @@ const { id: lessonId, incident } = Astro.props;
 const { title, legend, problem, mistake, solution } = incident;
 
 const views: { id: StageView; name: string; visibility: string; caption: string }[] = [
-	{ id: 'problem', name: 'el problema', visibility: '[[data-view=solution]>&,[data-view=mistake]>&]:invisible', caption: problem },
+	{
+		id: 'problem',
+		name: 'el problema',
+		visibility: '[[data-view=solution]>&,[data-view=mistake]>&]:invisible',
+		caption: problem,
+	},
 	{
 		id: 'mistake',
 		name: `con la opción ${mistake.option}`,
@@ -32,26 +37,31 @@ const views: { id: StageView; name: string; visibility: string; caption: string 
 
 <figure data-scene aria-labelledby="escena" class="scroll-mt-8">
 	<div data-incident data-mistake={mistake.option} data-drifts class="-mr-6 grid gap-16 md:-mr-16">
-		{
-			views.map(({ id, name, caption, visibility }) => (
-				<div class:list={['flex min-w-0 flex-col in-data-review:[grid-area:1/1]', visibility]}>
-					<div class="grid min-h-[max(50svh,22rem)] grow overflow-clip *:min-w-0">
-						<StageDrawing id={lessonId} view={id} />
-					</div>
-					<p class="mt-8 max-w-reading pr-6 text-lead">
-						<span class="sr-only">{name}: </span>
-						{caption}
-					</p>
+		{views.map(({ id, name, caption, visibility }) => (
+			<div class:list={['flex min-w-0 flex-col in-data-review:[grid-area:1/1]', visibility]}>
+				<div class="grid min-h-[max(50svh,22rem)] grow overflow-clip *:min-w-0">
+					<StageDrawing id={lessonId} view={id} />
 				</div>
-			))
-		}
+				<p class="mt-8 max-w-reading pr-6 text-lead">
+					<span class="sr-only">{name}: </span>
+					{caption}
+				</p>
+			</div>
+		))}
 	</div>
 	<figcaption class="mt-8 flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
 		<div>
-			<h2 id="escena" class="font-pixel text-label-lg">{title}</h2>
+			<h2 id="escena" class="font-pixel text-label-lg">
+				{title}
+			</h2>
 			<p class="mt-2 text-bone">{legend}</p>
 			<div class="mt-2 flex flex-wrap gap-x-8 gap-y-4">
-				<button type="button" data-replay hidden class="tap-area cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory motion-reduce:hidden">
+				<button
+					type="button"
+					data-replay
+					hidden
+					class="tap-area cursor-pointer text-bone underline decoration-dust-mid underline-offset-4 hover:text-ivory hover:decoration-ivory motion-reduce:hidden"
+				>
 					reproducir<span class="sr-only">: {title}</span>
 				</button>
 				<DriftToggle />

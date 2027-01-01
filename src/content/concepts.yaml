@@ -88,7 +88,7 @@ consistencia-eventual:
   definition: Las copias de un dato pueden diferir durante un tiempo.
 invariante:
   term: Invariante
-  definition: "Condición que debe cumplirse siempre: una cita no tiene dos reservas activas."
+  definition: 'Condición que debe cumplirse siempre: una cita no tiene dos reservas activas.'
 restriccion-unique:
   term: Restricción UNIQUE
   definition: La base de datos impide repetir un valor. Si dos peticiones insertan el mismo slot, gana una.
@@ -215,7 +215,7 @@ retry-storm:
   definition: Avalancha de reintentos inmediatos contra un servicio que ya no responde.
 exponential-backoff:
   term: Exponential Backoff
-  definition: "Esperar cada vez más entre reintentos: 1, 2, 4, 8 y 16 segundos."
+  definition: 'Esperar cada vez más entre reintentos: 1, 2, 4, 8 y 16 segundos.'
 jitter:
   term: Jitter
   definition: Aleatorizar los intervalos para que miles de workers no reintenten a la vez.
@@ -253,7 +253,7 @@ grpc:
   definition: Operaciones RPC sobre HTTP/2, normalmente con Protobuf. Se usa en la comunicación interna.
 webhook:
   term: Webhook
-  definition: "Callback HTTP: un sistema llama a una URL de otro para avisarle de un evento."
+  definition: 'Callback HTTP: un sistema llama a una URL de otro para avisarle de un evento.'
 polling:
   term: Polling
   definition: Consultar al servidor cada cierto tiempo. Sirve cuando hay pocas actualizaciones.

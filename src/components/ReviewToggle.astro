@@ -16,7 +16,9 @@
 		const showLabel = () => {
 			const reviewing = isReviewing();
 
-			button.textContent = reviewing ? 'soluciones ocultas · mostrar siempre' : 'soluciones visibles · ocultar';
+			button.textContent = reviewing
+				? 'soluciones ocultas · mostrar siempre'
+				: 'soluciones visibles · ocultar';
 			button.setAttribute('aria-pressed', String(!reviewing));
 		};
 

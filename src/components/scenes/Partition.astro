@@ -13,16 +13,40 @@ import Variant from '../Variant.astro';
 		<Variant title="ambas venden">
 			<Flow
 				steps={[
-					{ kind: 'service', label: 'Madrid', note: 'Cree tener stock', state: { kind: 'success', label: 'vendida' } },
-					{ kind: 'service', label: 'Fráncfort', note: 'Una unidad, dos ventas', broken: true, focus: true, state: { kind: 'failure', label: 'vendida otra vez' } },
+					{
+						kind: 'service',
+						label: 'Madrid',
+						note: 'Cree tener stock',
+						state: { kind: 'success', label: 'vendida' },
+					},
+					{
+						kind: 'service',
+						label: 'Fráncfort',
+						note: 'Una unidad, dos ventas',
+						broken: true,
+						focus: true,
+						state: { kind: 'failure', label: 'vendida otra vez' },
+					},
 				]}
 			/>
 		</Variant>
 		<Variant title="una autoridad">
 			<Flow
 				steps={[
-					{ kind: 'service', label: 'Madrid', note: 'Autoridad del inventario', state: { kind: 'success', label: 'vendida' } },
-					{ kind: 'service', label: 'Fráncfort', note: 'El catálogo sigue disponible', broken: true, focus: true, state: { kind: 'failure', label: 'compra rechazada' } },
+					{
+						kind: 'service',
+						label: 'Madrid',
+						note: 'Autoridad del inventario',
+						state: { kind: 'success', label: 'vendida' },
+					},
+					{
+						kind: 'service',
+						label: 'Fráncfort',
+						note: 'El catálogo sigue disponible',
+						broken: true,
+						focus: true,
+						state: { kind: 'failure', label: 'compra rechazada' },
+					},
 				]}
 			/>
 		</Variant>

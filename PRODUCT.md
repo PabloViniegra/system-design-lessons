@@ -14,7 +14,7 @@ web
 
 Sitio estático que explica de forma visual lecciones de diseño de sistemas para desarrolladores. Cada concepto debe entenderse viéndolo (diagramas, flujos, comparativas, simulaciones), no leyendo unos apuntes trasladados a una web.
 
-Funciona si un desarrollador entiende el flujo, el fallo o el trade-off de una lección sin recurrir a otra fuente, y lo recupera rápido al volver. *(Criterio inferido, pendiente de confirmar.)*
+Funciona si un desarrollador entiende el flujo, el fallo o el trade-off de una lección sin recurrir a otra fuente, y lo recupera rápido al volver. _(Criterio inferido, pendiente de confirmar.)_
 
 ## Positioning
 

@@ -25,19 +25,23 @@ const incident = await getEntry('incidents', lesson.id);
 	<main class="flex h-svh flex-col gap-8 overflow-clip pt-8 pl-16 in-[body]:[&~astro-dev-toolbar]:hidden">
 		<div class="flex items-start justify-between gap-4 pr-16">
 			<h1 class="font-pixel text-title lowercase">{title}</h1>
-			<p class="shrink-0 text-right font-pixel text-label text-bone">system design<br />lessons</p>
+			<p class="shrink-0 text-right font-pixel text-label text-bone">
+				system design
+				<br />
+				lessons
+			</p>
 		</div>
-		{
-			incident ? (
-				<div class="grid min-h-0 grow overflow-clip *:min-w-0">
-					<StageDrawing id={lesson.id} view="problem" />
+		{incident ? (
+			<div class="grid min-h-0 grow overflow-clip *:min-w-0">
+				<StageDrawing id={lesson.id} view="problem" />
+			</div>
+		) : (
+			<div class="flex grow items-center justify-between gap-16 pr-16 pb-12">
+				<p class="max-w-3xl text-key font-medium">{summary}</p>
+				<div class="w-80 shrink-0">
+					<Pixels rows={getLessonIcon(lesson.id).active} cell={40} />
 				</div>
-			) : (
-				<div class="flex grow items-center justify-between gap-16 pr-16 pb-12">
-					<p class="max-w-3xl text-key font-medium">{summary}</p>
-					<div class="w-80 shrink-0"><Pixels rows={getLessonIcon(lesson.id).active} cell={40} /></div>
-				</div>
-			)
-		}
+			</div>
+		)}
 	</main>
 </BaseLayout>

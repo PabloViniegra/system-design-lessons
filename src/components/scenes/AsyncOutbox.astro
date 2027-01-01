@@ -14,9 +14,18 @@ import Scene from '../Scene.astro';
 		<Measure
 			label="todo en secuencia"
 			value="1.300 ms"
-			segments={[{ count: 5, plane: 'signal' }, { count: 80 }, { count: 30, plane: 'mid' }, { count: 15 }]}
+			segments={[
+				{ count: 5, plane: 'signal' },
+				{ count: 80 },
+				{ count: 30, plane: 'mid' },
+				{ count: 15 },
+			]}
 		/>
-		<Measure label="reserva y evento" value="70 ms" segments={[{ count: 5, plane: 'signal' }, { count: 2 }]} />
+		<Measure
+			label="reserva y evento"
+			value="70 ms"
+			segments={[{ count: 5, plane: 'signal' }, { count: 2 }]}
+		/>
 	</Scene>
 
 	<Scene
@@ -26,7 +35,14 @@ import Scene from '../Scene.astro';
 		<Flow
 			steps={[
 				{ kind: 'service', label: 'backend', note: 'Una transacción' },
-				{ kind: 'database', label: 'PostgreSQL', tech: ['postgresql'], note: 'Reserva + evento pendiente', focus: true, state: { kind: 'success', label: 'commit' } },
+				{
+					kind: 'database',
+					label: 'PostgreSQL',
+					tech: ['postgresql'],
+					note: 'Reserva + evento pendiente',
+					focus: true,
+					state: { kind: 'success', label: 'commit' },
+				},
 				{ kind: 'service', label: 'relay', note: 'Publica los pendientes' },
 				{ kind: 'queue', label: 'broker' },
 				{ kind: 'service', label: 'consumidores', note: 'Email, notificación y analítica' },

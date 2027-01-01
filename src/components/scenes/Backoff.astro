@@ -12,14 +12,12 @@ function toSegments(workers: number[][], name?: string): Segment[] {
 	return [
 		{ start: 0, count: SECONDS * workers.length, plane: 'mid' },
 		...workers.flatMap((attempts, row) =>
-			attempts.map(
-				(second, attempt): Segment => ({
-					start: second * workers.length + row,
-					count: 1,
-					plane: 'signal',
-					name: name && `${name}-${row}-${attempt}`,
-				}),
-			),
+			attempts.map((second, attempt): Segment => ({
+				start: second * workers.length + row,
+				count: 1,
+				plane: 'signal',
+				name: name && `${name}-${row}-${attempt}`,
+			})),
 		),
 	];
 }
@@ -33,9 +31,23 @@ function toSegments(workers: number[][], name?: string): Segment[] {
 		caption="Cuatro workers fallan a la vez. Sin jitter, las esperas son de 1, 2, 4, 8 y 16 segundos para todos, así que vuelven juntos en cada reintento. Con jitter, cada uno espera un tiempo aleatorio dentro de ese margen: el primer reintento apenas se separa y los siguientes, cada vez más. Mueve el control para cambiar qué parte de la espera se deja al azar."
 		simulation="jitter"
 	>
-		<Range label="parte aleatoria de la espera" min={0} max={100} step={10} value={100} name="jitter" text="100 %" />
+		<Range
+			label="parte aleatoria de la espera"
+			min={0}
+			max={100}
+			step={10}
+			value={100}
+			name="jitter"
+			text="100 %"
+		/>
 		<Measure label="sin jitter" value="coinciden" rows={4} segments={toSegments(getAttempts(0))} />
-		<Measure label="con jitter" value="se reparten" name="spread" rows={4} segments={toSegments(getAttempts(1), 'attempt')} />
+		<Measure
+			label="con jitter"
+			value="se reparten"
+			name="spread"
+			rows={4}
+			segments={toSegments(getAttempts(1), 'attempt')}
+		/>
 	</Scene>
 
 	<Scene
@@ -44,9 +56,25 @@ function toSegments(workers: number[][], name?: string): Segment[] {
 	>
 		<Flow
 			steps={[
-				{ kind: 'breaker-closed', label: 'closed', note: 'Cuenta errores', state: { kind: 'success', label: 'pasan' } },
-				{ kind: 'breaker-open', label: 'open', note: 'La dependencia descansa', focus: true, state: { kind: 'failure', label: 'bloqueadas' } },
-				{ kind: 'breaker-half-open', label: 'half-open', note: 'Peticiones limitadas', state: { kind: 'wait', label: 'a prueba' } },
+				{
+					kind: 'breaker-closed',
+					label: 'closed',
+					note: 'Cuenta errores',
+					state: { kind: 'success', label: 'pasan' },
+				},
+				{
+					kind: 'breaker-open',
+					label: 'open',
+					note: 'La dependencia descansa',
+					focus: true,
+					state: { kind: 'failure', label: 'bloqueadas' },
+				},
+				{
+					kind: 'breaker-half-open',
+					label: 'half-open',
+					note: 'Peticiones limitadas',
+					state: { kind: 'wait', label: 'a prueba' },
+				},
 				[
 					{ kind: 'breaker-closed', label: 'vuelve a closed', note: 'Si se ha recuperado' },
 					{ kind: 'breaker-open', label: 'vuelve a open', note: 'Si sigue fallando' },
@@ -67,7 +95,12 @@ function toSegments(workers: number[][], name?: string): Segment[] {
 
 		workers.forEach((attempts, row) => {
 			attempts.forEach((second, attempt) => {
-				simulation.setDots(`attempt-${row}-${attempt}`, second * workers.length + row, 1, workers.length);
+				simulation.setDots(
+					`attempt-${row}-${attempt}`,
+					second * workers.length + row,
+					1,
+					workers.length,
+				);
 			});
 		});
 

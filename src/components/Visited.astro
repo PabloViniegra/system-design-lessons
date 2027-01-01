@@ -31,11 +31,17 @@ const { id, stop } = Astro.props;
 
 		for (const mark of document.querySelectorAll<HTMLElement>('[data-visited]')) {
 			mark.hidden = !visits.has(mark.dataset.visited ?? '');
-			mark.toggleAttribute('data-last', last === `${import.meta.env.BASE_URL}${mark.dataset.visited}/`);
+			mark.toggleAttribute(
+				'data-last',
+				last === `${import.meta.env.BASE_URL}${mark.dataset.visited}/`,
+			);
 		}
 
 		for (const count of document.querySelectorAll<HTMLElement>('[data-visit-count]')) {
-			const marks = [...(count.closest('section')?.querySelectorAll<HTMLElement>('[data-visited]') ?? [])];
+			const marks = [
+				...(count.closest('section')?.querySelectorAll<HTMLElement>('[data-visited]') ?? []),
+			];
+
 			const total = marks.filter(({ hidden }) => !hidden).length;
 			const label = count.querySelector('[data-visit-total]');
 

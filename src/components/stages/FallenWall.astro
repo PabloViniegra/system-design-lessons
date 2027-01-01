@@ -13,51 +13,78 @@ const bricks = Array.from({ length: 8 }, (_, index) => index);
 const DOOR = 4;
 ---
 
-<div class:list={['grid grid-rows-[1fr_auto_auto] md:grid-rows-1', mistaken ? 'md:grid-cols-[1fr_auto_minmax(18rem,3fr)]' : 'md:grid-cols-[1fr_auto_minmax(18rem,1fr)]']}>
+<div
+	class:list={[
+		'grid grid-rows-[1fr_auto_auto] md:grid-rows-1',
+		mistaken
+			? 'md:grid-cols-[1fr_auto_minmax(18rem,3fr)]'
+			: 'md:grid-cols-[1fr_auto_minmax(18rem,1fr)]',
+	]}
+>
 	<div class="relative min-h-56">
 		<div
 			aria-hidden="true"
 			class:list={[
-				'dots absolute inset-0',
-				solved ? 'text-dust-mid' : 'dots-repeat text-ivory drifting:animate-dots-down md:drifting:animate-dots-right',
+				'absolute inset-0 dots',
+				solved
+					? 'text-dust-mid'
+					: 'text-ivory dots-repeat drifting:animate-dots-down md:drifting:animate-dots-right',
 			]}
-		>
+		></div>
+		<div class="relative w-fit bg-void py-6 pr-6">
+			<Actor kind="client" label="clientes" note="10.000 RPS" />
 		</div>
-		<div class="relative w-fit bg-void py-6 pr-6"><Actor kind="client" label="clientes" note="10.000 RPS" /></div>
 	</div>
 	<div class="relative flex md:h-full md:flex-col">
-		{
-			bricks.map((brick) => {
-				if (solved && brick === DOOR) {
-					return (
-						<div aria-hidden="true" class="grid grow basis-0 place-items-center">
-							<span class="size-8 bg-signal forced-colors:forced-color-adjust-none [--at:900ms] [--dy:-6rem] md:[--dx:-12rem] md:[--dy:0] playing:animate-scene-move" />
-						</div>
-					);
-				}
-
+		{bricks.map((brick) => {
+			if (solved && brick === DOOR) {
 				return (
-					<div aria-hidden="true" class="grow basis-0 p-1 max-md:h-16 md:w-24">
-						{solved ? (
-							<div class="plate size-full" />
-						) : (
-							<div class="relative size-full">
-								<div class="dots dots-repeat absolute inset-0 text-ivory drifting:animate-dots-down md:drifting:animate-dots-right" />
-								<div class="plate opacity-0 absolute inset-0 [--at:500ms] [--time:480ms] [--wipe:inset(0_0_0_100%)] playing:animate-scene-gone" />
-							</div>
-						)}
+					<div aria-hidden="true" class="grid grow basis-0 place-items-center">
+						<span class="size-8 bg-signal [--at:900ms] [--dy:-6rem] md:[--dx:-12rem] md:[--dy:0] forced-colors:forced-color-adjust-none playing:animate-scene-move" />
 					</div>
 				);
-			})
-		}
+			}
+
+			return (
+				<div aria-hidden="true" class="grow basis-0 p-1 max-md:h-16 md:w-24">
+					{solved ? (
+						<div class="size-full plate" />
+					) : (
+						<div class="relative size-full">
+							<div class="absolute inset-0 text-ivory dots dots-repeat drifting:animate-dots-down md:drifting:animate-dots-right" />
+							<div class="absolute inset-0 plate opacity-0 [--at:500ms] [--time:480ms] [--wipe:inset(0_0_0_100%)] playing:animate-scene-gone" />
+						</div>
+					)}
+				</div>
+			);
+		})}
 	</div>
-	<div class:list={['relative flex flex-col justify-between gap-6 p-6 md:px-4 xl:px-6', !solved && 'plate-signal [--at:900ms] [--time:1.2s] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe']}>
-		<Actor kind="database" label={mistaken ? 'SQL, con más recursos' : 'SQL'} note={solved ? 'Una sola consulta reconstruye la caché' : mistaken ? 'Aguanta un pico mayor y repite la misma consulta' : 'Miles de consultas a la vez'} />
+	<div
+		class:list={[
+			'relative flex flex-col justify-between gap-6 p-6 md:px-4 xl:px-6',
+			!solved &&
+				'plate-signal [--at:900ms] [--time:1.2s] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
+		]}
+	>
+		<Actor
+			kind="database"
+			label={mistaken ? 'SQL, con más recursos' : 'SQL'}
+			note={
+				solved
+					? 'Una sola consulta reconstruye la caché'
+					: mistaken
+						? 'Aguanta un pico mayor y repite la misma consulta'
+						: 'Miles de consultas a la vez'
+			}
+		/>
 		<Actor
 			kind="cache"
 			label="caché"
 			note={solved ? 'Las demás esperan ese resultado' : 'Ya no responde'}
-			state={{ kind: solved ? 'wait' : 'failure', label: solved ? 'el resto espera' : 'clave expirada' }}
+			state={{
+				kind: solved ? 'wait' : 'failure',
+				label: solved ? 'el resto espera' : 'clave expirada',
+			}}
 		/>
 		<p class="font-pixel text-figure">{solved ? '1' : 'miles'}</p>
 	</div>

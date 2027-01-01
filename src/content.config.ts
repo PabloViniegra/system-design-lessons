@@ -62,7 +62,9 @@ const everyday = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		story: z.string(),
-		pairs: z.array(z.object({ icon: z.enum(everydayIconIds), life: z.string(), system: z.string() })).min(2),
+		pairs: z
+			.array(z.object({ icon: z.enum(everydayIconIds), life: z.string(), system: z.string() }))
+			.min(2),
 		fix: z.string(),
 		system: z.string(),
 		limit: z.string(),
@@ -70,7 +72,10 @@ const everyday = defineCollection({
 			question: z.string(),
 			options: z
 				.array(z.object({ text: z.string(), why: z.string(), right: z.boolean().default(false) }))
-				.refine((options) => options.filter(({ right }) => right).length === 1, 'Debe haber una sola opción correcta.'),
+				.refine(
+					(options) => options.filter(({ right }) => right).length === 1,
+					'Debe haber una sola opción correcta.',
+				),
 		}),
 	}),
 });

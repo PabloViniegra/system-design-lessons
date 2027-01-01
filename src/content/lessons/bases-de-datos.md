@@ -10,16 +10,16 @@ technologies: [postgresql, mysql, redis, mongodb, cassandra, dynamodb, neo4j, cl
 
 La elección depende de cómo se van a leer y escribir los datos, de la consistencia que necesitan y del modelo en que encajan mejor.
 
-| Tipo | Ejemplos y uso |
-| --- | --- |
-| Relacional | PostgreSQL, MySQL: transacciones y relaciones. |
-| Documental | MongoDB, Firestore: documentos flexibles. |
-| Clave-valor | Redis, DynamoDB: acceso por clave. |
-| Wide-column | Cassandra, Bigtable: gran volumen y patrones conocidos. |
-| Grafos | Neo4j: relaciones y recomendaciones. |
-| Series temporales | InfluxDB, TimescaleDB: sensores y métricas. |
-| Analítica columnar | BigQuery, ClickHouse: agregaciones. |
-| Vectorial | Qdrant, pgvector: embeddings y búsqueda semántica. |
+| Tipo               | Ejemplos y uso                                          |
+| ------------------ | ------------------------------------------------------- |
+| Relacional         | PostgreSQL, MySQL: transacciones y relaciones.          |
+| Documental         | MongoDB, Firestore: documentos flexibles.               |
+| Clave-valor        | Redis, DynamoDB: acceso por clave.                      |
+| Wide-column        | Cassandra, Bigtable: gran volumen y patrones conocidos. |
+| Grafos             | Neo4j: relaciones y recomendaciones.                    |
+| Series temporales  | InfluxDB, TimescaleDB: sensores y métricas.             |
+| Analítica columnar | BigQuery, ClickHouse: agregaciones.                     |
+| Vectorial          | Qdrant, pgvector: embeddings y búsqueda semántica.      |
 
 ## ACID
 
@@ -34,11 +34,11 @@ Son las cuatro garantías de una transacción:
 
 Cuando varias transacciones coinciden, un aislamiento insuficiente permite estas anomalías:
 
-| Anomalía | Qué ocurre |
-| --- | --- |
-| Dirty Read | Se leen cambios no confirmados. |
-| Non-repeatable Read | Se relee una fila y su valor es distinto. |
-| Phantom Read | Se repite una consulta y el conjunto es distinto. |
+| Anomalía              | Qué ocurre                                             |
+| --------------------- | ------------------------------------------------------ |
+| Dirty Read            | Se leen cambios no confirmados.                        |
+| Non-repeatable Read   | Se relee una fila y su valor es distinto.              |
+| Phantom Read          | Se repite una consulta y el conjunto es distinto.      |
 | Serialization Anomaly | El resultado es incompatible con una ejecución serial. |
 
 El estándar ANSI define cuatro niveles de aislamiento, de menos a más estricto: Read Uncommitted, Read Committed, Repeatable Read y Serializable. Las garantías concretas varían según el motor, y PostgreSQL implementa algunos de forma más estricta que el mínimo del estándar.

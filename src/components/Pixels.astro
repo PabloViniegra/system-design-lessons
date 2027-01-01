@@ -29,5 +29,7 @@ function cells(mark: string) {
 	shape-rendering="crispEdges"
 	class="block h-auto max-w-full"
 >
-	{inks.map(({ mark, fill }) => <path d={cells(mark)} class={fill} />)}
+	{inks.map(({ mark, fill }) => (
+		<path d={cells(mark)} class={fill} />
+	))}
 </svg>

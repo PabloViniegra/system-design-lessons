@@ -6,12 +6,41 @@ summary: Entran 20.000 eventos por segundo, salen 5.000 y los usuarios ven datos
 exercise:
   statement: 'Durante una importación masiva, Kafka recibe 20.000 eventos por segundo y los consumidores procesan 5.000. El lag crece en 15.000 eventos por segundo y llega a 54 millones tras una hora. Elasticsearch se sobrecarga y los usuarios ven datos cada vez más antiguos. ¿Qué harías?'
   options:
-    - { id: A, text: Aumentar indefinidamente el almacenamiento de Kafka., why: 'Mientras entren más eventos de los que salen, el retraso crece. El disco solo permite acumular más.' }
-    - { id: B, text: Escalar consumidores., verdict: si sigue el desequilibrio, why: 'Sirve hasta tener un consumidor por partición, y siempre que Elasticsearch aguante la carga.' }
-    - { id: C, text: Limitar la producción según la capacidad., verdict: si sigue el desequilibrio, why: 'Evita la saturación a costa de frenar a quien produce. Antes conviene abaratar el consumo.' }
-    - { id: D, text: Lotes y Bulk API de Elasticsearch., verdict: primero, main: true, why: 'Reparte entre muchos documentos el coste de red, cabeceras, conexiones y serialización que antes pagaba cada uno.' }
-    - { id: E, text: Descartar eventos antiguos., why: 'Si el evento descartado era el último de un producto, el índice se queda con datos viejos.' }
-    - { id: F, text: Monitorizar el Consumer Lag para autoescalar., verdict: si sigue el desequilibrio, why: 'Avisa de cuándo añadir consumidores, con los mismos límites que B. No abarata la indexación de cada documento, que es lo primero que conviene mejorar.' }
+    - {
+        id: A,
+        text: Aumentar indefinidamente el almacenamiento de Kafka.,
+        why: 'Mientras entren más eventos de los que salen, el retraso crece. El disco solo permite acumular más.',
+      }
+    - {
+        id: B,
+        text: Escalar consumidores.,
+        verdict: si sigue el desequilibrio,
+        why: 'Sirve hasta tener un consumidor por partición, y siempre que Elasticsearch aguante la carga.',
+      }
+    - {
+        id: C,
+        text: Limitar la producción según la capacidad.,
+        verdict: si sigue el desequilibrio,
+        why: 'Evita la saturación a costa de frenar a quien produce. Antes conviene abaratar el consumo.',
+      }
+    - {
+        id: D,
+        text: Lotes y Bulk API de Elasticsearch.,
+        verdict: primero,
+        main: true,
+        why: 'Reparte entre muchos documentos el coste de red, cabeceras, conexiones y serialización que antes pagaba cada uno.',
+      }
+    - {
+        id: E,
+        text: Descartar eventos antiguos.,
+        why: 'Si el evento descartado era el último de un producto, el índice se queda con datos viejos.',
+      }
+    - {
+        id: F,
+        text: Monitorizar el Consumer Lag para autoescalar.,
+        verdict: si sigue el desequilibrio,
+        why: 'Avisa de cuándo añadir consumidores, con los mismos límites que B. No abarata la indexación de cada documento, que es lo primero que conviene mejorar.',
+      }
 concepts:
   - batch
   - consumer-lag
@@ -28,10 +57,10 @@ technologies: [elasticsearch, kafka]
 Se empieza por la D. Enviar los documentos en lotes reparte entre muchos el coste de red, cabeceras, conexiones y serialización que antes pagaba cada uno.
 
 | Tamaño de lote (1.000 documentos) | Peticiones | Tiempo hipotético |
-| --- | --- | --- |
-| 1 | 1.000 | 5.100 ms |
-| 100 | 10 | 150 ms |
-| 1.000 | 1 | 105 ms |
+| --------------------------------- | ---------- | ----------------- |
+| 1                                 | 1.000      | 5.100 ms          |
+| 100                               | 10         | 150 ms            |
+| 1.000                             | 1          | 105 ms            |
 
 Son cifras hipotéticas. El rendimiento real depende de la concurrencia, la memoria, la indexación y los propios documentos.
 
@@ -73,9 +102,9 @@ Añadir consumidores tiene dos topes. Uno es lo que aguanta Elasticsearch. El ot
 
 Para llevar los datos nuevos hasta el usuario hay varias técnicas:
 
-| Técnica | Funcionamiento y caso |
-| --- | --- |
-| Polling | Consultas periódicas; actualizaciones infrecuentes. |
-| Long Polling | Espera hasta que haya datos o timeout. |
-| SSE | Flujo HTTP del servidor al cliente; notificaciones, dashboards, texto de IA. |
-| WebSocket | Conexión persistente bidireccional; chats y edición colaborativa. |
+| Técnica      | Funcionamiento y caso                                                        |
+| ------------ | ---------------------------------------------------------------------------- |
+| Polling      | Consultas periódicas; actualizaciones infrecuentes.                          |
+| Long Polling | Espera hasta que haya datos o timeout.                                       |
+| SSE          | Flujo HTTP del servidor al cliente; notificaciones, dashboards, texto de IA. |
+| WebSocket    | Conexión persistente bidireccional; chats y edición colaborativa.            |

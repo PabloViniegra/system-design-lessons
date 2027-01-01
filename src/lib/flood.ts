@@ -41,7 +41,9 @@ function createTower(columns: number, rows: number, walls: Wall[]) {
 		x >= 0 &&
 		x < columns &&
 		cells[y * columns + x] === 0 &&
-		walls.every(({ top, bottom, left, right }) => y < top || y >= bottom || (x >= left && x < right));
+		walls.every(
+			({ top, bottom, left, right }) => y < top || y >= bottom || (x >= left && x < right),
+		);
 
 	const move = (index: number, target: number) => {
 		cells[index] = 0;
@@ -53,7 +55,11 @@ function createTower(columns: number, rows: number, walls: Wall[]) {
 		const first = Math.random() < 0.5 ? -1 : 1;
 
 		for (const direction of [first, -first]) {
-			for (let distance = 1; distance <= SPREAD && isFree(x + direction * distance, y); distance += 1) {
+			for (
+				let distance = 1;
+				distance <= SPREAD && isFree(x + direction * distance, y);
+				distance += 1
+			) {
 				if (isFree(x + direction * distance, y + 1)) {
 					return direction;
 				}
@@ -241,7 +247,9 @@ export function setUpFlood(canvas: HTMLCanvasElement, bars: HTMLElement[]) {
 		isVisible = entry?.isIntersecting ?? false;
 		start();
 	}).observe(canvas);
-	new MutationObserver(start).observe(document.documentElement, { attributeFilter: ['data-drift'] });
+	new MutationObserver(start).observe(document.documentElement, {
+		attributeFilter: ['data-drift'],
+	});
 	matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', start);
 
 	return (value: number) => {

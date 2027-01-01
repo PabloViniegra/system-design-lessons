@@ -35,7 +35,10 @@ export async function getStaticPaths() {
 }
 
 const { part, lesson, previous, next } = Astro.props;
-const { title, order, summary, exercise, keyLesson, textFirst, concepts, technologies } = lesson.data;
+
+const { title, order, summary, exercise, keyLesson, textFirst, concepts, technologies } =
+	lesson.data;
+
 const { Content } = await render(lesson);
 const incident = exercise && (await getEntry('incidents', lesson.id));
 const everyday = await getEntry('everyday', lesson.id);
@@ -50,89 +53,131 @@ if (!everyday) {
 }
 ---
 
-<BaseLayout title={`${title} · System Design Lessons`} description={summary} cover={{ id: lesson.id, alt: incident ? `${title}. ${incident.data.problem}` : title }}>
+<BaseLayout
+	title={`${title} · System Design Lessons`}
+	description={summary}
+	cover={{ id: lesson.id, alt: incident ? `${title}. ${incident.data.problem}` : title }}
+>
 	<ReadingLine still={Boolean(incident)} />
 	<main id="contenido" class="overflow-x-clip py-16 pr-6 pl-8 md:px-16" data-page={lesson.id}>
 		<div class:list={['grid gap-x-16 gap-y-8', !incident && 'xl:grid-cols-2']}>
 			<div>
-				<h1 id="titulo" data-morph="title" class="w-fit font-pixel text-title lowercase">{title}</h1>
+				<h1 id="titulo" data-morph="title" class="w-fit font-pixel text-title lowercase">
+					{title}
+				</h1>
 				<div class="mt-8 flex items-center gap-4">
 					<LessonIcon id={lesson.id} />
-					{order > 0 && <p class="font-pixel text-label text-bone">{part.entry} {order}</p>}
+					{order > 0 && (
+						<p class="font-pixel text-label text-bone">
+							{part.entry} {order}
+						</p>
+					)}
 				</div>
 			</div>
 			<div class:list={[incident && 'flex flex-wrap items-end justify-between gap-x-16 gap-y-8']}>
 				<p class="max-w-reading text-lead">{summary}</p>
-				{
-					concepts && (
-						<p class:list={[!incident && 'mt-8', solution]}>
-							<TextLink href="#glosario">
-								conceptos clave
-							</TextLink>
-						</p>
-					)
-				}
+				{concepts && (
+					<p class:list={[!incident && 'mt-8', solution]}>
+						<TextLink href="#glosario">
+							conceptos clave
+						</TextLink>
+					</p>
+				)}
 			</div>
 		</div>
 
 		<Everyday explanation={everyday.data} hasExercise={Boolean(exercise)} />
 
 		{/* El fallo en marcha y el enunciado van antes que la lección clave y el diagrama, que adelantan la respuesta. */}
-		{incident && <div class="mt-8"><Stage id={lesson.id} incident={incident.data} /></div>}
+		{incident && (
+			<div class="mt-8">
+				<Stage id={lesson.id} incident={incident.data} />
+			</div>
+		)}
 		{incident && <Crossing id={lesson.id} trail={incident.data.trail} />}
-		{exercise && incident && <Exercise exercise={exercise} mistake={incident.data.mistake.option} />}
-		{keyLesson && <div class:list={['mt-24', solution]}><KeyLesson id={lesson.id} text={keyLesson} /></div>}
+		{exercise && incident && (
+			<Exercise exercise={exercise} mistake={incident.data.mistake.option} />
+		)}
+		{keyLesson && (
+			<div class:list={['mt-24', solution]}>
+				<KeyLesson id={lesson.id} text={keyLesson} />
+			</div>
+		)}
 
-		{!textFirst && <div class:list={[solution]}><LessonScene id={lesson.id} /></div>}
+		{!textFirst && (
+			<div class:list={[solution]}>
+				<LessonScene id={lesson.id} />
+			</div>
+		)}
 
-		{incident && <div class:list={[solution]}><Crossing id={lesson.id} trail={incident.data.trail} /></div>}
+		{incident && (
+			<div class:list={[solution]}>
+				<Crossing id={lesson.id} trail={incident.data.trail} />
+			</div>
+		)}
 
 		{lesson.id === 'patrones' && <PatternCatalog />}
-		{lesson.id === 'equivalencias-cloud' && <TableFilter label="filtrar servicios" placeholder="sql, pub/sub, s3, redis, aks…" />}
+		{lesson.id === 'equivalencias-cloud' && (
+			<TableFilter label="filtrar servicios" placeholder="sql, pub/sub, s3, redis, aks…" />
+		)}
 
-		{
-			lesson.body && (
-				<div class:list={[!incident && 'mt-24', solution]}>
-					<Prose><Content /></Prose>
-				</div>
-			)
-		}
+		{lesson.body && (
+			<div class:list={[!incident && 'mt-24', solution]}>
+				<Prose>
+					<Content />
+				</Prose>
+			</div>
+		)}
 
 		{textFirst && <LessonScene id={lesson.id} />}
 
-		{concepts && <div class:list={['mt-24', solution]}><Glossary concepts={concepts} /></div>}
+		{concepts && (
+			<div class:list={['mt-24', solution]}>
+				<Glossary concepts={concepts} />
+			</div>
+		)}
 
-		{
-			technologies.length > 0 && (
-				<section aria-labelledby="tecnologias" class:list={['mt-24', solution]}>
-					<h2 id="tecnologias" class="font-pixel text-label-lg">Tecnologías</h2>
-					<div class="mt-8">
-						<TechnologyList ids={technologies} label="Tecnologías de esta página" />
-					</div>
-				</section>
-			)
-		}
+		{technologies.length > 0 && (
+			<section aria-labelledby="tecnologias" class:list={['mt-24', solution]}>
+				<h2 id="tecnologias" class="font-pixel text-label-lg">
+					Tecnologías
+				</h2>
+				<div class="mt-8">
+					<TechnologyList ids={technologies} label="Tecnologías de esta página" />
+				</div>
+			</section>
+		)}
 
 		<div class="mt-24 flex flex-col gap-8 font-pixel text-label md:flex-row md:items-end md:justify-between">
-			{
-				previous && (
-					<a href={`${import.meta.env.BASE_URL}${previous.id}/`} class="group md:max-w-1/3">
-						<span class="block text-bone">anterior</span>
-						<span class="group-hover:bg-signal group-hover:text-on-signal">{previous.data.title}</span>
-					</a>
-				)
-			}
-			{
-				next && (
-					<a href={`${import.meta.env.BASE_URL}${next.id}/`} data-next={next.data.title} class="group md:ml-auto md:text-right">
-						<span class="block text-bone">siguiente</span>
-						<span class="text-label-lg group-hover:bg-signal group-hover:text-on-signal">{next.data.title}</span>
-					</a>
-				)
-			}
+			{previous && (
+				<a href={`${import.meta.env.BASE_URL}${previous.id}/`} class="group md:max-w-1/3">
+					<span class="block text-bone">anterior</span>
+					<span class="group-hover:bg-signal group-hover:text-on-signal">
+						{previous.data.title}
+					</span>
+				</a>
+			)}
+			{next && (
+				<a
+					href={`${import.meta.env.BASE_URL}${next.id}/`}
+					data-next={next.data.title}
+					class="group md:ml-auto md:text-right"
+				>
+					<span class="block text-bone">siguiente</span>
+					<span class="text-label-lg group-hover:bg-signal group-hover:text-on-signal">
+						{next.data.title}
+					</span>
+				</a>
+			)}
 		</div>
 	</main>
-	<LessonNav part={part} lessons={part.lessons} current={lesson.id} previous={previous} next={next} />
+	<LessonNav
+		part={part}
+		lessons={part.lessons}
+		current={lesson.id}
+		previous={previous}
+		next={next}
+	/>
 </BaseLayout>
 
 <script>

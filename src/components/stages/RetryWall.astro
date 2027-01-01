@@ -15,42 +15,73 @@ const beats = ['[--at:0s]', '[--at:-160ms]', '[--at:-320ms]', '[--at:-480ms]'];
 const lanes = mistaken ? [...beats, ...beats] : beats;
 ---
 
-<div class:list={['grid grid-rows-[1fr_auto] md:grid-rows-1', mistaken ? 'md:grid-cols-[1fr_16rem]' : 'md:grid-cols-[1fr_20rem] xl:grid-cols-[1fr_28rem]']}>
-	{
-		solved ? (
-			<div class="flex flex-col justify-between gap-8 py-6 md:pr-8">
-				<Actor kind="queue" label="correos" note="Los workers esperan más entre intento e intento" />
-				<div aria-hidden="true" class="flex h-40 items-stretch xl:h-64">
-					{attempts.map((gap, index) => (
-						<>
-							<span class={`w-4 shrink-0 bg-signal forced-colors:forced-color-adjust-none playing:animate-scene-stamp ${['[--at:0s]', '[--at:300ms]', '[--at:900ms]', '[--at:2.1s]'][index]}`} />
-							<span class={gap} />
-						</>
-					))}
-				</div>
-				<div class="grid gap-8 xl:grid-cols-2">
-					<Actor kind="breaker-open" label="circuit breaker" note="Deja de llamar mientras el proveedor falla" />
-					<Actor kind="queue" label="Dead Letter Queue" note="Recoge lo que agota los intentos" />
-				</div>
+<div
+	class:list={[
+		'grid grid-rows-[1fr_auto] md:grid-rows-1',
+		mistaken ? 'md:grid-cols-[1fr_16rem]' : 'md:grid-cols-[1fr_20rem] xl:grid-cols-[1fr_28rem]',
+	]}
+>
+	{solved ? (
+		<div class="flex flex-col justify-between gap-8 py-6 md:pr-8">
+			<Actor kind="queue" label="correos" note="Los workers esperan más entre intento e intento" />
+			<div aria-hidden="true" class="flex h-40 items-stretch xl:h-64">
+				{attempts.map((gap, index) => (
+					<>
+						<span
+							class={`w-4 shrink-0 bg-signal forced-colors:forced-color-adjust-none playing:animate-scene-stamp ${['[--at:0s]', '[--at:300ms]', '[--at:900ms]', '[--at:2.1s]'][index]}`}
+						/>
+						<span class={gap} />
+					</>
+				))}
 			</div>
-		) : (
-			<div class="flex min-h-80 flex-col gap-4 pt-6 md:py-6">
-				<Actor kind="queue" label="correos" note={mistaken ? 'Más workers, todos esperando al mismo proveedor' : '100 por segundo, con hasta cuatro intentos cada uno'} />
-				<div aria-hidden="true" class="flex grow gap-2 max-md:flex-row md:flex-col">
-					{lanes.map((delay) => (
-						<div class="flex min-h-8 grow gap-2 max-md:flex-col">
-							{mistaken && <div class="w-8 shrink-0 md:self-center"><Glyph kind="service" /></div>}
-							<div
-								class={`dots grow text-signal [--dy:-1rem] md:[--dx:-2rem] md:[--dy:0] drifting:animate-scene-hammer ${delay}`}
-							/>
-						</div>
-					))}
-				</div>
+			<div class="grid gap-8 xl:grid-cols-2">
+				<Actor
+					kind="breaker-open"
+					label="circuit breaker"
+					note="Deja de llamar mientras el proveedor falla"
+				/>
+				<Actor kind="queue" label="Dead Letter Queue" note="Recoge lo que agota los intentos" />
 			</div>
-		)
-	}
-	<div class="plate flex flex-col justify-between gap-8 p-6">
-		<Actor kind="external" label="proveedor" note={solved ? 'Un timeout más corto libera antes a los workers' : mistaken ? 'Recibe más peticiones' : 'Cada intento tarda 30 s en fallar'} />
+		</div>
+	) : (
+		<div class="flex min-h-80 flex-col gap-4 pt-6 md:py-6">
+			<Actor
+				kind="queue"
+				label="correos"
+				note={
+					mistaken
+						? 'Más workers, todos esperando al mismo proveedor'
+						: '100 por segundo, con hasta cuatro intentos cada uno'
+				}
+			/>
+			<div aria-hidden="true" class="flex grow gap-2 max-md:flex-row md:flex-col">
+				{lanes.map((delay) => (
+					<div class="flex min-h-8 grow gap-2 max-md:flex-col">
+						{mistaken && (
+							<div class="w-8 shrink-0 md:self-center">
+								<Glyph kind="service" />
+							</div>
+						)}
+						<div
+							class={`grow text-signal [--dy:-1rem] dots md:[--dx:-2rem] md:[--dy:0] drifting:animate-scene-hammer ${delay}`}
+						/>
+					</div>
+				))}
+			</div>
+		</div>
+	)}
+	<div class="flex flex-col justify-between gap-8 plate p-6">
+		<Actor
+			kind="external"
+			label="proveedor"
+			note={
+				solved
+					? 'Un timeout más corto libera antes a los workers'
+					: mistaken
+						? 'Recibe más peticiones'
+						: 'Cada intento tarda 30 s en fallar'
+			}
+		/>
 		<p class="font-pixel text-label-lg">{solved ? 'en pausa' : 'no responde'}</p>
 	</div>
 </div>

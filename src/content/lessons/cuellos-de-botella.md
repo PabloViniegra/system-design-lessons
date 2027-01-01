@@ -6,11 +6,32 @@ summary: Una API tarda 200 ms y 150 son SQL, y se espera multiplicar por diez e
 exercise:
   statement: Una API FastAPI en Cloud Run con Cloud SQL tiene una instancia. Cada petición tarda 200 ms, de los que 150 ms son SQL. El 90 % son lecturas y esperamos multiplicar por diez el tráfico. ¿Qué harías primero y por qué?
   options:
-    - { id: A, text: Migrar a microservicios., why: 'Las consultas lentas siguen siendo lentas y ahora hay llamadas de red entre servicios.' }
-    - { id: B, text: Añadir instancias., why: 'Más instancias mandan más consultas a la misma base de datos, que es donde se va el tiempo.' }
-    - { id: C, text: Analizar y optimizar las consultas SQL., verdict: solución, why: 'SQL ocupa 150 de los 200 ms. Optimizar ahí baja la latencia sin añadir infraestructura.' }
-    - { id: D, text: Introducir Redis como caché., why: 'Puede venir después. Si se pone antes de medir, tapa las consultas lentas y obliga a invalidar.' }
-    - { id: E, text: Aumentar recursos de la base de datos., why: 'Da margen, a cambio de pagar más por ejecutar las mismas consultas ineficientes.' }
+    - {
+        id: A,
+        text: Migrar a microservicios.,
+        why: 'Las consultas lentas siguen siendo lentas y ahora hay llamadas de red entre servicios.',
+      }
+    - {
+        id: B,
+        text: Añadir instancias.,
+        why: 'Más instancias mandan más consultas a la misma base de datos, que es donde se va el tiempo.',
+      }
+    - {
+        id: C,
+        text: Analizar y optimizar las consultas SQL.,
+        verdict: solución,
+        why: 'SQL ocupa 150 de los 200 ms. Optimizar ahí baja la latencia sin añadir infraestructura.',
+      }
+    - {
+        id: D,
+        text: Introducir Redis como caché.,
+        why: 'Puede venir después. Si se pone antes de medir, tapa las consultas lentas y obliga a invalidar.',
+      }
+    - {
+        id: E,
+        text: Aumentar recursos de la base de datos.,
+        why: 'Da margen, a cambio de pagar más por ejecutar las mismas consultas ineficientes.',
+      }
 keyLesson: Medir → optimizar consultas → volver a medir → cachear si procede → escalar cuando esté justificado.
 concepts:
   - cuello-de-botella

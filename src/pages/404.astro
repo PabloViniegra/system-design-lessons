@@ -5,32 +5,40 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { parts } from '../lib/lessons';
 ---
 
-<BaseLayout title="Página no encontrada · System Design Lessons" description="Esta dirección no lleva a ninguna página.">
+<BaseLayout
+	title="Página no encontrada · System Design Lessons"
+	description="Esta dirección no lleva a ninguna página."
+>
 	<main id="contenido" class="overflow-x-clip px-6 py-16 md:px-16">
 		<h1 class="font-pixel text-title lowercase">Página no encontrada</h1>
 		<p class="mt-8 max-w-reading">
-			Esta dirección no lleva a ninguna página. Puede que el enlace esté mal escrito o que la lección haya cambiado de
-			nombre.
+			Esta dirección no lleva a ninguna página. Puede que el enlace esté mal escrito o que la
+			lección haya cambiado de nombre.
 		</p>
 		<div class="mt-16">
 			<Flow
 				steps={[
 					{ kind: 'client', label: 'tu enlace' },
-					{ kind: 'storage', label: 'la página', broken: true, state: { kind: 'failure', label: '404' } },
+					{
+						kind: 'storage',
+						label: 'la página',
+						broken: true,
+						state: { kind: 'failure', label: '404' },
+					},
 				]}
 			/>
 		</div>
 		<ul class="mt-16 flex flex-wrap gap-x-8 gap-y-4 font-pixel text-label">
-			<li><TextLink href={import.meta.env.BASE_URL}>buscar en el índice</TextLink></li>
-			{
-				parts.map(({ id, title }) => (
-					<li>
-						<TextLink href={`${import.meta.env.BASE_URL}#${id}`} class="lowercase">
-							{title}
-						</TextLink>
-					</li>
-				))
-			}
+			<li>
+				<TextLink href={import.meta.env.BASE_URL}>buscar en el índice</TextLink>
+			</li>
+			{parts.map(({ id, title }) => (
+				<li>
+					<TextLink href={`${import.meta.env.BASE_URL}#${id}`} class="lowercase">
+						{title}
+					</TextLink>
+				</li>
+			))}
 		</ul>
 	</main>
 </BaseLayout>
