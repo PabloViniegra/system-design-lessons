@@ -1,0 +1,136 @@
+load-balancing:
+  order: 1
+  names:
+    - { label: Load Balancing, lesson: redes }
+    - { label: Auto Scaling, lesson: batch-y-backpressure }
+  problem: Repartir carga y adaptar capacidad.
+
+cache-aside:
+  order: 2
+  names:
+    - { label: Cache-Aside, lesson: cuellos-de-botella }
+    - { label: Write-Through, lesson: consistencia-e-invalidacion }
+  problem: Reducir lecturas y coordinar caché con escrituras.
+
+singleflight:
+  order: 3
+  names:
+    - { label: Singleflight / SWR, lesson: cache-stampede }
+  problem: Evitar refrescos redundantes; servir stale mientras se vuelve a validar.
+
+sharding:
+  order: 4
+  names:
+    - { label: Sharding, lesson: sharding }
+    - { label: Replication, lesson: replicacion }
+  problem: Distribuir datos; capacidad de lectura y disponibilidad.
+
+circuit-breaker:
+  order: 5
+  names:
+    - { label: Circuit Breaker / Bulkhead, lesson: resiliencia }
+  problem: Aislar dependencias y recursos.
+
+exponential-backoff:
+  order: 6
+  names:
+    - { label: Exponential Backoff / Jitter, lesson: resiliencia }
+  problem: Espaciar y desincronizar reintentos.
+
+rate-limiting:
+  order: 7
+  names:
+    - { label: Rate Limiting, lesson: seguridad }
+    - { label: Backpressure, lesson: batch-y-backpressure }
+  problem: Limitar tráfico y adaptar productor a consumidor.
+
+dead-letter-queue:
+  order: 8
+  names:
+    - { label: Dead Letter Queue, lesson: resiliencia }
+  problem: Conservar operaciones fallidas.
+
+transactional-outbox:
+  order: 9
+  names:
+    - { label: Transactional Outbox, lesson: asincronia-y-outbox }
+  problem: Evitar pérdida entre commit y publicación.
+
+idempotent-consumer:
+  order: 10
+  names:
+    - { label: Idempotent Consumer, lesson: idempotencia }
+  problem: Gestionar duplicados.
+
+saga:
+  order: 11
+  names:
+    - { label: Saga, lesson: saga }
+  problem: Compensar transacciones distribuidas.
+
+cqrs:
+  order: 12
+  names:
+    - { label: CQRS, lesson: cqrs-y-cdc }
+  problem: Separar modelo de lectura y escritura.
+
+event-sourcing:
+  order: 13
+  names:
+    - { label: Event Sourcing, icon: event-sourcing }
+  problem: Derivar estado de eventos persistentes.
+
+cdc:
+  order: 14
+  names:
+    - { label: CDC, lesson: cqrs-y-cdc }
+  problem: Capturar cambios en datos.
+
+bff:
+  order: 15
+  names:
+    - { label: BFF, lesson: comunicacion-entre-servicios }
+    - { label: Scatter-Gather, lesson: sharding }
+  problem: Componer APIs para frontend, paralelizar.
+
+strangler-fig:
+  order: 16
+  names:
+    - { label: Strangler Fig, icon: strangler-fig }
+  problem: Sustituir sistemas legacy progresivamente.
+
+sidecar:
+  order: 17
+  names:
+    - { label: Sidecar, icon: sidecar }
+  problem: Capacidades auxiliares junto a la aplicación.
+
+anti-corruption-layer:
+  order: 18
+  names:
+    - { label: Anti-Corruption Layer, icon: anti-corruption-layer }
+  problem: Aislar modelos de negocio externos.
+
+canary:
+  order: 19
+  names:
+    - { label: Canary / Blue-Green, lesson: despliegues-seguros }
+  problem: Reducir riesgo y revertir despliegues.
+
+feature-flags:
+  order: 20
+  names:
+    - { label: Feature Flags, lesson: despliegues-seguros }
+  problem: Separar deploy y release.
+
+expand-and-contract:
+  order: 21
+  names:
+    - { label: Expand and Contract, lesson: expand-and-contract }
+  problem: Evolucionar contratos y esquemas.
+
+graceful-degradation:
+  order: 22
+  names:
+    - { label: Graceful Degradation, lesson: cap-y-pacelc }
+  problem: Mantener funciones esenciales ante fallos.

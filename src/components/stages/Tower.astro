@@ -1,11 +1,20 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
+
+const retries = [
+	{ attempt: 2, place: 'ml-[10%] md:ml-[12%] [--at:2s]' },
+	{ attempt: 3, place: 'ml-[20%] md:ml-[36%] [--at:2.8s]' },
+];
+
 const block = 'flex w-4/5 items-center px-3 py-4 md:w-1/2 md:p-6';
 ---
 
@@ -19,7 +28,7 @@ const block = 'flex w-4/5 items-center px-3 py-4 md:w-1/2 md:p-6';
 	<li class="grid grow basis-0">
 		{solved && <div aria-hidden="true" class="dots w-4/5 text-dust-far [grid-area:1/1] md:w-1/2" />}
 		<div class:list={['plate [grid-area:1/1]', block, solved ? 'ml-[20%] [--at:600ms] [--dx:-25%] md:ml-[44%] md:[--dx:-88%]' : '[--at:600ms] [--dy:-240%]', 'playing:animate-scene-move']}>
-			<Actor kind="service" label="Inventory" state={{ kind: 'success', label: solved ? 'stock liberado' : 'stock reservado' }} class="max-md:gap-2" />
+			<Actor kind="service" label="Inventory" state={{ kind: mistaken ? 'wait' : 'success', label: solved ? 'stock liberado' : mistaken ? 'stock retenido' : 'stock reservado' }} class="max-md:gap-2" />
 		</div>
 	</li>
 	<li class="grid grow basis-0">
@@ -27,4 +36,13 @@ const block = 'flex w-4/5 items-center px-3 py-4 md:w-1/2 md:p-6';
 			<Actor kind="service" label="Payment" state={{ kind: 'failure', label: 'cobro rechazado' }} class="max-md:gap-2" />
 		</div>
 	</li>
+	{
+		mistaken && retries.map(({ attempt, place }) => (
+			<li class="grid grow basis-0">
+				<div class:list={['plate-signal [--dy:-120%] playing:animate-scene-move', block, place]}>
+					<Actor kind="service" label={`Payment, intento ${attempt}`} state={{ kind: 'failure', label: 'cobro rechazado' }} class="max-md:gap-2" />
+				</div>
+			</li>
+		))
+	}
 </ol>

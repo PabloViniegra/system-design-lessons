@@ -5,9 +5,15 @@ import State from './State.astro';
 
 interface Props {
 	exercise: NonNullable<CollectionEntry<'lessons'>['data']['exercise']>;
+	/** La opción que también se ve en el diagrama. */
+	mistake: string;
 }
 
-const { exercise } = Astro.props;
+const { exercise, mistake } = Astro.props;
+
+if (!exercise.options.some(({ id, verdict, main }) => id === mistake && !main && verdict !== 'solución')) {
+	throw new Error(`La opción «${mistake}» de incidents.yaml no existe o es la solución.`);
+}
 ---
 
 <section class="grid gap-x-16 gap-y-8 xl:grid-cols-2" data-exercise>
@@ -51,6 +57,15 @@ const { exercise } = Astro.props;
 									{isSolution && <State kind="success" label={verdict} />}
 									{verdict && !isSolution && <p class="font-pixel text-label">{verdict}</p>}
 									<p class="text-bone">{why}</p>
+									{id === mistake && (
+										<button
+											type="button"
+											data-show-mistake
+											class="tap-area mt-2 hidden cursor-pointer font-pixel text-label underline underline-offset-4 hover:bg-signal hover:text-on-signal hover:forced-color-adjust-none in-data-review:block"
+										>
+											verlo en el diagrama<span class="sr-only">: opción {id}</span>
+										</button>
+									)}
 								</div>
 							</div>
 						</li>

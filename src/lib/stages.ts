@@ -1,3 +1,5 @@
+export type StageView = 'problem' | 'mistake' | 'solution';
+
 export const stageNames = new Map([
 	['cuellos-de-botella', 'SlowQuery'],
 	['consistencia-e-invalidacion', 'TwoPrices'],

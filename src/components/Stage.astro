@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { stageNames } from '../lib/stages';
+import type { StageView } from '../lib/stages';
 import Choice from './Choice.astro';
 import DriftToggle from './DriftToggle.astro';
+import StageDrawing from './StageDrawing.astro';
 
 interface Props {
 	id: string;
@@ -10,21 +11,16 @@ interface Props {
 }
 
 const { id: lessonId, incident } = Astro.props;
-const { title, legend, problem, solution } = incident;
+const { title, legend, problem, mistake, solution } = incident;
 
-const drawings = import.meta.glob<typeof import('./stages/Tower.astro').default>('./stages/*.astro', {
-	import: 'default',
-	eager: true,
-});
-
-const Drawing = drawings[`./stages/${stageNames.get(lessonId)}.astro`];
-
-if (!Drawing) {
-	throw new Error(`Falta el dibujo de «${lessonId}» en src/lib/stages.ts.`);
-}
-
-const views = [
-	{ id: 'problem', name: 'el problema', visibility: '[[data-view=solution]>&]:invisible', caption: problem },
+const views: { id: StageView; name: string; visibility: string; caption: string }[] = [
+	{ id: 'problem', name: 'el problema', visibility: '[[data-view=solution]>&,[data-view=mistake]>&]:invisible', caption: problem },
+	{
+		id: 'mistake',
+		name: `con la opción ${mistake.option}`,
+		visibility: '[:root[data-review]_:not([data-view=mistake])>&]:invisible',
+		caption: mistake.caption,
+	},
 	{
 		id: 'solution',
 		name: 'la solución',
@@ -35,12 +31,12 @@ const views = [
 ---
 
 <figure data-scene aria-labelledby="escena" class="scroll-mt-8">
-	<div data-incident data-drifts class="-mr-6 grid gap-16 md:-mr-16">
+	<div data-incident data-mistake={mistake.option} data-drifts class="-mr-6 grid gap-16 md:-mr-16">
 		{
 			views.map(({ id, name, caption, visibility }) => (
 				<div class:list={['flex min-w-0 flex-col in-data-review:[grid-area:1/1]', visibility]}>
 					<div class="grid min-h-[max(64svh,30rem)] grow overflow-clip *:min-w-0">
-						<Drawing solved={id === 'solution'} />
+						<StageDrawing id={lessonId} view={id} />
 					</div>
 					<p class="mt-8 max-w-reading pr-6 text-lead">
 						<span class="sr-only">{name}: </span>

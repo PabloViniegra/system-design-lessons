@@ -1,34 +1,44 @@
 ---
+import type { StageView } from '../../lib/stages';
 import State from '../State.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 const TOTAL = 700;
+
+/** Cuánto acorta gRPC cada llamada no se sabe: es solo para que se vea más corta. */
+const SHRINK = 0.85;
 
 const calls = [
 	{ label: 'Product', ms: 80, start: 0 },
 	{ label: 'Inventory', ms: 120, start: 80 },
 	{ label: 'Reviews', ms: 200, start: 200 },
 	{ label: 'Recommendations', ms: 300, start: 400 },
-].map((call) => ({ ...call, start: solved ? 0 : call.start }));
+].map((call) => ({
+	...call,
+	start: solved ? 0 : mistaken ? call.start * SHRINK : call.start,
+	width: mistaken ? call.ms * SHRINK : call.ms,
+}));
 ---
 
 <div class="relative grid grid-rows-[1fr_auto] gap-6 py-6">
 	<ol class="grid grid-rows-4 gap-4">
 		{
-			calls.map(({ label, ms, start }, index) => {
+			calls.map(({ label, ms, start, width }, index) => {
 				const isLast = index === calls.length - 1;
 
 				return (
 					<li
 						class="flex flex-col gap-1"
-						style={`--start: ${(start / TOTAL) * 100}%; --width: ${(ms / TOTAL) * 100}%; --at: ${start * 5}ms; --time: ${ms * 5}ms`}
+						style={`--start: ${(start / TOTAL) * 100}%; --width: ${(width / TOTAL) * 100}%; --at: ${start * 5}ms; --time: ${width * 5}ms`}
 					>
 						<p class:list={['font-pixel text-label', start > TOTAL / 2 ? 'max-md:pr-4 max-md:text-right md:pl-(--start)' : 'pl-(--start)']}>
-							{label} <span class="text-bone">{ms} ms</span>
+							{label} <span class="text-bone">{mistaken ? 'gRPC' : `${ms} ms`}</span>
 						</p>
 						<div
 							aria-hidden="true"
@@ -43,7 +53,7 @@ const calls = [
 		}
 	</ol>
 	<div class="flex flex-col items-start gap-6 pr-6 md:pr-16 xl:absolute xl:top-6 xl:right-0">
-		<p class="font-pixel text-figure">{solved ? '300 ms' : '700 ms'}</p>
+		<p class:list={['font-pixel', mistaken ? 'text-title' : 'text-figure']}>{solved ? '300 ms' : mistaken ? 'en fila' : '700 ms'}</p>
 		{solved ? <State kind="success" label="sin reseñas, la página sale" /> : <State kind="failure" label="falla una y falla la página" />}
 	</div>
 </div>

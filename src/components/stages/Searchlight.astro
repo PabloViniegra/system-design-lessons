@@ -1,40 +1,44 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 import Glyph, { type GlyphKind } from '../Glyph.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 
 const places: GlyphKind[] = [
-	...Array.from({ length: 8 }, () => 'service' as const),
+	...Array.from({ length: mistaken ? 16 : 8 }, () => 'service' as const),
 	'cache',
 	'database',
 	'external',
 	'external',
 ];
 
-const CULPRIT = 10;
+const CULPRIT = places.indexOf('external');
+const found = solved || mistaken;
 ---
 
 <div class="grid content-between gap-8 py-6 pr-6 md:pr-16 xl:grid-cols-[2fr_1fr] xl:content-stretch xl:gap-16">
-	<div aria-hidden="true" class="grid grid-cols-4 content-between gap-6 md:gap-8">
+	<div aria-hidden="true" class:list={['grid content-between gap-6', mistaken ? 'grid-cols-5 md:gap-8' : 'grid-cols-4 md:gap-8']}>
 		{
 			places.map((kind, index) => {
-				const isCulprit = solved && index === CULPRIT;
+				const isCulprit = found && index === CULPRIT;
 
 				return (
 					<div
 						class:list={['relative max-w-28 *:*:w-full', isCulprit && '[&_path]:fill-signal playing:animate-scene-show']}
-						style={`--at: ${solved ? index * 120 : ((index * 5) % places.length) * 800}ms`}
+						style={`--at: ${found ? index * 120 : ((index * 5) % places.length) * 800}ms`}
 					>
 						<div class:list={[!isCulprit && '[&_path]:fill-dust-far']}><Glyph kind={kind} /></div>
-						{solved && !isCulprit && index < CULPRIT && (
+						{found && !isCulprit && index < CULPRIT && (
 							<div class="absolute inset-0 playing:animate-scene-show"><Glyph kind={kind} /></div>
 						)}
-						{!solved && <div class="absolute inset-0 opacity-0 drifting:animate-scene-probe"><Glyph kind={kind} /></div>}
+						{!found && <div class="absolute inset-0 opacity-0 drifting:animate-scene-probe"><Glyph kind={kind} /></div>}
 					</div>
 				);
 			})
@@ -47,6 +51,11 @@ const CULPRIT = 10;
 					<Actor kind="external" label="API externa" state={{ kind: 'wait', label: 'aquí se espera' }} />
 					<p class="font-pixel text-figure xl:text-figure-narrow">2.180</p>
 					<p class="font-pixel text-label">de 2.500 ms</p>
+				</>
+			) : mistaken ? (
+				<>
+					<Actor kind="external" label="API externa" note="Recibe más llamadas" state={{ kind: 'wait', label: 'aquí se espera' }} />
+					<p>Con más instancias hay más llamadas a la dependencia que retrasa la respuesta.</p>
 				</>
 			) : (
 				<>

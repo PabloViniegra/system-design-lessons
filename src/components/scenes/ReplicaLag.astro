@@ -1,31 +1,84 @@
 ---
 import Compare from '../Compare.astro';
 import Flow from '../Flow.astro';
+import Measure from '../Measure.astro';
+import Range from '../Range.astro';
 import Scene from '../Scene.astro';
 import Variant from '../Variant.astro';
+
+const COLUMNS = 40;
+const LAG = 20;
+const READ = 10;
 ---
 
-<Scene
-	title="La cita que no aparece"
-	caption="La reserva se escribe en la primaria y la réplica va dos segundos por detrás. Si «Mis reservas» lee de la réplica en ese intervalo, la cita no está. Si lee de la primaria después de escribir, aparece."
->
-	<Compare>
-		<Variant title="leer de la réplica">
-			<Flow
-				steps={[
-					{ kind: 'database', label: 'primaria', state: { kind: 'success', label: 'cita guardada' } },
-					{ kind: 'database', label: 'réplica', note: 'Retraso de 2 s', focus: true, state: { kind: 'wait', label: 'por llegar' } },
-					{ kind: 'client', label: 'mis reservas', state: { kind: 'failure', label: 'sin cita' } },
-				]}
-			/>
-		</Variant>
-		<Variant title="leer de la primaria">
-			<Flow
-				steps={[
-					{ kind: 'database', label: 'primaria', focus: true, state: { kind: 'success', label: 'cita guardada' } },
-					{ kind: 'client', label: 'mis reservas', state: { kind: 'success', label: 'cita visible' } },
-				]}
-			/>
-		</Variant>
-	</Compare>
-</Scene>
+<div class="flex flex-col gap-24">
+	<Scene
+		title="La cita que no aparece"
+		caption="La reserva se escribe en la primaria y la réplica va dos segundos por detrás. Si «Mis reservas» lee de la réplica en ese intervalo, la cita no está. Si lee de la primaria después de escribir, aparece."
+	>
+		<Compare>
+			<Variant title="leer de la réplica">
+				<Flow
+					steps={[
+						{ kind: 'database', label: 'primaria', state: { kind: 'success', label: 'cita guardada' } },
+						{ kind: 'database', label: 'réplica', note: 'Retraso de 2 s', focus: true, state: { kind: 'wait', label: 'por llegar' } },
+						{ kind: 'client', label: 'mis reservas', state: { kind: 'failure', label: 'sin cita' } },
+					]}
+				/>
+			</Variant>
+			<Variant title="leer de la primaria">
+				<Flow
+					steps={[
+						{ kind: 'database', label: 'primaria', focus: true, state: { kind: 'success', label: 'cita guardada' } },
+						{ kind: 'client', label: 'mis reservas', state: { kind: 'success', label: 'cita visible' } },
+					]}
+				/>
+			</Variant>
+		</Compare>
+	</Scene>
+
+	<Scene
+		title="Cuándo se abre «Mis reservas»"
+		legend="1 columna = 0,1 segundos desde la reserva. En marfil, cuando la cita ya está; en gris, cuando aún no. En ámbar, el momento de leer."
+		caption="Con la réplica dos segundos por detrás, leer antes de ese tiempo no encuentra la cita; en la primaria está desde el principio. Mueve el control para cambiar el momento. En la práctica el retraso varía, así que esperar dos segundos no es una garantía."
+		simulation="replica"
+	>
+		<Range label="segundos tras reservar" min={0} max={3.9} step={0.1} value={1} name="read" text="1 s" />
+		<Measure
+			label="primaria"
+			value="cita visible"
+			rows={3}
+			columns={COLUMNS}
+			segments={[{ count: COLUMNS * 3 }, { start: READ * 3, count: 3, plane: 'signal', name: 'primary-read' }]}
+		/>
+		<Measure
+			label="réplica"
+			value="sin cita"
+			name="replica"
+			rows={3}
+			columns={COLUMNS}
+			segments={[
+				{ count: LAG * 3, plane: 'mid' },
+				{ count: (COLUMNS - LAG) * 3 },
+				{ start: READ * 3, count: 3, plane: 'signal', name: 'replica-read' },
+			]}
+		/>
+	</Scene>
+</div>
+
+<script>
+	import { formatNumber, getSimulation } from '../../lib/simulation';
+
+	const ROWS = 3;
+	const LAG_SECONDS = 2;
+	const simulation = getSimulation('replica');
+
+	simulation.onRange((seconds) => {
+		const column = Math.round(seconds * 10);
+
+		simulation.setText('read', `${formatNumber(seconds)} s`);
+		simulation.setText('replica', seconds < LAG_SECONDS ? 'sin cita' : 'cita visible');
+		simulation.setDots('primary-read', column * ROWS, ROWS, ROWS);
+		simulation.setDots('replica-read', column * ROWS, ROWS, ROWS);
+	});
+</script>

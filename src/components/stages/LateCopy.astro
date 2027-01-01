@@ -1,12 +1,16 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 import Pixels from '../Pixels.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
+const replicas = mistaken ? ['[--at:600ms]', '[--at:800ms]', '[--at:1s]', '[--at:1.2s]'] : [''];
 
 const original = [
 	'.##......##.',
@@ -45,12 +49,19 @@ const base = original.map((row) => row.replaceAll('o', '.'));
 		<p class="font-pixel text-label md:mt-4">2 s de retraso</p>
 	</div>
 	<div class="flex flex-col gap-6">
-		<div class="max-md:max-w-32"><Pixels rows={copy} cell={36} /></div>
+		<div class:list={['flex gap-4', !mistaken && 'max-md:max-w-32']}>
+			{replicas.map((delay) => <div class={`min-w-0 ${delay} playing:animate-scene-stamp`}><Pixels rows={copy} cell={36} /></div>)}
+		</div>
 		{
 			solved ? (
 				<Actor kind="database" label="réplicas" note="Sirven lo que tolera retraso, como el catálogo" />
 			) : (
-				<Actor kind="database" label="réplica" note="«Mis reservas» lee de aquí" state={{ kind: 'failure', label: 'sin la cita' }} />
+				<Actor
+					kind="database"
+					label={mistaken ? 'más réplicas' : 'réplica'}
+					note={mistaken ? 'Más capacidad de lectura, con el mismo retraso' : '«Mis reservas» lee de aquí'}
+					state={{ kind: 'failure', label: mistaken ? 'ninguna tiene la cita' : 'sin la cita' }}
+				/>
 			)
 		}
 	</div>

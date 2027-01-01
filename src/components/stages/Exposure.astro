@@ -1,9 +1,13 @@
 ---
+import type { StageView } from '../../lib/stages';
+
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 const CANARY = 95;
 const failing = new Set(solved ? [97] : [3, 7, 14, 18, 21, 25, 32, 36, 39, 44, 48, 51, 57, 62, 66, 70, 75, 83, 88, 97]);
 const people = Array.from({ length: 100 }, (_, index) => index);
@@ -38,6 +42,18 @@ const instances = Array.from({ length: 8 }, (_, index) => index);
 					<p class="font-pixel text-label">95 % del tráfico, estable</p>
 					<p class="text-right font-pixel text-label">5 % en v2, en observación</p>
 				</div>
+			</div>
+		) : mistaken ? (
+			<div class="grid gap-2">
+				<div class="flex h-16 items-center justify-between gap-6 bg-dust-far/40 px-4 md:h-20">
+					<p class="font-pixel text-label-lg">v1</p>
+					<p class="text-right">Sin tráfico, lista para volver</p>
+				</div>
+				<div class="plate flex h-16 items-center justify-between gap-6 px-4 [--at:400ms] [--wipe:inset(0_100%_0_0)] md:h-20 playing:animate-scene-wipe">
+					<p class="font-pixel text-label-lg">v2</p>
+					<p class="text-right font-pixel text-label">100 % del tráfico</p>
+				</div>
+				<p class="mt-2 font-pixel text-label">Hasta que alguien vuelva a v1, falla el 20 %</p>
 			</div>
 		) : (
 			<div>

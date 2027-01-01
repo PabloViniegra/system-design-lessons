@@ -1,0 +1,23 @@
+---
+import { stageNames, type StageView } from '../lib/stages';
+
+interface Props {
+	id: string;
+	view: StageView;
+}
+
+const { id, view } = Astro.props;
+
+const drawings = import.meta.glob<typeof import('./stages/Tower.astro').default>('./stages/*.astro', {
+	import: 'default',
+	eager: true,
+});
+
+const Drawing = drawings[`./stages/${stageNames.get(id)}.astro`];
+
+if (!Drawing) {
+	throw new Error(`Falta el dibujo de «${id}» en src/lib/stages.ts.`);
+}
+---
+
+<Drawing view={view} />

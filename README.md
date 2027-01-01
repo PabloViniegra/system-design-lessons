@@ -40,6 +40,7 @@ The development server runs at `http://localhost:4321/system-design-lessons/`.
 | `bun run preview` | Preview the production build locally |
 | `bun run lint` | Lint with Oxlint and the vendored anti-slop rules |
 | `bun run check` | Type-check with `astro check` |
+| `bun run og` | Regenerate the share images in `public/og/` (needs the dev server and Google Chrome; accepts lesson ids) |
 
 Use `bun run build`, not `bun build`, which runs Bun's own bundler.
 
@@ -58,6 +59,7 @@ src/layouts/            Base layout, which loads the global styles
 src/lib/                Dot drawing, simulations and lesson ordering
 src/pages/              Home page and lesson route
 src/styles/             Tailwind CSS entry point
+tools/og.sh             Share image capture
 tools/oxlint/           Vendored lint rules
 ```
 

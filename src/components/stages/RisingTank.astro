@@ -1,11 +1,14 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 ---
 
 <div class="grid grid-rows-[auto_1fr_auto]">
@@ -20,6 +23,17 @@ const { solved } = Astro.props;
 					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-0 h-1/4" />
 					<div aria-hidden="true" class="plate-signal absolute inset-x-0 bottom-1/4 h-[63%] opacity-0 [--time:1.8s] playing:animate-scene-gone" />
 					<Actor class="relative p-6" kind="queue" label="Kafka" note="Absorbe diferencias temporales" />
+				</>
+			) : mistaken ? (
+				<>
+					<div class="plate-signal absolute inset-x-0 bottom-0 flex h-full flex-col justify-between gap-6 p-6 [--time:3.2s] playing:animate-scene-wipe">
+						<Actor kind="queue" label="Kafka, con más disco" note="El lag sigue creciendo en 15.000 por segundo" />
+						<p class="font-pixel text-title">sigue subiendo</p>
+					</div>
+					<div class="absolute inset-x-0 top-1/2">
+						<div aria-hidden="true" class="dots h-4 text-void" />
+						<p class="mt-2 ml-6 w-fit bg-void px-4 font-pixel text-label">disco de antes</p>
+					</div>
 				</>
 			) : (
 				<div class="plate-signal absolute inset-x-0 bottom-0 flex h-[88%] flex-col justify-between gap-6 p-6 [--time:2.4s] playing:animate-scene-wipe">

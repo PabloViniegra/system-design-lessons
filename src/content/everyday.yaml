@@ -531,20 +531,20 @@ capacidad-y-costes:
 
 patrones:
   title: 'Una caja de herramientas'
-  story: 'Una caja de herramientas llena impresiona, pero nadie arregla un grifo usando todas. Primero se mira qué gotea y luego se busca la llave que encaja. Este catálogo se lee igual: por la columna del problema.'
+  story: 'Una caja de herramientas llena impresiona, pero nadie arregla un grifo usando todas. Primero se mira qué gotea y luego se busca la llave que encaja. Este catálogo se lee igual: empezando por el problema.'
   pairs:
     - { icon: wrench, life: 'Cada herramienta', system: 'Un patrón' }
     - { icon: tap, life: 'El grifo que gotea', system: 'El problema que tienes' }
     - { icon: bag, life: 'El peso de la caja', system: 'La complejidad que añade cada patrón' }
   fix: 'Algunas herramientas se entienden con otra imagen. Reformar una casa habitación por habitación mientras vives en ella. Contratar a un intérprete para que la jerga de otra empresa no se cuele en la tuya. Tener un ayudante que se ocupa de los recados mientras trabajas. O llevar una libreta con cada ingreso y cada gasto, de la que sale el saldo sumando.'
-  system: 'La reforma por habitaciones es Strangler Fig, el intérprete es la Anti-Corruption Layer, el ayudante es Sidecar y la libreta es Event Sourcing. Las demás filas enlazan a su lección, donde tienen su propia explicación.'
+  system: 'La reforma por habitaciones es Strangler Fig, el intérprete es la Anti-Corruption Layer, el ayudante es Sidecar y la libreta es Event Sourcing. Los demás patrones enlazan a su lección, donde tienen su propia explicación.'
   limit: 'Una llave inglesa no estorba en el cajón. Un patrón que no hace falta sí: hay que entenderlo, mantenerlo y vigilarlo.'
   check:
     question: 'Tu aplicación va bien y lees que una empresa enorme usa sharding. ¿Qué haces?'
     options:
       - { text: 'Añadirlo, por si crezco.', why: 'Pagarías ya la complejidad de un problema que no tienes.' }
       - { text: 'Añadirlo solo en una parte.', why: 'Sigue siendo una solución sin problema, aunque sea más pequeña.' }
-      - { text: 'Preguntarme qué problema resuelve y si lo tengo.', right: true, why: 'Es leer la tabla por el lado correcto: primero el problema y después el patrón.' }
+      - { text: 'Preguntarme qué problema resuelve y si lo tengo.', right: true, why: 'Es leer el catálogo por el lado correcto: primero el problema y después el patrón.' }
 
 metodologia:
   title: 'Antes de levantar una casa'

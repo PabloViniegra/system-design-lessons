@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import { getLessonIcon } from '../lib/lesson-icons';
+import { patternIcons } from '../lib/pattern-icons';
+import Pixels from './Pixels.astro';
+
+const patterns = (await getCollection('patterns')).toSorted((a, b) => a.data.order - b.data.order);
+---
+
+<ul data-wide class="mt-16 gap-x-16 md:columns-2 xl:columns-3">
+	{
+		patterns.map(({ data: { names, problem } }) => (
+			<li class="break-inside-avoid pb-8">
+				<ul>
+					{names.map((name) => (
+						<li>
+							{'lesson' in name ? (
+								<a href={`${import.meta.env.BASE_URL}${name.lesson.id}/`} class="group flex items-start gap-4 pb-2">
+									<span class="shrink-0">
+										<Pixels rows={getLessonIcon(name.lesson.id).active} cell={5} />
+									</span>
+									<span class="pt-1 font-pixel text-label">
+										<span class="underline underline-offset-4 group-hover:bg-signal group-hover:text-on-signal">{name.label}</span>
+									</span>
+								</a>
+							) : (
+								<p class="flex items-start gap-4 pb-2">
+									<span class="shrink-0">
+										<Pixels rows={patternIcons[name.icon]} cell={5} />
+									</span>
+									<span class="pt-1 font-pixel text-label">{name.label}</span>
+								</p>
+							)}
+						</li>
+					))}
+				</ul>
+				<p class="pl-14">{problem}</p>
+			</li>
+		))
+	}
+</ul>

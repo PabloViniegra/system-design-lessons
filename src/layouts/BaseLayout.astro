@@ -5,11 +5,14 @@ import '../styles/global.css';
 interface Props {
 	title: string;
 	description: string;
+	/** Página con imagen propia al compartirla, en `public/og/`. */
+	cover?: { id: string; alt: string };
 }
 
-const { title, description } = Astro.props;
+const { title, description, cover } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
-const image = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
+const image = new URL(`${import.meta.env.BASE_URL}${cover ? `og/${cover.id}` : 'og'}.png`, Astro.site);
+const imageAlt = cover?.alt ?? 'System Design Lessons, con las peticiones amontonadas ante los límites del backend y de SQL';
 ---
 
 <!doctype html>
@@ -33,7 +36,7 @@ const image = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
 		<meta property="og:image" content={image} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="System Design Lessons, con las peticiones amontonadas ante los límites del backend y de SQL" />
+		<meta property="og:image:alt" content={imageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<Font cssVariable="--font-jersey-10" preload />
 		<Font cssVariable="--font-schibsted-grotesk" preload />

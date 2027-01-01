@@ -162,7 +162,7 @@ La jerarquía sale de la profundidad, sin sombras, brillos ni desenfoques. Tres 
 - Solo derivan los planos traseros, en un vaivén lento. Ambos recorren la misma distancia, y el medio va a la mitad de velocidad que el lejano.
 - El plano frontal solo se mueve si representa tráfico (`Stream`, `Flood`) y se detiene con el mismo botón. En `Stream` avanza en un sentido, a velocidad constante. Los textos permanecen quietos.
 - En el embudo de la portada los puntos caen, chocan con cada tramo y se amontonan: marfil en movimiento, ámbar en espera. En calma se dibuja un fotograma ya asentado, que cambia con el deslizador.
-- En la escena grande, el movimiento es el del fallo: en el problema se produce y en la solución se corrige, desde el estado anterior. Es una reproducción en CSS (`--animate-scene-*`, variante `playing:`) que empieza al llegar a ella y termina en el dibujo completo; solo lo que no cesa, como los reintentos o un barrido, sigue en bucle (`drifting:`).
+- En la escena grande, el movimiento es el del fallo: en el problema se produce, con una opción equivocada sigue o cambia de sitio, y en la solución se corrige. Es una reproducción en CSS (`--animate-scene-*`, variante `playing:`) que empieza al llegar a ella y termina en el dibujo completo; solo lo que no cesa, como los reintentos o un barrido, sigue en bucle (`drifting:`).
 - Entre secciones, un motivo propio de la lección (`trail` en `incidents.yaml`), con su icono en cabeza, cruza la página ligado al desplazamiento (`Crossing`). Sin `animation-timeline`, o en calma, se ve quieta.
 - El punto de lectura sigue el desplazamiento. Con movimiento reducido no hay punto: la parada actual se marca en ámbar.
 - Entre la portada y una lección, el título y el icono viajan de una página a la otra (View Transitions, sin JavaScript de navegación). El punto sale por abajo y entra por arriba en la siguiente. Con el movimiento parado no hay transición.
@@ -198,13 +198,15 @@ El glosario cierra cada lección con las definiciones a la vista, sin tooltips n
 
 Las soluciones están ocultas por defecto en todas las lecciones, junto con la lección clave, el diagrama, el glosario y las tecnologías, hasta que se pide ver una; el mismo botón vuelve a ocultarla. Otro, bajo el enunciado, las muestra siempre. Sin JavaScript se ve todo. Un enlace a una parte oculta, como `#glosario`, muestra la solución.
 
-Entre la cabecera y el ejercicio va siempre la escena del problema (`Stage`): el fallo en marcha, sin adelantar la respuesta. Al ver la solución, la misma escena cambia, y se puede alternar entre las dos. Sus textos están en `@src/content/incidents.yaml` y el dibujo de cada lección, en `@src/lib/stages.ts`. La lección clave y el diagrama van después del ejercicio.
+Entre la cabecera y el ejercicio va siempre la escena del problema (`Stage`): el fallo en marcha, sin adelantar la respuesta. Al ver la solución, la misma escena cambia, y se puede alternar entre el problema, una opción que no lo resuelve y la solución. Esa opción también se abre desde su explicación en el ejercicio, y la escena solo dibuja lo que dice su `why`. Sus textos están en `@src/content/incidents.yaml` y el dibujo de cada lección, en `@src/lib/stages.ts`. La lección clave y el diagrama van después del ejercicio.
 
 Bajo el resumen de cada página, «explícamelo para dummies» (`Everyday`) abre en el sitio, con `<details>`, la idea contada con una escena cotidiana. Lleva la escena, una tabla que empareja cada parte con la del sistema, cómo se arregla (en las páginas sin ejercicio, «En la práctica»), dónde falla la comparación y una pregunta que explica cada respuesta al marcarla. No se puntúa ni se guarda. Con las soluciones ocultas, en los ejercicios solo se ven la escena y la tabla. Los textos están en `@src/content/everyday.yaml` y los iconos, de 10 × 10 y sin ámbar, en `@src/lib/everyday-icons.ts`: representan objetos de la escena, nunca un papel del sistema.
 
 Un recorrido (`Track`) une paradas con tráfico: más puntos son más volumen, el tráfico detenido se acumula en ámbar ante la parada y un tramo cortado acaba en un aspa.
 
-Los diagramas con variantes usan `Choice` y `View`: las vistas ocupan la misma celda para que la página no se mueva al cambiar. Solo ofrecen casos que respalda la lección.
+Los diagramas con variantes usan `Choice` y `View`: las vistas ocupan la misma celda para que la página no se mueva al cambiar. Solo ofrecen casos que respalda la lección. Cuando lo que cambia es una cantidad, el control es un deslizador (`Range`) y el dibujo se entiende sin moverlo.
+
+El catálogo de patrones (`PatternCatalog`) muestra cada patrón con el icono de su lección y enlaza a ella. Los que no tienen lección llevan uno propio, en `@src/lib/pattern-icons.ts`. Los textos están en `@src/content/patterns.yaml`.
 
 Cada página tiene un icono de 8 × 8 con dos fotogramas (`@src/lib/lesson-icons.ts`): en reposo y con el fallo o la idea en ámbar. Acompaña siempre al título o al número.
 
@@ -220,7 +222,7 @@ Los diagramas son SVG inline hechos con código.
 
 En alto contraste (`forced-colors`), los tokens de color pasan a ser los del sistema: `ivory` es el texto, `signal`, el resaltado y los planos traseros, el gris. El texto sobre `signal` usa `on-signal`, con `forced-color-adjust: none` si no es un enlace; el de una celda invertida, `canvas`.
 
-Al compartir un enlace se ve `public/og.png`, una captura de la portada a 1200 × 630, sin buscador ni índice. Si cambia la portada, hay que repetirla.
+Al compartir una lección se ve su imagen de `public/og/`, a 1200 × 630: el título con la escena del problema o, sin ejercicio, con el resumen y el icono. Nunca muestra la solución. La plantilla es `@src/pages/og/[id].astro`, que solo existe en desarrollo; si cambian el título, el resumen o la escena, `bun run og <id>` la repite con el servidor de desarrollo en marcha. El resto de páginas usa `public/og.png`, una captura de la portada sin buscador ni índice, que se repite a mano.
 
 ## Do's and Don'ts
 

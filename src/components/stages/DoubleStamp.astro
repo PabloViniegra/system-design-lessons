@@ -1,12 +1,15 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Pixels from '../Pixels.astro';
 import State from '../State.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 
 const envelope = [
 	'################',
@@ -20,20 +23,28 @@ const envelope = [
 	'################',
 ];
 
-const repeated = envelope.map((row) => row.replaceAll('#', solved ? '-' : 'o'));
+const mark = new Map([
+	[5, '#......##....o.#'],
+	[6, '#.........o.o..#'],
+	[7, '#..........o...#'],
+]);
+
+const marked = envelope.map((row, index) => mark.get(index) ?? row);
+const repeated = envelope.map((row) => row.replaceAll('#', solved || mistaken ? '-' : 'o'));
 ---
 
 <div class="grid content-center gap-x-16 gap-y-8 py-6 pr-6 md:grid-cols-2 md:pr-16">
 	<div>
-		<div class="playing:animate-scene-stamp"><Pixels rows={envelope} cell={48} /></div>
-		<p class="mt-4 font-pixel text-label-lg">primera entrega</p>
+		<div class="playing:animate-scene-stamp"><Pixels rows={mistaken ? marked : envelope} cell={48} /></div>
+		<p class="mt-4 font-pixel text-label-lg">{mistaken ? 'marcado' : 'primera entrega'}</p>
+		{mistaken && <p class="mt-2">El relay lo da por publicado y cae</p>}
 		{solved && <p class="mt-2"><State kind="success" label="se registra su event_id" /></p>}
 	</div>
 	<div class="md:mt-24">
 		<div class="[--at:1s] playing:animate-scene-stamp"><Pixels rows={repeated} cell={48} /></div>
-		<p class="mt-4 font-pixel text-label-lg">segunda entrega</p>
+		<p class="mt-4 font-pixel text-label-lg">{mistaken ? 'sin enviar' : 'segunda entrega'}</p>
 		<p class="mt-2 [--at:1.2s] playing:animate-scene-show">
-			{solved ? <State kind="success" label="mismo event_id: se descarta" /> : <State kind="failure" label="correo enviado dos veces" />}
+			{solved ? <State kind="success" label="mismo event_id: se descarta" /> : <State kind="failure" label={mistaken ? 'el correo no sale nunca' : 'correo enviado dos veces'} />}
 		</p>
 	</div>
 </div>

@@ -1,16 +1,19 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 const bricks = Array.from({ length: 8 }, (_, index) => index);
 const DOOR = 4;
 ---
 
-<div class="grid grid-rows-[1fr_auto_auto] md:grid-cols-[1fr_auto_minmax(18rem,1fr)] md:grid-rows-1">
+<div class:list={['grid grid-rows-[1fr_auto_auto] md:grid-rows-1', mistaken ? 'md:grid-cols-[1fr_auto_minmax(18rem,3fr)]' : 'md:grid-cols-[1fr_auto_minmax(18rem,1fr)]']}>
 	<div class="relative min-h-56">
 		<div
 			aria-hidden="true"
@@ -49,7 +52,7 @@ const DOOR = 4;
 		}
 	</div>
 	<div class:list={['relative flex flex-col justify-between gap-6 p-6 md:px-4 xl:px-6', !solved && 'plate-signal [--at:900ms] [--time:1.2s] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe']}>
-		<Actor kind="database" label="SQL" note={solved ? 'Una sola consulta reconstruye la caché' : 'Miles de consultas a la vez'} />
+		<Actor kind="database" label={mistaken ? 'SQL, con más recursos' : 'SQL'} note={solved ? 'Una sola consulta reconstruye la caché' : mistaken ? 'Aguanta un pico mayor y repite la misma consulta' : 'Miles de consultas a la vez'} />
 		<Actor
 			kind="cache"
 			label="caché"

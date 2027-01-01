@@ -1,11 +1,17 @@
 ---
+import type { StageView } from '../../lib/stages';
+import { getLessonIcon } from '../../lib/lesson-icons';
 import Actor from '../Actor.astro';
+import Pixels from '../Pixels.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
+const lock = getLessonIcon('seguridad').rest;
 ---
 
 <div class="relative grid grid-rows-[auto_1fr] py-6">
@@ -19,11 +25,13 @@ const { solved } = Astro.props;
 			]}
 		>
 			<Actor kind="client" label="cliente A" note="Desde la instancia 1" state={{ kind: solved ? 'success' : 'failure', label: 'reservada' }} />
+			{mistaken && <div class="mt-6 flex items-center gap-4"><Pixels rows={lock} cell={6} /><p>Mutex de la instancia 1</p></div>}
 		</div>
 		<div
 			class:list={[
 				'plate-signal w-[84%] self-end md:w-[68%] justify-self-end p-6 [--at:200ms] [grid-area:1/1] playing:animate-scene-move',
 				solved ? 'translate-x-[8%] translate-y-[16%] [--at:900ms] [--dx:-40%] md:translate-x-[24%]' : 'min-h-[56%] [--dx:110%]',
+				mistaken && 'max-md:[grid-area:2/1]',
 			]}
 		>
 			<Actor
@@ -32,6 +40,7 @@ const { solved } = Astro.props;
 				note="Desde la instancia 2"
 				state={{ kind: 'failure', label: solved ? '409' : 'reservada' }}
 			/>
+			{mistaken && <div class="mt-6 flex items-center gap-4"><Pixels rows={lock} cell={6} /><p>Mutex de la instancia 2</p></div>}
 		</div>
 	</div>
 </div>

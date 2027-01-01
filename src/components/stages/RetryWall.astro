@@ -1,16 +1,21 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
+import Glyph from '../Glyph.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 const attempts = ['grow-1', 'grow-2', 'grow-4', 'grow-8'];
-const lanes = ['[--at:0s]', '[--at:-160ms]', '[--at:-320ms]', '[--at:-480ms]'];
+const beats = ['[--at:0s]', '[--at:-160ms]', '[--at:-320ms]', '[--at:-480ms]'];
+const lanes = mistaken ? [...beats, ...beats] : beats;
 ---
 
-<div class="grid grid-rows-[1fr_auto] md:grid-cols-[1fr_20rem] md:grid-rows-1 xl:grid-cols-[1fr_28rem]">
+<div class:list={['grid grid-rows-[1fr_auto] md:grid-rows-1', mistaken ? 'md:grid-cols-[1fr_16rem]' : 'md:grid-cols-[1fr_20rem] xl:grid-cols-[1fr_28rem]']}>
 	{
 		solved ? (
 			<div class="flex flex-col justify-between gap-8 py-6 md:pr-8">
@@ -30,19 +35,22 @@ const lanes = ['[--at:0s]', '[--at:-160ms]', '[--at:-320ms]', '[--at:-480ms]'];
 			</div>
 		) : (
 			<div class="flex min-h-80 flex-col gap-4 pt-6 md:py-6">
-				<Actor kind="queue" label="correos" note="100 por segundo, con hasta cuatro intentos cada uno" />
+				<Actor kind="queue" label="correos" note={mistaken ? 'Más workers, todos esperando al mismo proveedor' : '100 por segundo, con hasta cuatro intentos cada uno'} />
 				<div aria-hidden="true" class="flex grow gap-2 max-md:flex-row md:flex-col">
 					{lanes.map((delay) => (
-						<div
-							class={`dots grow text-signal [--dy:-1rem] md:[--dx:-2rem] md:[--dy:0] drifting:animate-scene-hammer ${delay}`}
-						/>
+						<div class="flex min-h-8 grow gap-2 max-md:flex-col">
+							{mistaken && <div class="w-8 shrink-0 md:self-center"><Glyph kind="service" /></div>}
+							<div
+								class={`dots grow text-signal [--dy:-1rem] md:[--dx:-2rem] md:[--dy:0] drifting:animate-scene-hammer ${delay}`}
+							/>
+						</div>
 					))}
 				</div>
 			</div>
 		)
 	}
 	<div class="plate flex flex-col justify-between gap-8 p-6">
-		<Actor kind="external" label="proveedor" note={solved ? 'Un timeout más corto libera antes a los workers' : 'Cada intento tarda 30 s en fallar'} />
+		<Actor kind="external" label="proveedor" note={solved ? 'Un timeout más corto libera antes a los workers' : mistaken ? 'Recibe más peticiones' : 'Cada intento tarda 30 s en fallar'} />
 		<p class="font-pixel text-label-lg">{solved ? 'en pausa' : 'no responde'}</p>
 	</div>
 </div>

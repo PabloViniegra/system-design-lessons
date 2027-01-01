@@ -1,11 +1,14 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 ---
 
 <div class="grid md:grid-cols-2">
@@ -21,7 +24,13 @@ const { solved } = Astro.props;
 		<Actor
 			kind="cache"
 			label="Redis"
-			note={solved ? 'Se borra la clave y la siguiente lectura la reconstruye' : 'Los clientes leen el precio antiguo'}
+			note={
+				solved
+					? 'Se borra la clave y la siguiente lectura la reconstruye'
+					: mistaken
+						? 'Los clientes leen el precio antiguo hasta que la clave expira'
+						: 'Los clientes leen el precio antiguo'
+			}
 		/>
 		<p class="relative grid font-pixel text-figure whitespace-nowrap *:[grid-area:1/1]">
 			{solved ? (
@@ -32,6 +41,7 @@ const { solved } = Astro.props;
 			) : (
 				<span>100 €</span>
 			)}
+			{mistaken && <span class="self-end pt-40 text-label-lg md:pt-64">hasta 10 s</span>}
 		</p>
 	</div>
 </div>

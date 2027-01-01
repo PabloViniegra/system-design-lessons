@@ -1,11 +1,15 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
+import State from '../State.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
 
 const sql = { label: 'SQL', ms: 50, side: 'size-[calc(var(--u)*7.1)]' };
 const event = { label: 'evento', ms: 20, side: 'size-[calc(var(--u)*4.5)]' };
@@ -16,6 +20,8 @@ const secondary = [
 	{ label: 'analítica', ms: 150, side: 'size-[calc(var(--u)*12.2)]' },
 ];
 
+const parallel = [...secondary, sql];
+
 const groups = solved
 	? [
 			{ tasks: [sql, event], isBackground: false },
@@ -24,31 +30,50 @@ const groups = solved
 	: [{ tasks: [sql, ...secondary], isBackground: false }];
 ---
 
-<div class="flex flex-col gap-4 py-6 [--u:0.4rem] md:[--u:0.5rem] xl:flex-row-reverse xl:items-end xl:gap-[1.5vw] xl:pr-16 xl:[--u:0.85vw]">
-	<Actor kind="client" label="usuario" note={solved ? 'Puede bajar a unos 70 ms' : 'Espera 1.300 ms'} class="xl:w-36 xl:shrink-0 xl:flex-col" />
-	{
-		groups.map(({ tasks, isBackground }) => (
-			<>
-				{isBackground && <p class="text-bone [--at:900ms] xl:mb-24 playing:animate-scene-show">Después, en segundo plano</p>}
-				<ol
-					class:list={[
-						'flex flex-col gap-4 xl:flex-row-reverse xl:items-end xl:gap-[1.5vw]',
-						isBackground
-							? '[--at:900ms] playing:animate-scene-show'
-							: ['playing:animate-scene-move', solved ? 'xl:[--dx:-24vw]' : '[--time:2.4s] xl:[--dx:-8vw]'],
-					]}
-				>
-					{tasks.map(({ label, ms, side }) => (
-						<li class="flex gap-4 xl:flex-col xl:gap-2">
-							<div aria-hidden="true" class:list={['shrink-0', side, isBackground ? 'dots text-dust-mid' : label === 'correo' ? 'plate-signal' : 'plate']} />
-							<p class="font-pixel text-label">
-								{label}
-								<span class="block">{ms} ms</span>
-							</p>
-						</li>
-					))}
+{
+	mistaken ? (
+		<div class="grid content-center gap-8 py-6 [--u:0.65rem] md:grid-cols-[auto_1fr] md:items-end md:[--u:1rem] xl:gap-16 xl:[--u:1.15rem]">
+			<div aria-hidden="true" class="plate-signal relative size-[calc(var(--u)*28.3)] [--time:1.8s] playing:animate-scene-wipe">
+				<div class="plate absolute bottom-0 left-0 size-[calc(var(--u)*17.3)]" />
+				<div class="absolute bottom-0 left-0 size-[calc(var(--u)*12.2)] bg-dust-mid forced-colors:forced-color-adjust-none" />
+				<div class="plate absolute bottom-0 left-0 size-[calc(var(--u)*7.1)]" />
+			</div>
+			<div class="flex flex-col gap-6 pr-6 md:pr-16">
+				<Actor kind="client" label="usuario" note="Espera unos 800 ms, lo que tarda el correo" />
+				<ol class="flex flex-col gap-2 font-pixel text-label">
+					{parallel.map(({ label, ms }) => <li>{label} <span class="text-bone">{ms} ms</span></li>)}
 				</ol>
-			</>
-		))
-	}
-</div>
+				<p><State kind="failure" label="si falla el correo, error" /></p>
+			</div>
+		</div>
+	) : (
+		<div class="flex flex-col gap-4 py-6 [--u:0.4rem] md:[--u:0.5rem] xl:flex-row-reverse xl:items-end xl:gap-[1.5vw] xl:pr-16 xl:[--u:0.85vw]">
+			<Actor kind="client" label="usuario" note={solved ? 'Puede bajar a unos 70 ms' : 'Espera 1.300 ms'} class="xl:w-36 xl:shrink-0 xl:flex-col" />
+			{
+				groups.map(({ tasks, isBackground }) => (
+					<>
+						{isBackground && <p class="text-bone [--at:900ms] xl:mb-24 playing:animate-scene-show">Después, en segundo plano</p>}
+						<ol
+							class:list={[
+								'flex flex-col gap-4 xl:flex-row-reverse xl:items-end xl:gap-[1.5vw]',
+								isBackground
+									? '[--at:900ms] playing:animate-scene-show'
+									: ['playing:animate-scene-move', solved ? 'xl:[--dx:-24vw]' : '[--time:2.4s] xl:[--dx:-8vw]'],
+							]}
+						>
+							{tasks.map(({ label, ms, side }) => (
+								<li class="flex gap-4 xl:flex-col xl:gap-2">
+									<div aria-hidden="true" class:list={['shrink-0', side, isBackground ? 'dots text-dust-mid' : label === 'correo' ? 'plate-signal' : 'plate']} />
+									<p class="font-pixel text-label">
+										{label}
+										<span class="block">{ms} ms</span>
+									</p>
+								</li>
+							))}
+						</ol>
+					</>
+				))
+			}
+		</div>
+	)
+}

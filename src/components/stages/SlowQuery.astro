@@ -1,48 +1,76 @@
 ---
+import type { StageView } from '../../lib/stages';
 import Actor from '../Actor.astro';
 
 interface Props {
-	solved: boolean;
+	view: StageView;
 }
 
-const { solved } = Astro.props;
+const { view } = Astro.props;
+const solved = view === 'solution';
+const mistaken = view === 'mistake';
+const instances = [0, 1, 2, 3];
+const delays = ['[--at:0s]', '[--at:200ms]', '[--at:400ms]', '[--at:600ms]'];
 ---
 
-<div class="grid grid-rows-[1fr_auto] gap-4">
-	<div class="flex max-md:flex-col">
-		<div class:list={['plate min-h-0 min-w-0 grow-50 basis-0', !solved && '[--time:600ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe']}>
-			<div class="p-4">
-				<p class="font-pixel text-label">50 ms</p>
-				<p>el resto</p>
+{
+	mistaken ? (
+		<div class="grid grid-rows-[1fr_auto] gap-4">
+			<ol class="grid gap-2">
+				{instances.map((instance) => (
+					<li class={`flex [--time:1.2s] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe ${delays[instance]}`}>
+						<div class="plate min-w-0 grow-50 basis-0 p-4">
+							<p class="font-pixel text-label">{instance + 1}</p>
+						</div>
+						<div class="plate-signal min-w-0 grow-150 basis-0 p-4">
+							<p class="font-pixel text-label">150 ms en SQL</p>
+						</div>
+					</li>
+				))}
+			</ol>
+			<div class="grid gap-6 pr-6 md:grid-cols-2 md:pr-16">
+				<Actor kind="service" label="más instancias" note="Cada una ejecuta las mismas consultas lentas" />
+				<Actor kind="database" label="Cloud SQL" note="La misma para todas, con más consultas" />
 			</div>
 		</div>
-		<div
-			class:list={[
-				'plate-signal min-h-0 min-w-0 basis-0',
-				solved ? 'grow-30' : 'grow-150 [--at:600ms] [--time:1800ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
-			]}
-		>
-			<div class="flex h-full flex-col justify-between p-4">
-				{solved ? (
-					<>
-						<p class="font-pixel text-label">30 ms</p>
-						<p class="max-md:hidden">Cloud SQL</p>
-					</>
-				) : (
-					<>
-						<Actor kind="database" label="Cloud SQL" note="La petición espera aquí" />
-						<p class="font-pixel text-figure">150 ms</p>
-					</>
+	) : (
+		<div class="grid grid-rows-[1fr_auto] gap-4">
+			<div class="flex max-md:flex-col">
+				<div class:list={['plate min-h-0 min-w-0 grow-50 basis-0', !solved && '[--time:600ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe']}>
+					<div class="p-4">
+						<p class="font-pixel text-label">50 ms</p>
+						<p>el resto</p>
+					</div>
+				</div>
+				<div
+					class:list={[
+						'plate-signal min-h-0 min-w-0 basis-0',
+						solved ? 'grow-30' : 'grow-150 [--at:600ms] [--time:1800ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-wipe',
+					]}
+				>
+					<div class="flex h-full flex-col justify-between p-4">
+						{solved ? (
+							<>
+								<p class="font-pixel text-label">30 ms</p>
+								<p class="max-md:hidden">Cloud SQL</p>
+							</>
+						) : (
+							<>
+								<Actor kind="database" label="Cloud SQL" note="La petición espera aquí" />
+								<p class="font-pixel text-figure">150 ms</p>
+							</>
+						)}
+					</div>
+				</div>
+				{solved && (
+					<div class="relative grid min-h-0 min-w-0 grow-120 basis-0 items-end">
+						<div aria-hidden="true" class="dots absolute inset-0 text-dust-far" />
+						<div aria-hidden="true" class="plate-signal opacity-0 absolute inset-0 [--at:200ms] [--time:1200ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-gone" />
+						<p class="relative w-fit bg-void pt-4 pr-6 font-pixel text-label-lg">120 ms menos</p>
+					</div>
 				)}
 			</div>
+			<p class="font-pixel text-label">{solved ? '80 ms' : '200 ms'} por petición</p>
 		</div>
-		{solved && (
-			<div class="relative grid min-h-0 min-w-0 grow-120 basis-0 items-end">
-				<div aria-hidden="true" class="dots absolute inset-0 text-dust-far" />
-				<div aria-hidden="true" class="plate-signal opacity-0 absolute inset-0 [--at:200ms] [--time:1200ms] [--wipe:inset(0_100%_0_0)] playing:animate-scene-gone" />
-				<p class="relative w-fit bg-void pt-4 pr-6 font-pixel text-label-lg">120 ms menos</p>
-			</div>
-		)}
-	</div>
-	<p class="font-pixel text-label">{solved ? '80 ms' : '200 ms'} por petición</p>
-</div>
+	)
+}

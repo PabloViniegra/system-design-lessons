@@ -1,6 +1,70 @@
 ---
+import { getEntry } from 'astro:content';
+import type { ComponentProps } from 'astro/types';
+import Choice from '../Choice.astro';
 import Flow from '../Flow.astro';
 import Scene from '../Scene.astro';
+import TextLink from '../TextLink.astro';
+import View from '../View.astro';
+
+interface Journey {
+	value: string;
+	steps: ComponentProps<typeof Flow>['steps'];
+	text: string;
+	lesson?: Awaited<ReturnType<typeof getEntry<'lessons', string>>>;
+}
+
+const journeys: Journey[] = [
+	{
+		value: 'todo va bien',
+		steps: [
+			{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'], state: { kind: 'success', label: 'confirmada' } },
+			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Los archivos van a Cloud Storage' },
+			{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true, state: { kind: 'success', label: 'commit' } },
+			{ kind: 'service', label: 'relay', note: 'Lee los eventos pendientes' },
+			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'] },
+			{ kind: 'service', label: 'email worker', state: { kind: 'success', label: 'correo enviado' } },
+		],
+		text: 'La reserva y el evento se guardan en la misma transacción, y con eso basta para confirmar la cita. El correo sale después, sin que el usuario lo espere.',
+	},
+	{
+		value: 'dos clientes a la vez',
+		steps: [
+			[
+				{ kind: 'client', label: 'cliente A', state: { kind: 'success', label: 'confirmada' } },
+				{ kind: 'client', label: 'cliente B', state: { kind: 'failure', label: '409 Conflict' } },
+			],
+			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Cada petición, en una instancia' },
+			{ kind: 'database', label: 'Cloud SQL', note: 'UNIQUE sobre slot_id', focus: true, state: { kind: 'success', label: 'una reserva' } },
+		],
+		text: 'Los dos ven libre el mismo hueco e intentan guardarlo. La base de datos acepta una sola inserción, da igual desde qué instancia llegue. La otra petición recibe un 409.',
+		lesson: await getEntry('lessons', 'concurrencia-y-reservas'),
+	},
+	{
+		value: 'cae el broker',
+		steps: [
+			{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'], state: { kind: 'success', label: 'confirmada' } },
+			{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'] },
+			{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true, state: { kind: 'wait', label: 'evento pendiente' } },
+			{ kind: 'service', label: 'relay', note: 'Publicará más tarde' },
+			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'], broken: true, state: { kind: 'failure', label: 'no responde' } },
+			{ kind: 'service', label: 'email worker', state: { kind: 'wait', label: 'correo por salir' } },
+		],
+		text: 'El usuario ya tiene su cita. El evento sigue pendiente en la tabla y se publica más tarde, así que el correo se retrasa pero no se pierde.',
+		lesson: await getEntry('lessons', 'asincronia-y-outbox'),
+	},
+	{
+		value: 'el evento se repite',
+		steps: [
+			{ kind: 'database', label: 'Cloud SQL', note: 'El evento sigue sin marcar' },
+			{ kind: 'service', label: 'relay', note: 'Cae tras publicar y, al volver, publica otra vez' },
+			{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'], note: 'Dos copias con el mismo event_id', focus: true },
+			{ kind: 'service', label: 'email worker', state: { kind: 'success', label: 'repetido descartado' } },
+		],
+		text: 'El relay no garantiza una entrega exactamente una vez. El consumidor reconoce el event_id repetido y lo descarta. Como el correo queda fuera de la transacción, el proveedor también tiene que deduplicar, si admite una clave de idempotencia.',
+		lesson: await getEntry('lessons', 'idempotencia'),
+	},
+];
 ---
 
 <div class="flex flex-col gap-24">
@@ -8,16 +72,29 @@ import Scene from '../Scene.astro';
 		title="Sistema de reservas"
 		caption="El frontend llama a Cloud Run, que guarda la reserva y el evento en Cloud SQL y los archivos en Cloud Storage. Un relay publica el evento en Pub/Sub y un worker envía el correo. Aplica unicidad de slot, transacciones, Outbox e idempotencia."
 	>
-		<Flow
-			steps={[
-				{ kind: 'client', label: 'Vue / React', tech: ['vue', 'react'] },
-				{ kind: 'service', label: 'Cloud Run', tech: ['cloud-run'], note: 'Los archivos van a Cloud Storage' },
-				{ kind: 'database', label: 'Cloud SQL', note: 'Reserva + Outbox', focus: true },
-				{ kind: 'service', label: 'relay' },
-				{ kind: 'queue', label: 'Pub/Sub', tech: ['pubsub'] },
-				{ kind: 'service', label: 'email worker' },
-			]}
+		<Choice
+			name="reserva"
+			legend="Sigue una reserva de principio a fin"
+			options={journeys.map(({ value }) => ({ value, label: value }))}
 		/>
+		<div data-wide class="grid gap-16">
+			{
+				journeys.map(({ value, steps, text, lesson }, index) => (
+					<View of="reserva" value={value} initial={index === 0}>
+						<Flow steps={steps} />
+						<p class="mt-8 max-w-reading">
+							<span class="sr-only">{value}: </span>
+							{text}
+						</p>
+						{lesson && (
+							<p class="mt-4">
+								<TextLink href={`${import.meta.env.BASE_URL}${lesson.id}/`}>{lesson.data.title}</TextLink>
+							</p>
+						)}
+					</View>
+				))
+			}
+		</div>
 	</Scene>
 	<Scene
 		title="Comercio electrónico"

@@ -8,6 +8,7 @@ import KeyLesson from '../components/KeyLesson.astro';
 import LessonIcon from '../components/LessonIcon.astro';
 import LessonNav from '../components/LessonNav.astro';
 import LessonScene from '../components/LessonScene.astro';
+import PatternCatalog from '../components/PatternCatalog.astro';
 import Prose from '../components/Prose.astro';
 import ReadingLine from '../components/ReadingLine.astro';
 import Stage from '../components/Stage.astro';
@@ -48,7 +49,7 @@ if (!everyday) {
 }
 ---
 
-<BaseLayout title={`${title} · System Design Lessons`} description={summary}>
+<BaseLayout title={`${title} · System Design Lessons`} description={summary} cover={{ id: lesson.id, alt: incident ? `${title}. ${incident.data.problem}` : title }}>
 	<ReadingLine still={Boolean(incident)} />
 	<main class="overflow-x-clip px-6 py-16 md:px-16" data-page={lesson.id}>
 		<div class:list={['grid gap-x-16 gap-y-8', !incident && 'xl:grid-cols-2']}>
@@ -78,16 +79,22 @@ if (!everyday) {
 		{/* El fallo en marcha y el enunciado van antes que la lección clave y el diagrama, que adelantan la respuesta. */}
 		{incident && <div class="mt-8"><Stage id={lesson.id} incident={incident.data} /></div>}
 		{incident && <Crossing id={lesson.id} trail={incident.data.trail} />}
-		{exercise && <Exercise exercise={exercise} />}
+		{exercise && incident && <Exercise exercise={exercise} mistake={incident.data.mistake.option} />}
 		{keyLesson && <div class:list={['mt-24', solution]}><KeyLesson id={lesson.id} text={keyLesson} /></div>}
 
 		{!textFirst && <div class:list={[solution]}><LessonScene id={lesson.id} /></div>}
 
 		{incident && <div class:list={[solution]}><Crossing id={lesson.id} trail={incident.data.trail} /></div>}
 
-		<div class:list={[!incident && 'mt-24', solution]}>
-			<Prose><Content /></Prose>
-		</div>
+		{lesson.id === 'patrones' && <PatternCatalog />}
+
+		{
+			lesson.body && (
+				<div class:list={[!incident && 'mt-24', solution]}>
+					<Prose><Content /></Prose>
+				</div>
+			)
+		}
 
 		{textFirst && <LessonScene id={lesson.id} />}
 

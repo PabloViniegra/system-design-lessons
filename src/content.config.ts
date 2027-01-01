@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { everydayIconIds } from './lib/everyday-icons';
+import { patternIconIds } from './lib/pattern-icons';
 import { technologyIds } from './lib/technologies';
 
 const lessons = defineCollection({
@@ -47,6 +48,8 @@ const incidents = defineCollection({
 		title: z.string(),
 		legend: z.string(),
 		problem: z.string(),
+		/** Qué pasa al elegir esa opción del ejercicio. Sale de su `why`. */
+		mistake: z.object({ option: z.string(), caption: z.string() }),
 		solution: z.string(),
 		/** Tesela que se repite entre secciones: `#` es una celda. */
 		trail: z.array(z.string()),
@@ -72,4 +75,21 @@ const everyday = defineCollection({
 	}),
 });
 
-export const collections = { lessons, concepts, incidents, everyday };
+/** Cada fila del catálogo. Un patrón sin lección necesita su propio icono. */
+const patterns = defineCollection({
+	loader: file('src/content/patterns.yaml'),
+	schema: z.object({
+		order: z.number().int(),
+		names: z
+			.array(
+				z.union([
+					z.strictObject({ label: z.string(), lesson: reference('lessons') }),
+					z.strictObject({ label: z.string(), icon: z.enum(patternIconIds) }),
+				]),
+			)
+			.min(1),
+		problem: z.string(),
+	}),
+});
+
+export const collections = { lessons, concepts, incidents, everyday, patterns };

@@ -18,6 +18,11 @@ import { technologyIds } from '../lib/technologies';
 
 const incidentTitles = new Map((await getCollection('incidents')).map(({ id, data }) => [id, data.title]));
 
+const patternTexts = (await getCollection('patterns')).flatMap(({ data }) => [
+	...data.names.map(({ label }) => label),
+	data.problem,
+]);
+
 const parts = await Promise.all(
 	(await getParts()).map(async (part) => ({
 		...part,
@@ -37,6 +42,7 @@ const parts = await Promise.all(
 						...concepts.map((concept) => concept.data.term),
 						...getSceneTitles(id),
 						incidentTitles.get(id) ?? '',
+						...(id === 'patrones' ? patternTexts : []),
 						body,
 					),
 				};

@@ -1,32 +1,46 @@
 ---
 import Measure from '../Measure.astro';
+import Range from '../Range.astro';
 import Scene from '../Scene.astro';
-
-const FAILURE_RATE = 0.2;
-const stages = [5, 25, 50, 100];
 ---
 
 <Scene
 	title="Cuántos ven el fallo"
 	legend="1 punto = 1 % del tráfico. En ámbar, las peticiones que fallan; en marfil, el resto de las que van a v2; en gris, las que siguen en v1."
-	caption="v2 falla en el 20 % de sus peticiones. Con un 5 % del tráfico en v2, falla el 1 % del total, siempre que v1 no falle. Con el 100 %, falla el 20 %. Por eso se sube por etapas y se vuelve a v1 si las métricas empeoran."
+	caption="v2 falla en el 20 % de sus peticiones. Con un 5 % del tráfico en v2, falla el 1 % del total, siempre que v1 no falle. Con el 100 %, falla el 20 %. Por eso se sube por etapas (5, 25, 50 y 100 %) y se vuelve a v1 si las métricas empeoran. Mueve el control para verlo."
+	simulation="canary"
 >
-	{
-		stages.map((share) => {
-			const failing = share * FAILURE_RATE;
-
-			return (
-				<Measure
-					label={`${share} % en v2`}
-					value={`falla el ${failing} % del total`}
-					segments={[
-						{ count: failing, plane: 'signal' },
-						{ count: share - failing },
-						{ count: 100 - share, plane: 'mid' },
-					]}
-					traffic
-				/>
-			);
-		})
-	}
+	<Range label="tráfico en v2" min={0} max={100} step={5} value={5} name="share" text="5 %" />
+	<Measure
+		label="falla"
+		value="1 % del total"
+		name="failing"
+		rows={5}
+		columns={20}
+		segments={[
+			{ count: 1, plane: 'signal', name: 'failing' },
+			{ count: 4, name: 'healthy' },
+			{ count: 95, plane: 'mid', name: 'stable' },
+		]}
+		traffic
+	/>
 </Scene>
+
+<script>
+	import { getSimulation } from '../../lib/simulation';
+
+	const FAILURE_RATE = 0.2;
+	const ROWS = 5;
+	const TOTAL = 100;
+	const simulation = getSimulation('canary');
+
+	simulation.onRange((share) => {
+		const failing = Math.round(share * FAILURE_RATE);
+
+		simulation.setText('share', `${share} %`);
+		simulation.setText('failing', `${failing} % del total`);
+		simulation.setDots('failing', 0, failing, ROWS, true);
+		simulation.setDots('healthy', failing, share - failing, ROWS, true);
+		simulation.setDots('stable', share, TOTAL - share, ROWS, true);
+	});
+</script>

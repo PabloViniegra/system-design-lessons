@@ -1,0 +1,43 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Pixels from '../../components/Pixels.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StageDrawing from '../../components/StageDrawing.astro';
+import { getLessonIcon } from '../../lib/lesson-icons';
+
+/** Plantilla de las imágenes de `public/og/`. Solo existe en desarrollo, para que `tools/og.sh` la capture. */
+export async function getStaticPaths() {
+	if (import.meta.env.PROD) {
+		return [];
+	}
+
+	const lessons = await getCollection('lessons');
+
+	return lessons.map((lesson) => ({ params: { id: lesson.id }, props: { lesson } }));
+}
+
+const { lesson } = Astro.props;
+const { title, summary } = lesson.data;
+const incident = await getEntry('incidents', lesson.id);
+---
+
+<BaseLayout title={title} description={summary}>
+	<main class="flex h-svh flex-col gap-8 overflow-clip pt-8 pl-16 in-[body]:[&~astro-dev-toolbar]:hidden">
+		<div class="flex items-start justify-between gap-4 pr-16">
+			<h1 class="font-pixel text-title lowercase">{title}</h1>
+			<p class="shrink-0 text-right font-pixel text-label text-bone">system design<br />lessons</p>
+		</div>
+		{
+			incident ? (
+				<div class="grid min-h-0 grow overflow-clip *:min-w-0">
+					<StageDrawing id={lesson.id} view="problem" />
+				</div>
+			) : (
+				<div class="flex grow items-center justify-between gap-16 pr-16 pb-12">
+					<p class="max-w-3xl text-key font-medium">{summary}</p>
+					<div class="w-80 shrink-0"><Pixels rows={getLessonIcon(lesson.id).active} cell={40} /></div>
+				</div>
+			)
+		}
+	</main>
+</BaseLayout>
