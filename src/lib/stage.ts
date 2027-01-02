@@ -36,7 +36,7 @@ export function setUpStage() {
 		{ rootMargin: '0px 0px -45% 0px' },
 	).observe(incident);
 
-	replay.hidden = false;
+	replay.toggleAttribute('data-ready', true);
 	replay.addEventListener('click', play);
 	incident.addEventListener('incidentchange', playUnlessCalm);
 

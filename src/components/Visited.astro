@@ -7,7 +7,7 @@ interface Props {
 const { id, stop } = Astro.props;
 ---
 
-<span data-visited={id} hidden class="group/visited">
+<span data-visited={id} class="group/visited invisible data-seen:visible">
 	<span
 		aria-hidden="true"
 		class:list={[
@@ -30,7 +30,7 @@ const { id, stop } = Astro.props;
 		const last = readPreference('last-visit');
 
 		for (const mark of document.querySelectorAll<HTMLElement>('[data-visited]')) {
-			mark.hidden = !visits.has(mark.dataset.visited ?? '');
+			mark.toggleAttribute('data-seen', visits.has(mark.dataset.visited ?? ''));
 			mark.toggleAttribute(
 				'data-last',
 				last === `${import.meta.env.BASE_URL}${mark.dataset.visited}/`,
@@ -42,10 +42,10 @@ const { id, stop } = Astro.props;
 				...(count.closest('section')?.querySelectorAll<HTMLElement>('[data-visited]') ?? []),
 			];
 
-			const total = marks.filter(({ hidden }) => !hidden).length;
+			const total = marks.filter((mark) => mark.hasAttribute('data-seen')).length;
 			const label = count.querySelector('[data-visit-total]');
 
-			count.hidden = total === 0;
+			count.toggleAttribute('data-has-visits', total > 0);
 
 			if (label) {
 				label.textContent = total === 1 ? '1 visitada' : `${total} visitadas`;

@@ -146,14 +146,18 @@ const firstExercise = parts.flatMap((part) => part.lessons).find(({ data }) => d
 				<p
 					slot="controls"
 					data-visit-count
-					hidden
-					class="flex items-baseline gap-2 font-pixel text-label text-bone"
+					class="invisible flex items-baseline gap-2 font-pixel text-label whitespace-nowrap text-bone tabular-nums data-has-visits:visible"
 				>
 					<span
 						aria-hidden="true"
 						class="size-cell bg-ivory forced-colors:forced-color-adjust-none"
 					/>
-					<span data-visit-total />
+					<span class="inline-grid">
+						<span aria-hidden="true" class="invisible col-start-1 row-start-1">
+							{part.lessons.length} visitadas
+						</span>
+						<span class="col-start-1 row-start-1" data-visit-total />
+					</span>
 				</p>
 				{part.id === 'lecciones' && <ReviewToggle slot="controls" />}
 				<ol class="gap-x-16 md:columns-2">

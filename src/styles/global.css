@@ -149,11 +149,11 @@
 
 	@keyframes scene-scan {
 		from {
-			left: 0;
+			translate: 0;
 		}
 
 		to {
-			left: 100%;
+			translate: 100%;
 		}
 	}
 

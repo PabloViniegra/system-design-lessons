@@ -10,7 +10,16 @@ import Scene from '../Scene.astro';
 	caption="v2 falla en el 20 % de sus peticiones. Con un 5 % del tráfico en v2, falla el 1 % del total, siempre que v1 no falle. Con el 100 %, falla el 20 %. Por eso se sube por etapas (5, 25, 50 y 100 %) y se vuelve a v1 si las métricas empeoran. Mueve el control para verlo."
 	simulation="canary"
 >
-	<Range label="tráfico en v2" min={0} max={100} step={5} value={5} name="share" text="5 %" />
+	<Range
+		label="tráfico en v2"
+		min={0}
+		max={100}
+		step={5}
+		value={5}
+		name="share"
+		text="5 %"
+		widestText="100 %"
+	/>
 	<Measure
 		label="falla"
 		value="1 % del total"

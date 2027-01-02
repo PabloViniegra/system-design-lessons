@@ -90,7 +90,6 @@ export function setUpPlayback(scenes: HTMLElement[]) {
 
 			if (status) {
 				status.textContent = text;
-				status.toggleAttribute('data-active', text.length > 0);
 			}
 		};
 

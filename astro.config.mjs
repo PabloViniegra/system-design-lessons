@@ -22,6 +22,7 @@ export default defineConfig({
 			provider: fontProviders.google(),
 			name: 'Schibsted Grotesk',
 			cssVariable: '--font-schibsted-grotesk',
+			display: 'optional',
 			weights: [400, 500],
 			styles: ['normal'],
 		},

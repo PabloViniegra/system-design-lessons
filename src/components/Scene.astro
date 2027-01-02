@@ -38,8 +38,12 @@ const { title, legend, caption, simulation, timed } = Astro.props;
 			>
 				paso a paso<span class="sr-only">: {title}</span>
 			</button>
-			<span data-step-status role="status" class="hidden text-bone data-active:inline"></span>
 			<DriftToggle />
+			<span
+				data-step-status
+				role="status"
+				class="hidden h-lh min-w-24 self-center text-bone tabular-nums motion-safe:group-has-data-flow:block"
+			></span>
 		</div>
 	</div>
 	<div
